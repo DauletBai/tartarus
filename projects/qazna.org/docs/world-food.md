@@ -112,6 +112,34 @@ In this solution Southern Asia grows 353.4 million tonnes of vegetables and almo
 
 The allocation allows exchange across all regions, with no freight cost, time, port constraints or sailing schedule. It also assumes that the livestock, aquaculture and processing capacity needed for the crop/feed plan can be built. Suitable soils, water by basin, spawning stock, orchard establishment time, cold chains, rotation, nonfood crops, protected land and access during disruptions can reduce feasible output. Ten percent unassigned land is a sensitivity parameter and cannot validate those constraints.
 
+## How much food grain must cross a region boundary?
+
+In the published fivefold expansion case the global basket closes, yet Southern Asia would have to source its entire direct grain ration elsewhere. We repeated the allocation with one change. Each subregion aims to grow at least half its residents’ direct grain need. The threshold is a policy choice for comparison. Grain for feed stays in the world demand calculation. All five cases retain the land reserve, yield assumptions for the case and the same sequence of optimisation objectives. [Allocations and verification certificates](../research/world-crop-plan.json)
+
+For region r, let D be annual direct grain need in edible tonnes, Y converted output per hectare and H the smaller of its eligible cropland and the grain-area expansion limit. A qualifying observation gives a stand-alone ceiling C = 0.90 × Y × H. The new rule requires edible local production of at least min(0.50 × D, C). If no qualifying yield exists, the report leaves C unknown. Half the ration is feasible in 19 of 22 subregions. Even devoting all eligible grain hectares to it leaves Melanesia and Micronesia short. Polynesia lacks a qualifying grain yield. The two shortfalls and the missing observation remain visible for planning external supply.
+
+| Yields and local policy | Common world basket coverage | Subregions producing at least half their direct grain | Direct food grain needed from other subregions, million edible t/year |
+|---|---:|---:|---:|
+| Recent yields, original allocation | 100% | 15 | 361.9 |
+| Recent yields, half-ration policy | 100% | 19 | 186.9 |
+| Yields down 20%, original allocation | 96.75% | 13 | 400.5 |
+| Yields down 20%, half-ration policy | 94.89% | 19 | 252.1 |
+
+For each published allocation the last column sums max(0, D − local edible grain). It gives people first claim on local grain and assumes no draw on stocks. It measures a physical sourcing requirement. Available export surpluses, routes and delivery times still need verification. Other equally optimal planting patterns can yield different totals. UN subregions pool multiple countries and can conceal national import dependence. In Southern Asia the normal-yield policy leaves 94.6 million edible tonnes to source each year, down from 189.2 million. The lower-yield comparison shows the trade-off with the rest of the basket.
+
+## How much grain must be ready before Kazakhstan’s next harvest?
+
+For the Kazakhstan demonstration, the 28,558,020 residents in the ten-billion scenario require 2.057 million tonnes of edible grain a year. Consider a national programme setting aside exactly that share in an ordinary year. Over three 365-day years it serves daily need from opening stock and two annual releases. The September 12 field report recorded 8 million tonnes threshed, and the October 24 report recorded 26.5 million. The calculation uses 8/26.5 and the remaining share as two release weights. Actual grain reached elevators throughout the season. The two dates approximate timing and provide no evidence of a particular depot’s usable stock. [September field and elevator report](https://www.gov.kz/memleket/entities/moa/press/news/details/845230?lang=ru) · [October harvest report](https://www.gov.kz/org/vko-glubokoe/press/news/details/870847?lang=ru)
+
+| Three-year release pattern | Minimum opening stock on 1 January, million edible t | Unserved need with ordinary opening stock, million edible t |
+|---|---:|---:|
+| Ordinary timing and quantity every year | 1.431 | 0 |
+| Second harvest released 30 days late | 1.600 | 0.169 |
+| Second harvest 30 days late and 20% smaller | 1.842 | 0.411 |
+| Second and third harvests 20% smaller, on time | 1.842 | 0.411 |
+
+The minimum opening balance is the largest cumulative excess of need over releases on any day, floored at zero. Releases count before service that day. Unserved daily needs stay recorded even if a later harvest fills the store. Stocks carry across years. With two short harvests, the 1.842 million tonne opening balance serves everyone over the three years but ends at 1.020 million tonnes. Continued harvests below consumption would exhaust any finite buffer. These are edible-equivalent working stocks including the ordinary seasonal carry. Warehouse capacity in gross tonnes, storage losses, milling, other uses, internal transport and actual monthly releases must be reconciled before setting a state reserve. [Daily calculation](../scripts/grain_calendar.py) · [Balances and first missed day](../research/kazakhstan-grain-calendar.json)
+
 ## Kazakhstan and seasonal water
 
 At 28.56 million scenario residents, the local basket calls for 2.94 million tonnes of edible vegetables and 1.96 million tonnes of fruit a year. At the selected processing yields and local production mix it takes about 7.80 million cropped hectares, including feed, against 30.58 million recorded. The nut component alone needs about 418,000 harvested hectares and 350 times the country's reported 2024 output in edible-equivalent terms. That flags a poor basis for assuming domestic orchard expansion. Nut imports, a locally acceptable menu, irrigation, maturation time and a nutrient check would all affect the decision.
@@ -149,6 +177,7 @@ From the project directory, run the geography example, then the offline food cal
 cargo run --locked --example geography_study -- research/geography-results.json
 python3 scripts/world_food.py research/world-food.json
 python3 scripts/world_crop_plan.py
+python3 scripts/grain_calendar.py
 python3 scripts/test_world_food.py
 ```
 

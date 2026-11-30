@@ -4,6 +4,7 @@ import copy
 import json
 import unittest
 
+from grain_calendar import daily_balance, minimum_opening, replay
 from world_crop_plan import CASES, FILE, constraints, verify
 from world_food import GRAMS, ROOT, climate_test, demand, land_model, report
 
@@ -76,6 +77,46 @@ class FoodChecks(unittest.TestCase):
             changed["max_min_dual"].clear()
             with self.assertRaises(ValueError):
                 verify(rows, output, required, local, obs, changed)
+
+    def test_global_coverage_can_hide_a_local_food_gap(self):
+        obs = json.loads((ROOT / "fixtures/world-food.json").read_text())["regional_observations"]
+        saved = json.loads(FILE.read_text())
+        case = "five_times_area_local_grain"
+        rows, output, required, local = constraints(*CASES[case], self.r, obs)
+        old = saved["five_times_recent_area"]["witness"]
+        with self.assertRaisesRegex(ValueError, "food_grain_floor"):
+            verify(rows, output, required, local, obs, old)
+        summary = saved[case]["summary"]["direct_grain"]
+        regions = summary["regions"]
+        self.assertIsNone(regions["Polynesia"]["standalone_local_ceiling_edible_t"])
+        for row in regions.values():
+            need = row["annual_direct_need_edible_t"]
+            floor = row["requested_local_floor_edible_t"]
+            self.assertAlmostEqual(floor, need / 2, delta=0.01)
+            supply = row["locally_available_for_people_edible_t"]
+            ceiling = row["standalone_local_ceiling_edible_t"]
+            if ceiling is not None:
+                self.assertGreaterEqual(supply + 0.02, min(ceiling, floor))
+            self.assertAlmostEqual(need, supply + row["minimum_inbound_edible_t"], delta=0.02)
+        self.assertAlmostEqual(summary["minimum_inbound_edible_t"],
+                               sum(r["minimum_inbound_edible_t"] for r in regions.values()), delta=0.12)
+
+    def test_calendar_conserves_kg_and_proves_reserve_threshold(self):
+        annual = 1000003  # deliberately indivisible by 365 or the release weights
+        flows = daily_balance(annual, [0, 30, 0], [100, 80, 100])
+        received, demanded = map(sum, zip(*flows))
+        self.assertEqual(received, annual * 2 + annual * 80 // 100)
+        self.assertEqual(demanded, annual * 3)
+        opening = minimum_opening(flows)
+        covered = replay(flows, opening)
+        self.assertEqual(covered["unserved_kg"], 0)
+        self.assertEqual(covered["year_end_stock_kg"][-1], opening + received - demanded)
+        missed = replay(flows, opening - 1)
+        self.assertEqual(missed["unserved_kg"], 1)
+        self.assertIsNotNone(missed["first_unserved_day"])
+        self.assertEqual(replay([(0, 2), (5, 1)], 1)["unserved_kg"], 1)
+        with self.assertRaises(ValueError):
+            daily_balance(annual, [90], [100])
 
     def test_wet_month_cannot_pay_a_dry_month_or_erase_winter(self):
         wet = {"temperature_c": [0] * 12, "rain_mm_day": [100, 0, 100, 0] + [0] * 8}

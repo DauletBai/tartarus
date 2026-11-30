@@ -2,6 +2,13 @@
 
 The [geographic baseline](geographic-baseline.md) now reconciles Kazakhstan’s population down to 228 districts and city administrations and scores two held-out harvests. Annual grain balances now bound the supply needed across territories at the precision of the source tables. Five annual national balances now reconcile raw grain and processed products separately and expose discrepancies before estimating a transfer ceiling. The bilateral wheat trial now covers staged receiving and duplicate messages for one slot. Its evidence gate is a dated sending and receiving document for the same consignment. Two approved requests now share one terminal and source lot in the offline calculation. The [world food and land study](world-food.md) estimates demand, tests cross-region production and identifies agricultural constraints for further field verification. The next gate is a grower-to-district seasonal plan with measured basin water, feed, processing and dated freight capacity. This feeds the national implementation order below.
 
+### Food provision priorities
+
+1. **Completed.** Compare local grain protection with global basket coverage under normal yields and a common yield loss. Check three years of daily grain continuity for Kazakhstan, including delayed releases and a second small harvest. [Results](world-food.md#how-much-food-grain-must-cross-a-region-boundary)
+2. **Next.** Reconcile one Kazakhstan district’s dated elevator stock, receipts, milling yield and releases with the needs of its residents. Publish the first shortage date or a verified closing balance. Field harvest totals alone leave this question open.
+3. **Then.** Apply the same balance to an importing district. Compare two routes with dated throughput, shared terminals, in-transit stocks and disruption of the common segment. Carry any uncovered quantity into the plan.
+4. **Before scaling.** Constrain planting by seasonal basin water and crop rotation and test the delivered basket against nutrient requirements. Repeat the country calculation before pooling results into subregions.
+
 ## National implementation order
 
 1. **Align the population and production calendar.** The [national grain replay](organism.md#national-grain-reconciliation) now carries local needs into five years of food targets and verifies physical flows and settlement. The [regional depot replay](organism.md#regional-grain-receipts) accounts for arrivals, missed deadlines and carried lots. Next, constrain the required regional departures by available vehicles, drivers, energy and competing services on the same calendar.
