@@ -1,6 +1,12 @@
 # AI economic research: evidence and Qazna's proposed contribution
 
-Reviewed 6 November 2026. This is a maintained research and implementation brief. Source observations, Qazna design choices and untested hypotheses are distinguished below. No company has endorsed Qazna; no application, data-access agreement or partnership has been made.
+International treasury comparison updated 30 November 2026. This is a maintained research and implementation brief. Source observations, Qazna design choices and untested hypotheses are distinguished below. No company has endorsed Qazna; no application, data-access agreement or partnership has been made.
+
+## How close is company research to a worldwide treasury?
+
+OpenAI proposes a public wealth fund that could hold diversified assets and distribute returns to citizens. It also reports funding 14 independent projects on opportunity and resilience. Anthropic measures how AI adoption varies across tasks and occupations. Google DeepMind researchers examine a negative income tax in their AGI policy paper and have tested voting over redistribution rules in a public-goods game. These agendas overlap with Qazna on who gains from automation. The publications establish neither a shared international treasury architecture nor the companies' private plans. [OpenAI policy proposal](https://cdn.openai.com/pdf/561e7512-253e-424b-9734-ef4098440601/Industrial%20Policy%20for%20the%20Intelligence%20Age.pdf) · [OpenAI research awards](https://openai.com/index/new-policy-ideas-for-the-intelligence-age/) · [Anthropic Economic Index](https://www.anthropic.com/research/the-anthropic-economic-index) · [DeepMind economic policy](https://deepmind.google/research/publications/260459/) · [DeepMind mechanism experiment](https://deepmind.google/blog/human-centred-mechanism-design-with-democratic-ai/)
+
+Qazna's specific research question is whether a protected provision floor, rewards for accepted contributions and physical supply constraints can work together when paid employment falls. A falsifiable comparison would give competing rules the same two countries, harvest shocks and transport limits, then measure basic coverage, worst-served groups, reserve exhaustion and recovery. Corporate researchers could independently reproduce that comparison while participating states retain decision authority.
 
 ## Current work priority
 

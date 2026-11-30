@@ -19,6 +19,16 @@ crisis has one cause or that Qazna prevents every crisis. Agreement with the boo
 is not required to reproduce the equations or identify a defect. Reading it aids
 interpretation; independent technical criticism strengthens the research.
 
+## A common treasury for participating states
+
+The proposed worldwide institution would give residents a common guarantee of basic provision and give states a shared way to coordinate obligations. Each participating national treasury would remain accountable to its residents for needs, reserves, additional work payments and remedies. States would agree on units, evidence, mutual recognition of commitments and procedures for amending or leaving the agreement. A common register would hold only the cross-border obligations and aggregate quantities required for reconciliation. Personal medical records, school assessments and identity histories belong within the responsible jurisdiction. These are proposed governance arrangements.
+
+Consider two states that need food after different harvests. Before either can promise a shipment, both have to agree on the quantity, delivery window and protected domestic provision. An accepted dispatch moves a uniquely identified lot into transit. A receipt moves the delivered part into the receiving stock. The two countries can reconcile dispatched = received + still in transit + documented losses. If the connection fails after dispatch, the receiver can resume from the same identifier. Replaying a receipt must never increase stock or circulating units twice. In a common measure, the sum of national spendable balances plus unsettled balances stays constant through ordinary transfers. Any separately approved issuance requires evidence of growth under the agreed rule. A transfer cannot create an entitlement to govern the receiving country.
+
+People can still seek advantage through false claims of scarcity, control of appointments or privileged access to the shared register. Public criteria for additional payments, independent review and the ability to contest a decision matter as much as conservation in the accounts. Extra rewards for a rare skill or verified contribution come after basic provision is protected. Publish the share of needs met in each group, the worst-served group's shortfall, and the distribution of additional awards. Test whether another group can still enter the selection process, whether its appeals succeed, and who loses provision during a supply shock. These observations would support or challenge a claim of greater fairness.
+
+The [Kazakhstan grain calculation](geographic-baseline.md#what-kazakhstan-could-offer-another-participant) implements one sending country's annual supply check. The next bilateral experiment requires a second national account, dated routes, independent acceptance and a partition/retry test before any shared settlement mechanism can be assessed.
+
 ## Five-year circulation and access
 
 The justice criterion is whether each group can obtain what it needs through a change in employment. The continuity criterion is whether the same units can pass through the productive system again in time for the next period. These criteria require different measurements.

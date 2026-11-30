@@ -183,6 +183,39 @@ def worksheet(path, number):
         yield cells
 
 
+def grain_accounts(path):
+    common = {
+        "Запасы на начало года": "opening_t", "Производство": "production_t",
+        "Импорт": "imports_t", "ИТОГО РЕСУРСОВ": "resources_t",
+        "Производственное потребление": "production_use_t", "Потери": "loss_t",
+        "Экспорт": "exports_t", "Запасы на конец года": "closing_t",
+    }
+    accounts = {}
+    for number, name, title in [(4, "grain", "1. Зерно"), (5, "products", "2. Продукты переработки зерна")]:
+        rows = list(worksheet(path, number))
+        assert rows[0]["A"] == title and rows[1]["F"] == "тыс. тонн"
+        columns = rows[2]
+        assert list(columns.values()) == [str(y) for y in range(2021, 2026)]
+        fields = dict(common)
+        if name == "grain":
+            fields.update({"Возможное личное потребление населением": "possible_food_t",
+                           "на корм скоту и птице": "feed_t", "на посевные цели": "seed_t",
+                           "Переработка на продовольственные цели": "food_processing_t",
+                           "Прочее промышленное использование": "other_industry_t"})
+        else:
+            fields["Возможное личное потребление"] = "possible_food_t"
+        for col, year in columns.items():
+            account = {}
+            for row in rows:
+                key = fields.get(row.get("A"))
+                if key:
+                    assert key not in account
+                    account[key] = round(Decimal(row[col]) * 1000)
+            assert set(account) == set(fields.values())
+            accounts.setdefault(year, {})[name] = account
+    return accounts
+
+
 def october(cache, regions):
     parent = None
     for cells in worksheet(cache/"districts", 5):
@@ -278,8 +311,8 @@ def extract(cache):
               copper_mined_t_2025_estimate=copper["KAZ"][0], copper_refined_t_2025_estimate=copper["KAZ"][1],
               copper_reserves_t_mcs2026=copper["KAZ"][2],
               chromite_ore_reserves_t_mcs2026=230000000, chromite_mined_t_2025_estimate=7000000)
-    return {"edition":"2026-11-28", "sources":"geography-sources.json", "world":world(cache, copper),
-            "kazakhstan":{"national":kz,"regions":rows}}
+    return {"edition":"2026-11-30", "sources":"geography-sources.json", "world":world(cache, copper),
+            "kazakhstan":{"national":kz,"regions":rows, "grain_accounts":grain_accounts(cache/"grain_accounts")}}
 
 
 if __name__ == "__main__":

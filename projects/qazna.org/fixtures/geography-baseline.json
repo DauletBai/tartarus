@@ -1,5 +1,5 @@
 {
-  "edition": "2026-11-28",
+  "edition": "2026-11-30",
   "sources": "geography-sources.json",
   "world": {
     "july_world_population": {
@@ -8797,6 +8797,148 @@
         },
         "natural_increase_jan_sep_2026": 15457,
         "net_migration_jan_sep_2026": 11236
+      }
+    },
+    "grain_accounts": {
+      "2021": {
+        "grain": {
+          "opening_t": 12678100,
+          "production_t": 16375900,
+          "imports_t": 1496536,
+          "resources_t": 30550536,
+          "production_use_t": 4931938,
+          "feed_t": 2689689,
+          "seed_t": 2242249,
+          "food_processing_t": 4025467,
+          "other_industry_t": 2286823,
+          "loss_t": 458258,
+          "exports_t": 6851132,
+          "possible_food_t": 359119,
+          "closing_t": 11637800
+        },
+        "products": {
+          "opening_t": 285330,
+          "production_t": 3303100,
+          "imports_t": 170800,
+          "resources_t": 3759230,
+          "production_use_t": 428188,
+          "loss_t": 15037,
+          "exports_t": 1611900,
+          "possible_food_t": 1440958,
+          "closing_t": 263146
+        }
+      },
+      "2022": {
+        "grain": {
+          "opening_t": 11637800,
+          "production_t": 22030455,
+          "imports_t": 2112390,
+          "resources_t": 35780645,
+          "production_use_t": 5022981,
+          "feed_t": 2772368,
+          "seed_t": 2250613,
+          "food_processing_t": 4528112,
+          "other_industry_t": 2182779,
+          "loss_t": 357806,
+          "exports_t": 7549720,
+          "possible_food_t": 363247,
+          "closing_t": 15776000
+        },
+        "products": {
+          "opening_t": 263146,
+          "production_t": 3712337,
+          "imports_t": 173971,
+          "resources_t": 4149454,
+          "production_use_t": 454172,
+          "loss_t": 16598,
+          "exports_t": 2076788,
+          "possible_food_t": 1311434,
+          "closing_t": 290462
+        }
+      },
+      "2023": {
+        "grain": {
+          "opening_t": 15776000,
+          "production_t": 17096638,
+          "imports_t": 2923258,
+          "resources_t": 35795897,
+          "production_use_t": 5020220,
+          "feed_t": 2573657,
+          "seed_t": 2446564,
+          "food_processing_t": 4458290,
+          "other_industry_t": 2095589,
+          "loss_t": 357959,
+          "exports_t": 8976404,
+          "possible_food_t": 354226,
+          "closing_t": 14533208
+        },
+        "products": {
+          "opening_t": 290462,
+          "production_t": 3647354,
+          "imports_t": 233663,
+          "resources_t": 4171478,
+          "production_use_t": 400419,
+          "loss_t": 16686,
+          "exports_t": 2059559,
+          "possible_food_t": 1402811,
+          "closing_t": 292003
+        }
+      },
+      "2024": {
+        "grain": {
+          "opening_t": 14533208,
+          "production_t": 25204819,
+          "imports_t": 1999281,
+          "resources_t": 41737307,
+          "production_use_t": 6308665,
+          "feed_t": 3966479,
+          "seed_t": 2342186,
+          "food_processing_t": 4428686,
+          "other_industry_t": 2722962,
+          "loss_t": 417373,
+          "exports_t": 8250501,
+          "possible_food_t": 349407,
+          "closing_t": 19259714
+        },
+        "products": {
+          "opening_t": 292003,
+          "production_t": 3624986,
+          "imports_t": 372705,
+          "resources_t": 4289695,
+          "production_use_t": 432335,
+          "loss_t": 17159,
+          "exports_t": 2001597,
+          "possible_food_t": 1538326,
+          "closing_t": 300279
+        }
+      },
+      "2025": {
+        "grain": {
+          "opening_t": 19259714,
+          "production_t": 25946264,
+          "imports_t": 1067310,
+          "resources_t": 46273289,
+          "production_use_t": 6097064,
+          "feed_t": 3850500,
+          "seed_t": 2246564,
+          "food_processing_t": 4809530,
+          "other_industry_t": 3667060,
+          "loss_t": 462733,
+          "exports_t": 10875289,
+          "possible_food_t": 351290,
+          "closing_t": 20010290
+        },
+        "products": {
+          "opening_t": 300279,
+          "production_t": 3937255,
+          "imports_t": 235846,
+          "resources_t": 4473380,
+          "production_use_t": 471256,
+          "loss_t": 17894,
+          "exports_t": 2071551,
+          "possible_food_t": 1599542,
+          "closing_t": 313137
+        }
       }
     }
   }
