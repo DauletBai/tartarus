@@ -79,6 +79,37 @@ Each subregion can assign hectares to seven crop groups and to forage. Let x be 
 
 These percentages describe the least-covered food group, not the share of people fed. The study then fills the remaining categories as far as possible and gives preference to producing food near the demand for it. The [allocation file](../research/world-crop-plan.json) reports gross primary crop tonnes and each region's usable output minus demand. A negative balance identifies a sourcing requirement. Positive balances do not authorize a shipment. The standard-library verifier checks each resource bound and independently computes the dual upper bound on z for the stored plan. [Solver and verifier](../scripts/world_crop_plan.py)
 
+### How much each region would grow in one feasible allocation
+
+Quantities are million tonnes of annual primary harvest in the five-times-area case, including grain assigned to feed. Values below 0.05 million tonnes round to 0.0. The full file also gives oil crops by species and the balances that would have to move between regions.
+
+| Region | Grain | Pulses | Roots | Vegetables | Fruit | Tree nuts and groundnuts, in shell |
+|---|---:|---:|---:|---:|---:|---:|
+| Australia and New Zealand | 10.1 | 11.3 | 0.9 | 5.6 | 3.9 | 2.2 |
+| Caribbean | 5.5 | 1.3 | 1.0 | 6.2 | 4.4 | 0.1 |
+| Central America | 54.5 | 6.7 | 5.0 | 30.0 | 21.3 | 3.1 |
+| Central Asia | 30.2 | 5.9 | 2.8 | 88.0 | 11.8 | 0.7 |
+| Eastern Africa | 0.0 | 29.4 | 21.9 | 95.3 | 93.2 | 12.7 |
+| Eastern Asia | 189.9 | 26.5 | 30.8 | 184.6 | 130.8 | 90.1 |
+| Eastern Europe | 478.3 | 33.1 | 5.6 | 33.4 | 30.4 | 1.3 |
+| Melanesia | 0.2 | 0.1 | 0.4 | 2.6 | 1.9 | 0.0 |
+| Micronesia | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 | 0.0 |
+| Middle Africa | 0.0 | 4.8 | 10.9 | 30.5 | 46.4 | 13.4 |
+| Northern Africa | 32.6 | 6.6 | 9.1 | 54.4 | 38.6 | 11.8 |
+| Northern America | 795.5 | 13.4 | 10.0 | 60.0 | 42.5 | 29.9 |
+| Northern Europe | 57.1 | 11.2 | 2.7 | 15.9 | 4.4 | 0.0 |
+| Polynesia | 0.0 | 0.0 | 0.0 | 0.1 | 0.3 | 0.0 |
+| South America | 427.5 | 14.2 | 10.6 | 63.7 | 45.1 | 14.3 |
+| South-eastern Asia | 191.9 | 21.7 | 17.6 | 105.8 | 75.0 | 18.4 |
+| Southern Africa | 29.5 | 0.7 | 2.2 | 13.1 | 9.3 | 0.5 |
+| Southern Asia | 0.0 | 79.0 | 58.9 | 353.4 | 250.3 | 65.8 |
+| Southern Europe | 66.9 | 4.8 | 2.9 | 17.4 | 12.3 | 5.7 |
+| Western Africa | 0.0 | 16.0 | 18.4 | 110.6 | 78.4 | 24.3 |
+| Western Asia | 46.5 | 8.5 | 10.2 | 61.4 | 43.5 | 11.2 |
+| Western Europe | 48.1 | 8.6 | 4.4 | 26.5 | 18.8 | 0.3 |
+
+In this solution Southern Asia grows 353.4 million tonnes of vegetables and almost no grain. Northern America grows 795.5 million tonnes of grain. The solver can make that choice because it charges no penalty for distance or dependence on one supplier. A country can reasonably require a minimum domestic grain harvest and a second supply route. Those requirements must be tested before treating the allocations as a planting programme.
+
 The allocation allows exchange across all regions, with no freight cost, time, port constraints or sailing schedule. It also assumes that the livestock, aquaculture and processing capacity needed for the crop/feed plan can be built. Suitable soils, water by basin, spawning stock, orchard establishment time, cold chains, rotation, nonfood crops, protected land and access during disruptions can reduce feasible output. Ten percent unassigned land is a sensitivity parameter and cannot validate those constraints.
 
 ## Kazakhstan and seasonal water
