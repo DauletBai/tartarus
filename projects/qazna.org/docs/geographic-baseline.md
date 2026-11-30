@@ -89,7 +89,11 @@ The offline trial takes only the reported load size from the historical dispatch
 | Day 5, carrier records damage | 700 | 498 | 800 | 2 |
 | Day 6, final receipt | 700 | 0 | 1,298 | 2 |
 
-When a connection is interrupted, participants can reconstruct the balance from the same ordered journal. The test serializes the journal prefix and replays two earlier event IDs after reconnection. An identical event has no second effect. Conflicting content under the same ID fails the replay. This experiment covers one immutable agreement and an ordered record of events. Authentication, shared capacity across simultaneous agreements, durable cross-system reconciliation and evidence for actual unloading remain open. The earlier national transfer ceiling concerns additional annual supply and does not finance or authorize this trial.
+When a connection is interrupted, participants can reconstruct the balance from the same ordered journal. The test serializes the journal prefix and replays two earlier event IDs after reconnection. An identical event has no second effect. Conflicting content under the same ID fails the replay. This experiment covers one immutable agreement and an ordered record of events. Authentication, durable cross-system reconciliation and evidence for actual unloading remain open. The earlier national transfer ceiling concerns additional annual supply and does not finance or authorize this trial.
+
+## Two requests for the same terminal
+
+In one loading period, two warehouses request 900 and 600 tonnes. Starting stock is 2,000 t, the domestic floor is 700 t and the rail slot can load 1,200 t. Each request fits individually. In one deterministic batch the approved quantity for each distinct warehouse is capped by its receiving space. Largest-remainder allocation then divides the smaller of the shared rail slot and free stock in proportion to the eligible requests. The trial loads 720 and 480 t, leaving 800 t at origin. Both real movements in the simulation draw from one lot. Reversing the order gives the same result; repeated allocation on the same inputs is a calculation only. Each dispatch ID can be used once in the lot book. Production use would require persistent atomic reservations across batches, dated independent arrival evidence and agreement on the allocation rule. [Rust trial](../examples/support/shared_terminal.rs)
 
 ## Reproduce and extend
 

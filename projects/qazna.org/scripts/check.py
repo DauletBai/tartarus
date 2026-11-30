@@ -51,6 +51,12 @@ def main():
         run(["cargo", "run", "--locked", "--example", "geography_study", "--", str(geography)])
         if geography.read_bytes() != (ROOT / "research/geography-results.json").read_bytes():
             raise SystemExit("Geography results differ from current calculations")
+        run([sys.executable, "scripts/test_world_food.py"])
+        food = Path(math_dir) / "world-food.json"
+        run([sys.executable, "scripts/world_food.py", str(food)])
+        if food.read_bytes() != (ROOT / "research/world-food.json").read_bytes():
+            raise SystemExit("World food results differ from current calculations")
+        run([sys.executable, "scripts/world_crop_plan.py"])
         generated = Path(math_dir) / "horizon-results.json"
         run(["cargo", "run", "--locked", "--example", "horizon_study", "--", str(generated)])
         if generated.read_bytes() != (ROOT / "research/horizon-results.json").read_bytes():

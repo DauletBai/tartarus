@@ -6,6 +6,8 @@ Decision of 2 November 2026: the MVP and industrial development use the same Rus
 
 The bilateral warehouse example uses the existing dated lot book for a single commodity, both inventories and the quantity in transit. It rebuilds state from agreement-scoped events. Partial receipts leave the outstanding quantity in transit, and each event ID retains its original payload.
 
+The [world food calculation](world-food.md) reads frozen releases by statistical area, solves three land allocations and verifies their physical bounds offline. Its results can identify a sourcing requirement. The Rust loading trial allocates one shared lot and dated terminal slot across two approved receivers. Neither path posts money or reserves live inventory.
+
 ## Technology boundaries
 
 | Component | Technology | Status |
