@@ -2779,6 +2779,41 @@
       "vegetables_t": 4941229
     },
     "scenario_population": 28558020,
+    "shared_terminal_trial": {
+      "after_loading": {
+        "consumed": 0,
+        "destination": 0,
+        "expired": 0,
+        "in_transit": 1200000,
+        "source": 800000,
+        "supplied": 2000000,
+        "transport_loss": 0
+      },
+      "closing": {
+        "consumed": 0,
+        "destination": 1200000,
+        "expired": 0,
+        "in_transit": 0,
+        "source": 800000,
+        "supplied": 2000000,
+        "transport_loss": 0
+      },
+      "dated_terminal_capacity_kg": 1200000,
+      "domestic_reserve_kg": 700000,
+      "opening_kg": 2000000,
+      "received_kg_by_destination": {
+        "1": 720000,
+        "2": 480000
+      },
+      "requests_kg": [
+        900000,
+        600000
+      ],
+      "reserved_kg_by_destination": {
+        "1": 720000,
+        "2": 480000
+      }
+    },
     "territorial_grain_balance_by_harvest_year_at_base_population": {
       "2020": {
         "national_minus_reported_regions_t": 0,
