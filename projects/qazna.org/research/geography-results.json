@@ -4,6 +4,118 @@
     "base_gross_requirement_kg": 2063352900,
     "base_population": 20633529,
     "known_local_gross_shortfalls_kg_2024": 598857700,
+    "national_grain_and_processed_product_accounts": {
+      "2021": {
+        "additional_grain_transfer_annual_ceiling_t": 0,
+        "food_processing_input_t": 4025467,
+        "grain": {
+          "opening_minus_previous_close_t": null,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 0,
+          "use_residual_t": -1
+        },
+        "grain_feed_seed_residual_t": 0,
+        "grain_stock_floor_shortfall_t": 1040300,
+        "grain_stock_floor_t": 12678100,
+        "processed_output_t": 3303100,
+        "processed_products": {
+          "opening_minus_previous_close_t": null,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 0,
+          "use_residual_t": 1
+        },
+        "production_within_yearbook_rounding": true,
+        "reconciled_at_tonne_precision": true
+      },
+      "2022": {
+        "additional_grain_transfer_annual_ceiling_t": 4138200,
+        "food_processing_input_t": 4528112,
+        "grain": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 0,
+          "use_residual_t": 0
+        },
+        "grain_feed_seed_residual_t": 0,
+        "grain_stock_floor_shortfall_t": 0,
+        "grain_stock_floor_t": 11637800,
+        "processed_output_t": 3712337,
+        "processed_products": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 0,
+          "use_residual_t": 0
+        },
+        "production_within_yearbook_rounding": true,
+        "reconciled_at_tonne_precision": true
+      },
+      "2023": {
+        "additional_grain_transfer_annual_ceiling_t": 0,
+        "food_processing_input_t": 4458290,
+        "grain": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 1,
+          "use_residual_t": 1
+        },
+        "grain_feed_seed_residual_t": -1,
+        "grain_stock_floor_shortfall_t": 1242792,
+        "grain_stock_floor_t": 15776000,
+        "processed_output_t": 3647354,
+        "processed_products": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": -1,
+          "use_residual_t": 0
+        },
+        "production_within_yearbook_rounding": true,
+        "reconciled_at_tonne_precision": true
+      },
+      "2024": {
+        "additional_grain_transfer_annual_ceiling_t": 4726506,
+        "food_processing_input_t": 4428686,
+        "grain": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": -1,
+          "use_residual_t": -1
+        },
+        "grain_feed_seed_residual_t": 0,
+        "grain_stock_floor_shortfall_t": 0,
+        "grain_stock_floor_t": 14533208,
+        "processed_output_t": 3624986,
+        "processed_products": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 1,
+          "use_residual_t": -1
+        },
+        "production_within_yearbook_rounding": true,
+        "reconciled_at_tonne_precision": true
+      },
+      "2025": {
+        "additional_grain_transfer_annual_ceiling_t": null,
+        "food_processing_input_t": 4809530,
+        "grain": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": false,
+          "supply_residual_t": 1,
+          "use_residual_t": 33
+        },
+        "grain_feed_seed_residual_t": 0,
+        "grain_stock_floor_shortfall_t": 0,
+        "grain_stock_floor_t": 19259714,
+        "processed_output_t": 3937255,
+        "processed_products": {
+          "opening_minus_previous_close_t": 0,
+          "reconciled_at_tonne_precision": true,
+          "supply_residual_t": 0,
+          "use_residual_t": 0
+        },
+        "production_within_yearbook_rounding": null,
+        "reconciled_at_tonne_precision": false
+      }
+    },
     "national_harvest_backtest": {
       "2023": {
         "absolute_error_t": 720700,

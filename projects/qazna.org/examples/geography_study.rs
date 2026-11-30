@@ -34,8 +34,117 @@ struct Area {
 
 #[derive(Deserialize)]
 struct Kazakhstan {
+    grain_accounts: BTreeMap<u16, GrainYear>,
     national: Region,
     regions: BTreeMap<String, Region>,
+}
+
+#[derive(Deserialize)]
+struct GrainYear {
+    grain: GrainAccount,
+    products: ProductAccount,
+}
+
+#[derive(Deserialize)]
+struct ProductAccount {
+    opening_t: u64,
+    production_t: u64,
+    imports_t: u64,
+    resources_t: u64,
+    production_use_t: u64,
+    loss_t: u64,
+    exports_t: u64,
+    possible_food_t: u64,
+    closing_t: u64,
+}
+
+#[derive(Deserialize)]
+struct GrainAccount {
+    #[serde(flatten)]
+    common: ProductAccount,
+    feed_t: u64,
+    seed_t: u64,
+    food_processing_t: u64,
+    other_industry_t: u64,
+}
+
+// Signed residuals keep the source discrepancy visible in both directions.
+fn residual(total: u64, parts: &[u64]) -> i128 {
+    i128::from(total) - parts.iter().copied().map(i128::from).sum::<i128>()
+}
+
+fn check_account(
+    row: &ProductAccount,
+    processing: &[u64],
+    previous_close: Option<u64>,
+) -> (Value, bool) {
+    let supply = residual(
+        row.resources_t,
+        &[row.opening_t, row.production_t, row.imports_t],
+    );
+    let mut uses = vec![
+        row.production_use_t,
+        row.loss_t,
+        row.exports_t,
+        row.possible_food_t,
+        row.closing_t,
+    ];
+    uses.extend_from_slice(processing);
+    let use_gap = residual(row.resources_t, &uses);
+    let carry = previous_close.map(|stock| i128::from(row.opening_t) - i128::from(stock));
+    // The input snapshot rounds each workbook cell to the nearest tonne.
+    // n components plus one rounded total have at most (n+1)/2 tonnes of error.
+    let ok = supply.abs() <= 2
+        && 2 * use_gap.abs() <= (uses.len() + 1) as i128
+        && carry.is_none_or(|gap| gap == 0);
+    (
+        json!({"supply_residual_t":supply, "use_residual_t":use_gap, "opening_minus_previous_close_t":carry,
+            "reconciled_at_tonne_precision":ok}),
+        ok,
+    )
+}
+
+fn annual_grain_chain(
+    accounts: &BTreeMap<u16, GrainYear>,
+    yearbook: &BTreeMap<u16, Option<u64>>,
+) -> Result<Value, Box<dyn Error>> {
+    let mut annual = BTreeMap::new();
+    let mut previous: Option<(u16, &GrainYear)> = None;
+    for (&year, row) in accounts {
+        if previous.is_some_and(|(prior, _)| prior.checked_add(1) != Some(year)) {
+            return Err("non-consecutive national grain accounts".into());
+        }
+        let g = &row.grain;
+        let raw = &g.common;
+        let (grain, grain_ok) = check_account(
+            raw,
+            &[g.food_processing_t, g.other_industry_t],
+            previous.map(|(_, r)| r.grain.common.closing_t),
+        );
+        let (products, products_ok) = check_account(
+            &row.products,
+            &[],
+            previous.map(|(_, r)| r.products.closing_t),
+        );
+        let feed_seed_gap = residual(raw.production_use_t, &[g.feed_t, g.seed_t]);
+        let harvest_agreement = yearbook.get(&year).copied().flatten().map(|t| {
+            let (low, high) = harvest_bounds_kg(t);
+            (low..=high).contains(&(u128::from(raw.production_t) * 1000))
+        });
+        let reconciled =
+            grain_ok && products_ok && feed_seed_gap.abs() <= 1 && harvest_agreement != Some(false);
+        annual.insert(year, json!({
+            "grain":grain, "processed_products":products,
+            "production_within_yearbook_rounding":harvest_agreement, "grain_feed_seed_residual_t":feed_seed_gap,
+            "food_processing_input_t":g.food_processing_t, "processed_output_t":row.products.production_t,
+            "reconciled_at_tonne_precision":reconciled,
+            "grain_stock_floor_t":raw.opening_t,
+            "grain_stock_floor_shortfall_t":raw.opening_t.saturating_sub(raw.closing_t),
+            "additional_grain_transfer_annual_ceiling_t":reconciled.then(|| raw.closing_t.saturating_sub(raw.opening_t))
+        }));
+        previous = Some((year, row));
+    }
+    Ok(json!(annual))
 }
 
 #[derive(Deserialize)]
@@ -360,6 +469,7 @@ fn report(b: &Baseline, kg_per_person: u32) -> Result<Value, Box<dyn Error>> {
         "world":{"target_people":TARGET,"july_crossing_interval":[lo,hi],
             "scenario_people_by_iso3":by_area,"cereal_kg_per_scenario_person_at_2024_output":cereal_per_person,"coverage_areas_and_scenario_people":coverage},
         "kazakhstan":{"base_population":present,"scenario_population":future,
+            "national_grain_and_processed_product_accounts":annual_grain_chain(&k.grain_accounts, &k.national.annual_grain_pulses_t)?,
             "territorial_grain_balance_by_harvest_year_at_base_population":grain_balances,
             "scenario_output_at_fixed_gross_output_per_resident":constant_output_per_person(&k.national,future)?,
             "national_harvest_backtest":{"2023":harvest_backtest(&k.national,2023),"2024":harvest_backtest(&k.national,2024)},
@@ -488,6 +598,37 @@ mod tests {
         );
         assert!(territorial_grain_balance(rows.into_iter(), Some(0), 1).is_err());
         assert!(territorial_grain_balance([(10, Some(0))].into_iter(), Some(200), 1).is_err());
+    }
+
+    #[test]
+    fn booked_exports_and_domestic_uses_precede_any_cross_border_offer() {
+        let mut b: Baseline = serde_json::from_str(INPUT).unwrap();
+        let accounts = &mut b.kazakhstan.grain_accounts;
+        let annual = &mut b.kazakhstan.national.annual_grain_pulses_t;
+        let report = annual_grain_chain(accounts, annual).unwrap();
+        assert_eq!(
+            report["2021"]["additional_grain_transfer_annual_ceiling_t"],
+            0
+        );
+        assert_eq!(
+            report["2024"]["additional_grain_transfer_annual_ceiling_t"],
+            4_726_506
+        );
+        assert_eq!(report["2025"]["grain"]["use_residual_t"], 33);
+        assert!(report["2025"]["additional_grain_transfer_annual_ceiling_t"].is_null());
+        assert_eq!(report["2024"]["production_within_yearbook_rounding"], true);
+        assert!(report["2025"]["production_within_yearbook_rounding"].is_null());
+        annual.insert(2022, Some(0));
+        assert!(annual_grain_chain(accounts, annual).unwrap()["2022"]["additional_grain_transfer_annual_ceiling_t"].is_null());
+        accounts.get_mut(&2023).unwrap().products.closing_t += 50;
+        let broken = annual_grain_chain(accounts, annual).unwrap();
+        assert_eq!(
+            broken["2024"]["processed_products"]["opening_minus_previous_close_t"],
+            -50
+        );
+        assert!(broken["2024"]["additional_grain_transfer_annual_ceiling_t"].is_null());
+        accounts.remove(&2023);
+        assert!(annual_grain_chain(accounts, annual).is_err());
     }
 
     #[test]

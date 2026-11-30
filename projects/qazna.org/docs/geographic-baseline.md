@@ -27,7 +27,7 @@ The last column uses a changeable scenario input for grain and pulses before pro
 | Kazhydromet | 36 monthly temperature and precipitation anomalies, December 2022–November 2025, for 17 regions and the country | Compare April–September precipitation totals and the arithmetic mean of the six monthly temperature anomalies with harvest from the same year. Reference period 1961–90. Mangystau's precipitation series is represented by Fort Shevchenko station. The three separate cities have no city-specific observations in these regional tables. |
 | KEGOC 2025 annual report | Installed 26,807 MW and available 20,081 MW on 1 January 2026 under the report's method | Distinguish available power in MW from actual annual generation in kWh. |
 
-Every input has an edition or table, units, original publisher URL and a SHA-256 digest in the [17-source register](../fixtures/geography-sources.json). The [observation snapshot](../fixtures/geography-baseline.json) retains missing values. National aggregates coexist with their children for reconciliation. Adding both levels would count provision twice. The WDI and UN SDG rows are joined to the WPP list by ISO3 and UN statistical code respectively. Upstream aggregates are excluded.
+Every input has an edition or table, units, original publisher URL and a SHA-256 digest in the [18-source register](../fixtures/geography-sources.json). The [observation snapshot](../fixtures/geography-baseline.json) retains missing values. National aggregates coexist with their children for reconciliation. Adding both levels would count provision twice. The WDI and UN SDG rows are joined to the WPP list by ISO3 and UN statistical code respectively. Upstream aggregates are excluded.
 
 ## What the national demonstration finds
 
@@ -55,6 +55,24 @@ As a separate sensitivity test, hold gross output per resident fixed: multiply e
 | Vegetables, tonnes | 3,570,100 | 4,941,229 |
 | Portland cement excluding white cement, tonnes | 12,271,500 | 16,984,480 |
 | Electricity generation, TWh | 118.67 | 164.25 |
+
+## What Kazakhstan could offer another participant
+
+For each calendar year from 2021 through 2025, the national workbook supplies two separate accounts. For grain, opening stocks + production + imports must cover feed and seed, food processing, other industrial uses, losses, exports, possible personal consumption and closing stocks. Feed and seed are components of production use. For processed grain products the calculation uses their own production, trade, consumption, losses and stocks. One tonne entering a mill and a tonne of output cannot both count as new final provision. Each account carries its closing stock into the following year. [BNS national balances, sheets 1 and 2](https://stat.gov.kz/api/iblock/element/335599/file/ru/)
+
+| Calendar year | Grain used in food processing, t | Processed products produced, t | Potential additional grain transfer, annual upper bound in t |
+| --- | ---: | ---: | ---: |
+| 2021 | 4,025,467 | 3,303,100 | 0 |
+| 2022 | 4,528,112 | 3,712,337 | 4,138,200 |
+| 2023 | 4,458,290 | 3,647,354 | 0 |
+| 2024 | 4,428,686 | 3,624,986 | 4,726,506 |
+| 2025 | 4,809,530 | 3,937,255 | Unresolved at tonne precision |
+
+The last column asks what could have been offered **in addition to recorded exports** if every published use had been preserved and year-end grain stocks had to cover at least the opening quantity. Each year is a separate retrospective comparison. Drawing the 2024 amount would change the opening stock for 2025. Opening stock is an explicit reserve assumption; the appropriate floor would depend on nutrition, harvest risk, season and local commitments. Observed use can include unmet needs. The annual upper bound therefore cannot authorize a shipment. The source does not match individual mill inputs to outputs, and possible consumption is a balance estimate.
+
+The importer rounds the workbook's numeric cells to whole tonnes. With seven use components and one reported total, the maximum discrepancy attributable to this conversion is four tonnes. In 2025 the reported grain total exceeds the sum of uses by 33 t after conversion (about 33.47 t using the workbook cells). The study records the difference and withholds the transfer ceiling. This is a limit on the precision of our comparison. It gives no grounds for inferring lost cargo. All eight links between closing and opening inventories match across the two accounts. For 2021–24 the raw grain production figure also falls within the rounding interval of the independently published regional yearbook total. The yearbook edition ends in 2024.
+
+A separate source supplies a transport check for the same calendar year. Kazakhstan Railways reported 10.6 million t of grain carried on its network in 2024, including 8.1 million t for export. A bilateral release reports 1.8 million t of grain exported by rail to China. Those figures describe flows already recorded. Adding them to the national resources or treating them as unused capacity would overstate what could be promised. Confirming an additional shipment requires dated free capacity on the route, opening inventory at the loading site and a receipt at its destination. [KTZ network totals](https://railways.kz/ru/news/svyshe-10-mln-tonn-zerna-perevezeno-zhd-transportom-v-2024-godu/) · [KTZ bilateral report](https://railways.kz/ru/news2025/zheleznodorozhnye-perevozki-mezhdu-kazahstanom-i-kitaem-prodolzh/)
 
 ## Reproduce and extend
 

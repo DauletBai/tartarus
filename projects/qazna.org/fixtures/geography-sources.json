@@ -83,5 +83,10 @@
     "url": "https://api.worldbank.org/v2/country/all/indicator/ER.H2O.INTR.K3?date=2022&format=json&per_page=500",
     "table": "FAO via World Bank WDI, 2022 entry, Renewable internal freshwater resources, long-run annual flow, billion cubic metres",
     "sha256": "edcef6758b0778b9291b9e3060136e6bddbba3c934732c5a8286640ef1126564"
+  },
+  "grain_accounts": {
+    "url": "https://stat.gov.kz/api/iblock/element/335599/file/ru/",
+    "table": "BNS 2025 agricultural supply and utilization balances, sheets 1 (grain) and 2 (processed grain products), calendar years 2021–2025, national, thousand tonnes",
+    "sha256": "8d8c8b77e04458b326820bcc035cdfead5890be04c4316bc6ac470918745b5fc"
   }
 }
