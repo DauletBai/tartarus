@@ -5,18 +5,30 @@ import json
 import math
 from collections import defaultdict
 
-from world_food import OUTPUT, ROOT, supply_chain
+from world_food import HANDLING_RETENTION, OUTPUT, ROOT, supply_chain
 
 CASES = {
-    "twice_recent_area": (2, 1.0),
-    "five_times_recent_area": (5, 1.0),
-    "five_times_area_lower_yield": (5, 0.8),
+    "twice_recent_area": (2, 1.0, 0.0),
+    "five_times_recent_area": (5, 1.0, 0.0),
+    "five_times_area_lower_yield": (5, 0.8, 0.0),
+    "five_times_area_local_grain": (5, 1.0, 0.5),
+    "five_times_area_local_grain_lower_yield": (5, 0.8, 0.5),
 }
 FILE = ROOT / "research/world-crop-plan.json"
 TOL = 1e-7
 
 
-def constraints(expansion, yield_factor, food, observations):
+def grain_limits(region, food, rows, output):
+    """Return annual direct food need and the stand-alone local ceiling in edible Mt."""
+    need = food["regions_pooled"][region]["10bn"]["annual_edible_t"]["grains"] / 1e6
+    key = region + "/grains"
+    if key not in output:
+        return need, None
+    area = min(rows["land/" + region][1], rows["expansion/" + key][1])
+    return need, area * output[key][1] * HANDLING_RETENTION
+
+
+def constraints(expansion, yield_factor, floor_share, food, observations):
     # x in million harvested hectares; demands and production in million tonnes.
     # All rows are upper bounds. The final variable z is a guaranteed share, in [0,1].
     required = defaultdict(float)
@@ -48,6 +60,16 @@ def constraints(expansion, yield_factor, food, observations):
         key = region + "/forage"
         output[key] = ("forage", 2.0 * yield_factor)
         rows["grass/" + region] = ({key: 1.0}, 0.90 * obs["land_ha"]["pasture"] / 1e6)
+    if floor_share:
+        for region in local:
+            need, ceiling = grain_limits(region, food, rows, output)
+            if ceiling is not None and need > 0:
+                key = region + "/grains"
+                # Fractions of direct food need; feed cannot enlarge the policy target.
+                rows["food_grain_floor/" + region] = (
+                    {key: -output[key][1] * HANDLING_RETENTION / need},
+                    -min(floor_share, ceiling / need),
+                )
     for group, need in required.items():
         coverage = {key: rate / need for key, (g, rate) in output.items() if g == group}
         rows["cover/" + group] = (
@@ -182,6 +204,27 @@ def verify(rows, output, required, local, observations, witness):
     }
 
 
+def grain_exposure(food, rows, output, witness, floor_share):
+    """Annual grain earmarked for people first, before any local use for feed."""
+    regions = {}
+    total_gap = 0.0
+    for region in sorted(food["regions_pooled"]):
+        need, ceiling = grain_limits(region, food, rows, output)
+        key = region + "/grains"
+        produced = witness["million_ha_and_coverage"].get(key, 0) * output.get(key, ("grains", 0))[1]
+        available = min(need, produced * HANDLING_RETENTION)
+        gap = max(0.0, need - available) * 1e6
+        total_gap += gap
+        regions[region] = {
+            "annual_direct_need_edible_t": round(need * 1e6, 2),
+            "locally_available_for_people_edible_t": round(available * 1e6, 2),
+            "minimum_inbound_edible_t": round(gap, 2),
+            "requested_local_floor_edible_t": round(floor_share * need * 1e6, 2),
+            "standalone_local_ceiling_edible_t": None if ceiling is None else round(ceiling * 1e6, 2),
+        }
+    return {"regions": regions, "minimum_inbound_edible_t": round(total_gap, 2)}
+
+
 def run(regenerate):
     food = json.loads((ROOT / "research/world-food.json").read_text())
     obs = json.loads((ROOT / "fixtures/world-food.json").read_text())[
@@ -190,14 +233,15 @@ def run(regenerate):
     results = {} if regenerate else json.loads(FILE.read_text())
     if not regenerate and results.keys() != CASES.keys():
         raise ValueError("unexpected scenario set")
-    for name, (expansion, factor) in CASES.items():
-        rows, output, required, local = constraints(expansion, factor, food, obs)
+    for name, (expansion, factor, floor_share) in CASES.items():
+        rows, output, required, local = constraints(expansion, factor, floor_share, food, obs)
         witness = (
             solve(rows, output, required, local)
             if regenerate
             else results[name]["witness"]
         )
         summary = verify(rows, output, required, local, obs, witness)
+        summary["direct_grain"] = grain_exposure(food, rows, output, witness, floor_share)
         if not regenerate and results[name]["summary"] != summary:
             raise ValueError(
                 "published production differs from verified solution: " + name

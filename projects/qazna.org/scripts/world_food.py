@@ -35,6 +35,7 @@ OUTPUT = {
     "nuts": {"tree_nuts": 0.48, "peanuts": 0.68},
     "oil": {"sunflower": 0.40, "rapeseed": 0.40, "soybeans": 0.18, "oil_palm": 0.20},
 }
+HANDLING_RETENTION = 0.90
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
@@ -71,7 +72,7 @@ def supply_chain(d):
     concentrate = 0.30 * milk + 1.8 * poultry + 3 * red + 1.2 * fish + 2 * eggs
     forage = 0.75 * milk + 7 * red
     edible = {
-        g: d[g] / 0.90
+        g: d[g] / HANDLING_RETENTION
         for g in ["grains", "pulses", "roots", "vegetables", "fruit", "nuts"]
     }
     edible["oil"] = (d["unsaturated_oil"] + d["tropical_oil"]) / 0.90

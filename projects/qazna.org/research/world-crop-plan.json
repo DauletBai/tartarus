@@ -1,4 +1,2066 @@
 {
+  "five_times_area_local_grain": {
+    "summary": {
+      "coverage_by_group": {
+        "forage": 1.0,
+        "fruit": 1.0,
+        "grains": 1.0,
+        "nuts": 1.0,
+        "oil": 1.0,
+        "pulses": 1.0,
+        "roots": 1.0,
+        "vegetables": 1.0
+      },
+      "direct_grain": {
+        "minimum_inbound_edible_t": 186863384.43,
+        "regions": {
+          "Australia and New Zealand": {
+            "annual_direct_need_edible_t": 2977094.74,
+            "locally_available_for_people_edible_t": 2977094.74,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 1488547.37,
+            "standalone_local_ceiling_edible_t": 59626019.06
+          },
+          "Caribbean": {
+            "annual_direct_need_edible_t": 3301080.07,
+            "locally_available_for_people_edible_t": 3301080.07,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 1650540.03,
+            "standalone_local_ceiling_edible_t": 5825528.96
+          },
+          "Central America": {
+            "annual_direct_need_edible_t": 16076755.95,
+            "locally_available_for_people_edible_t": 16076755.95,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 8038377.97,
+            "standalone_local_ceiling_edible_t": 75746018.8
+          },
+          "Central Asia": {
+            "annual_direct_need_edible_t": 8925573.19,
+            "locally_available_for_people_edible_t": 8925573.19,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 4462786.59,
+            "standalone_local_ceiling_edible_t": 43101247.48
+          },
+          "Eastern Africa": {
+            "annual_direct_need_edible_t": 70495647.45,
+            "locally_available_for_people_edible_t": 35247823.73,
+            "minimum_inbound_edible_t": 35247823.73,
+            "requested_local_floor_edible_t": 35247823.73,
+            "standalone_local_ceiling_edible_t": 107131493.98
+          },
+          "Eastern Asia": {
+            "annual_direct_need_edible_t": 98866692.78,
+            "locally_available_for_people_edible_t": 98866692.78,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 49433346.39,
+            "standalone_local_ceiling_edible_t": 559694248.36
+          },
+          "Eastern Europe": {
+            "annual_direct_need_edible_t": 17893818.8,
+            "locally_available_for_people_edible_t": 17893818.8,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 8946909.4,
+            "standalone_local_ceiling_edible_t": 482153368.8
+          },
+          "Melanesia": {
+            "annual_direct_need_edible_t": 1411306.09,
+            "locally_available_for_people_edible_t": 138298.93,
+            "minimum_inbound_edible_t": 1273007.16,
+            "requested_local_floor_edible_t": 705653.05,
+            "standalone_local_ceiling_edible_t": 138298.93
+          },
+          "Micronesia": {
+            "annual_direct_need_edible_t": 45005.85,
+            "locally_available_for_people_edible_t": 1017.3,
+            "minimum_inbound_edible_t": 43988.55,
+            "requested_local_floor_edible_t": 22502.92,
+            "standalone_local_ceiling_edible_t": 1017.3
+          },
+          "Middle Africa": {
+            "annual_direct_need_edible_t": 35041898.49,
+            "locally_available_for_people_edible_t": 17520949.25,
+            "minimum_inbound_edible_t": 17520949.25,
+            "requested_local_floor_edible_t": 17520949.25,
+            "standalone_local_ceiling_edible_t": 26421905.62
+          },
+          "Northern Africa": {
+            "annual_direct_need_edible_t": 29147984.54,
+            "locally_available_for_people_edible_t": 20882358.11,
+            "minimum_inbound_edible_t": 8265626.43,
+            "requested_local_floor_edible_t": 14573992.27,
+            "standalone_local_ceiling_edible_t": 58589838.79
+          },
+          "Northern America": {
+            "annual_direct_need_edible_t": 32150193.14,
+            "locally_available_for_people_edible_t": 32150193.14,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 16075096.57,
+            "standalone_local_ceiling_edible_t": 888664027.72
+          },
+          "Northern Europe": {
+            "annual_direct_need_edible_t": 8540097.15,
+            "locally_available_for_people_edible_t": 8540097.15,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 4270048.58,
+            "standalone_local_ceiling_edible_t": 67330414.27
+          },
+          "Polynesia": {
+            "annual_direct_need_edible_t": 53930.65,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 53930.65,
+            "requested_local_floor_edible_t": 26965.33,
+            "standalone_local_ceiling_edible_t": null
+          },
+          "South America": {
+            "annual_direct_need_edible_t": 34103305.47,
+            "locally_available_for_people_edible_t": 34103305.47,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 17051652.73,
+            "standalone_local_ceiling_edible_t": 432649814.43
+          },
+          "South-eastern Asia": {
+            "annual_direct_need_edible_t": 56664245.62,
+            "locally_available_for_people_edible_t": 56664245.62,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 28332122.81,
+            "standalone_local_ceiling_edible_t": 315283677.54
+          },
+          "Southern Africa": {
+            "annual_direct_need_edible_t": 7023424.17,
+            "locally_available_for_people_edible_t": 7023424.17,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 3511712.08,
+            "standalone_local_ceiling_edible_t": 40245384.5
+          },
+          "Southern Asia": {
+            "annual_direct_need_edible_t": 189221677.84,
+            "locally_available_for_people_edible_t": 94610838.92,
+            "minimum_inbound_edible_t": 94610838.92,
+            "requested_local_floor_edible_t": 94610838.92,
+            "standalone_local_ceiling_edible_t": 551175754.18
+          },
+          "Southern Europe": {
+            "annual_direct_need_edible_t": 9317550.45,
+            "locally_available_for_people_edible_t": 9317550.45,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 4658775.22,
+            "standalone_local_ceiling_edible_t": 95325817.24
+          },
+          "Western Africa": {
+            "annual_direct_need_edible_t": 59242652.21,
+            "locally_available_for_people_edible_t": 29621326.11,
+            "minimum_inbound_edible_t": 29621326.11,
+            "requested_local_floor_edible_t": 29621326.11,
+            "standalone_local_ceiling_edible_t": 106702486.73
+          },
+          "Western Asia": {
+            "annual_direct_need_edible_t": 32880504.91,
+            "locally_available_for_people_edible_t": 32654611.27,
+            "minimum_inbound_edible_t": 225893.64,
+            "requested_local_floor_edible_t": 16440252.46,
+            "standalone_local_ceiling_edible_t": 87274782.4
+          },
+          "Western Europe": {
+            "annual_direct_need_edible_t": 14189654.46,
+            "locally_available_for_people_edible_t": 14189654.46,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 7094827.23,
+            "standalone_local_ceiling_edible_t": 145812002.06
+          }
+        }
+      },
+      "guaranteed_share": 1.0,
+      "regional_gross_crop_t": {
+        "Australia and New Zealand": {
+          "fruit": 3937956.0,
+          "grains": 10083205.19,
+          "peanuts": 89697.92,
+          "pulses": 24435691.95,
+          "rapeseed": 1797489.45,
+          "roots": 926577.88,
+          "soybeans": 13741.92,
+          "sunflower": 7786.43,
+          "tree_nuts": 2136893.45,
+          "vegetables": 14547793.91
+        },
+        "Caribbean": {
+          "fruit": 4366508.02,
+          "grains": 5470679.54,
+          "oil_palm": 1658122.6,
+          "peanuts": 115457.29,
+          "pulses": 1320646.66,
+          "roots": 1027413.66,
+          "soybeans": 5000.0,
+          "sunflower": 20.0,
+          "tree_nuts": 3351.92,
+          "vegetables": 6164481.92
+        },
+        "Central America": {
+          "fruit": 21265550.21,
+          "grains": 54450813.01,
+          "oil_palm": 35110595.97,
+          "peanuts": 1422233.38,
+          "pulses": 6715436.91,
+          "rapeseed": 4760.05,
+          "roots": 5003658.87,
+          "soybeans": 1080209.37,
+          "sunflower": 17981.72,
+          "tree_nuts": 1682025.73,
+          "vegetables": 30021953.22
+        },
+        "Central Asia": {
+          "fruit": 11806313.75,
+          "grains": 30230272.73,
+          "peanuts": 156672.0,
+          "pulses": 5938522.6,
+          "rapeseed": 599352.03,
+          "roots": 2777956.16,
+          "soybeans": 732529.16,
+          "sunflower": 4501914.17,
+          "tree_nuts": 563150.77,
+          "vegetables": 97170996.33
+        },
+        "Eastern Africa": {
+          "fruit": 93248210.9,
+          "grains": 50210575.1,
+          "oil_palm": 0.0,
+          "peanuts": 1443761.5,
+          "pulses": 20543849.69,
+          "rapeseed": 0.0,
+          "roots": 21940755.51,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 451033.03,
+          "vegetables": 95301852.65
+        },
+        "Eastern Asia": {
+          "fruit": 130776048.65,
+          "grains": 154976760.77,
+          "oil_palm": 1421107.77,
+          "peanuts": 95639485.0,
+          "pulses": 26529286.2,
+          "rapeseed": 34725333.28,
+          "roots": 30770834.98,
+          "soybeans": 45107685.51,
+          "sunflower": 4422636.76,
+          "tree_nuts": 16525228.57,
+          "vegetables": 184625009.87
+        },
+        "Eastern Europe": {
+          "fruit": 23669072.49,
+          "grains": 310718684.28,
+          "pulses": 33086951.98,
+          "rapeseed": 40624911.71,
+          "roots": 5569193.53,
+          "soybeans": 30679795.22,
+          "sunflower": 88174085.17,
+          "tree_nuts": 1316391.62,
+          "vegetables": 33415161.15
+        },
+        "Melanesia": {
+          "fruit": 1866807.0,
+          "grains": 197007.01,
+          "oil_palm": 9446501.05,
+          "peanuts": 15784.5,
+          "pulses": 61405.77,
+          "roots": 439248.71,
+          "tree_nuts": 31429.7,
+          "vegetables": 2635492.24
+        },
+        "Micronesia": {
+          "fruit": 59531.54,
+          "grains": 1449.15,
+          "roots": 14007.42,
+          "tree_nuts": 1469.67,
+          "vegetables": 46674.47
+        },
+        "Middle Africa": {
+          "fruit": 46351717.59,
+          "grains": 24958617.15,
+          "oil_palm": 29821491.39,
+          "peanuts": 1205353.87,
+          "pulses": 0.0,
+          "roots": 10906286.49,
+          "soybeans": 908610.7,
+          "sunflower": 61643.72,
+          "tree_nuts": 1456.82,
+          "vegetables": 0.0
+        },
+        "Northern Africa": {
+          "fruit": 38555535.1,
+          "grains": 29746948.87,
+          "peanuts": 11090039.12,
+          "pulses": 6595178.48,
+          "rapeseed": 155231.18,
+          "roots": 9071890.61,
+          "soybeans": 638065.0,
+          "sunflower": 981228.92,
+          "tree_nuts": 1888894.17,
+          "vegetables": 54431343.67
+        },
+        "Northern America": {
+          "fruit": 42526710.51,
+          "grains": 693462171.06,
+          "peanuts": 13507500.0,
+          "pulses": 20315308.38,
+          "rapeseed": 5329814.11,
+          "roots": 10006284.82,
+          "soybeans": 31058842.23,
+          "sunflower": 255993.71,
+          "tree_nuts": 16440016.67,
+          "vegetables": 60037708.95
+        },
+        "Northern Europe": {
+          "fruit": 4377129.34,
+          "grains": 57120159.64,
+          "pulses": 11188835.17,
+          "rapeseed": 5195097.96,
+          "roots": 2657982.31,
+          "soybeans": 2794.37,
+          "sunflower": 0.0,
+          "tree_nuts": 1466.67,
+          "vegetables": 15947893.84
+        },
+        "Polynesia": {
+          "fruit": 71336.85,
+          "peanuts": 6040.57,
+          "roots": 16785.14,
+          "soybeans": 74.11,
+          "vegetables": 177571.41
+        },
+        "South America": {
+          "fruit": 52029487.88,
+          "grains": 383463354.31,
+          "oil_palm": 3221945.88,
+          "peanuts": 10825053.0,
+          "pulses": 23905080.22,
+          "rapeseed": 166790.44,
+          "roots": 10614162.92,
+          "soybeans": 40015605.57,
+          "sunflower": 965902.64,
+          "tree_nuts": 3523210.98,
+          "vegetables": 75934300.33
+        },
+        "South-eastern Asia": {
+          "fruit": 74952705.85,
+          "grains": 191917713.74,
+          "oil_palm": 145559862.74,
+          "peanuts": 14493632.2,
+          "pulses": 21706842.95,
+          "roots": 17635930.79,
+          "soybeans": 223118.76,
+          "sunflower": 94037.44,
+          "tree_nuts": 3926172.72,
+          "vegetables": 105815584.73
+        },
+        "Southern Africa": {
+          "fruit": 9290243.61,
+          "grains": 29492552.54,
+          "peanuts": 273666.68,
+          "pulses": 653594.82,
+          "rapeseed": 520771.91,
+          "roots": 2185939.67,
+          "soybeans": 4855338.41,
+          "sunflower": 1567837.85,
+          "tree_nuts": 269912.16,
+          "vegetables": 13115638.04
+        },
+        "Southern Asia": {
+          "fruit": 250293224.66,
+          "grains": 134773274.82,
+          "peanuts": 55513870.3,
+          "pulses": 79039965.68,
+          "rapeseed": 8872166.91,
+          "roots": 58892523.45,
+          "soybeans": 9343805.29,
+          "sunflower": 264669.93,
+          "tree_nuts": 10299101.45,
+          "vegetables": 353355140.69
+        },
+        "Southern Europe": {
+          "fruit": 12324802.17,
+          "grains": 66947802.77,
+          "pulses": 4750085.14,
+          "rapeseed": 789075.58,
+          "roots": 2899953.45,
+          "soybeans": 2936035.68,
+          "sunflower": 3559117.37,
+          "tree_nuts": 5652711.29,
+          "vegetables": 17399720.73
+        },
+        "Western Africa": {
+          "fruit": 78363296.58,
+          "grains": 42195621.23,
+          "oil_palm": 52272554.84,
+          "peanuts": 19993762.88,
+          "pulses": 0.0,
+          "roots": 18438422.72,
+          "soybeans": 6715049.9,
+          "tree_nuts": 4326876.15,
+          "vegetables": 110630536.34
+        },
+        "Western Asia": {
+          "fruit": 43492731.36,
+          "grains": 46516540.27,
+          "peanuts": 1306526.88,
+          "pulses": 8520048.38,
+          "rapeseed": 552773.33,
+          "roots": 10233583.86,
+          "soybeans": 814640.98,
+          "sunflower": 11794024.4,
+          "tree_nuts": 9895621.29,
+          "vegetables": 61401503.09
+        },
+        "Western Europe": {
+          "fruit": 18769384.21,
+          "grains": 147293238.05,
+          "pulses": 8607259.85,
+          "rapeseed": 6759508.99,
+          "roots": 4416325.69,
+          "soybeans": 618430.95,
+          "sunflower": 1596113.84,
+          "tree_nuts": 338284.35,
+          "vegetables": 26497954.19
+        }
+      },
+      "regional_output_minus_need_t": {
+        "Australia and New Zealand": {
+          "forage": 0.0,
+          "fruit": 0.0,
+          "grains": 0.0,
+          "nuts": 299112.24,
+          "oil": 0.0,
+          "pulses": 22032520.55,
+          "roots": 0.0,
+          "vegetables": 7640077.62
+        },
+        "Caribbean": {
+          "forage": 1024592.64,
+          "fruit": -0.0,
+          "grains": -4453675.64,
+          "nuts": -793181.73,
+          "oil": -470904.96,
+          "pulses": -55338.08,
+          "roots": -0.0,
+          "vegetables": -0.0
+        },
+        "Central America": {
+          "forage": 96160829.88,
+          "fruit": 0.0,
+          "grains": -0.0,
+          "nuts": -2478618.99,
+          "oil": 3312792.36,
+          "pulses": 0.0,
+          "roots": -0.0,
+          "vegetables": -0.0
+        },
+        "Central Asia": {
+          "forage": 0.0,
+          "fruit": 0.0,
+          "grains": 0.0,
+          "nuts": -1984413.41,
+          "oil": -0.0,
+          "pulses": 2099702.35,
+          "roots": -0.0,
+          "vegetables": 68427770.39
+        },
+        "Eastern Africa": {
+          "forage": 297472232.51,
+          "fruit": -0.0,
+          "grains": -147071417.37,
+          "nuts": -17451388.5,
+          "oil": -17157670.81,
+          "pulses": -8457806.06,
+          "roots": 0.0,
+          "vegetables": -30891278.34
+        },
+        "Eastern Asia": {
+          "forage": 0.0,
+          "fruit": -0.0,
+          "grains": -140304526.54,
+          "nuts": 46811749.78,
+          "oil": 0.0,
+          "pulses": -14029992.71,
+          "roots": -0.0,
+          "vegetables": 0.0
+        },
+        "Eastern Europe": {
+          "forage": -0.0,
+          "fruit": 0.0,
+          "grains": 195088616.15,
+          "nuts": -4101946.52,
+          "oil": 52686852.55,
+          "pulses": 24331882.64,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Melanesia": {
+          "forage": -2242800.51,
+          "fruit": 0.0,
+          "grains": -3574728.31,
+          "nuts": -347541.68,
+          "oil": 1545807.72,
+          "pulses": -501706.62,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Micronesia": {
+          "forage": -80563.53,
+          "fruit": -0.0,
+          "grains": -117766.29,
+          "nuts": -11200.87,
+          "oil": -10953.8,
+          "pulses": -17859.47,
+          "roots": -0.0,
+          "vegetables": -31764.56
+        },
+        "Middle Africa": {
+          "forage": 0.0,
+          "fruit": 0.0,
+          "grains": -73106097.56,
+          "nuts": -8450003.61,
+          "oil": -2376210.34,
+          "pulses": -13905515.28,
+          "roots": -0.0,
+          "vegetables": -55622061.1
+        },
+        "Northern Africa": {
+          "forage": -0.0,
+          "fruit": 0.0,
+          "grains": -53800634.8,
+          "nuts": 736788.78,
+          "oil": -6524782.72,
+          "pulses": -5301240.97,
+          "roots": -0.0,
+          "vegetables": -0.0
+        },
+        "Northern America": {
+          "forage": -0.0,
+          "fruit": -0.0,
+          "grains": 455965992.57,
+          "nuts": 8570965.9,
+          "oil": -0.0,
+          "pulses": 6541529.8,
+          "roots": 0.0,
+          "vegetables": -0.0
+        },
+        "Northern Europe": {
+          "forage": 13444082.28,
+          "fruit": -5535436.36,
+          "grains": 21992463.79,
+          "nuts": -2258580.96,
+          "oil": 0.0,
+          "pulses": 7240465.98,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Polynesia": {
+          "forage": -102210.46,
+          "fruit": 0.0,
+          "grains": -142474.19,
+          "nuts": -10159.78,
+          "oil": -13112.65,
+          "pulses": -21401.06,
+          "roots": 0.0,
+          "vegetables": 65331.49
+        },
+        "South America": {
+          "forage": 0.0,
+          "fruit": 5535436.37,
+          "grains": 209007176.06,
+          "nuts": 30138.83,
+          "oil": -0.0,
+          "pulses": 9176768.49,
+          "roots": 0.0,
+          "vegetables": 10411924.38
+        },
+        "South-eastern Asia": {
+          "forage": -102722095.4,
+          "fruit": 0.0,
+          "grains": -0.0,
+          "nuts": -3250308.37,
+          "oil": 15398451.02,
+          "pulses": -1864310.96,
+          "roots": 0.0,
+          "vegetables": -0.0
+        },
+        "Southern Africa": {
+          "forage": 0.0,
+          "fruit": 0.0,
+          "grains": 4449682.59,
+          "nuts": -1542397.54,
+          "oil": -0.0,
+          "pulses": -2166158.0,
+          "roots": -0.0,
+          "vegetables": -0.0
+        },
+        "Southern Asia": {
+          "forage": -302954067.42,
+          "fruit": -0.0,
+          "grains": -394763384.03,
+          "nuts": -7365644.43,
+          "oil": -40717333.64,
+          "pulses": 0.0,
+          "roots": -0.0,
+          "vegetables": 0.0
+        },
+        "Southern Europe": {
+          "forage": 0.0,
+          "fruit": -0.0,
+          "grains": 27604146.39,
+          "nuts": 248340.99,
+          "oil": 0.0,
+          "pulses": 815140.22,
+          "roots": -0.0,
+          "vegetables": -0.0
+        },
+        "Western Africa": {
+          "forage": -0.0,
+          "fruit": 0.0,
+          "grains": -123594876.29,
+          "nuts": -0.0,
+          "oil": -2755626.63,
+          "pulses": -23508988.97,
+          "roots": -0.0,
+          "vegetables": 0.0
+        },
+        "Western Asia": {
+          "forage": 0.0,
+          "fruit": 0.0,
+          "grains": -50580939.79,
+          "nuts": -3060209.78,
+          "oil": -2917308.11,
+          "pulses": -4953773.45,
+          "roots": 0.0,
+          "vegetables": -0.0
+        },
+        "Western Europe": {
+          "forage": -0.0,
+          "fruit": 0.0,
+          "grains": 77402443.26,
+          "nuts": -3591500.35,
+          "oil": 0.0,
+          "pulses": 2546081.59,
+          "roots": -0.0,
+          "vegetables": 0.0
+        }
+      },
+      "regional_output_t_after_conversion_before_handling": {
+        "Australia and New Zealand": {
+          "forage": 6974725.91,
+          "fruit": 3150364.8,
+          "grains": 7864900.05,
+          "nuts": 1086703.44,
+          "oil": 724583.9,
+          "pulses": 23213907.35,
+          "roots": 787591.2,
+          "vegetables": 12365624.82
+        },
+        "Caribbean": {
+          "forage": 8758350.0,
+          "fruit": 3493206.42,
+          "grains": 4267130.04,
+          "nuts": 80119.88,
+          "oil": 332532.52,
+          "pulses": 1254614.33,
+          "roots": 873301.61,
+          "vegetables": 5239809.63
+        },
+        "Central America": {
+          "forage": 133825390.82,
+          "fruit": 17012440.17,
+          "grains": 42471634.15,
+          "nuts": 1774491.05,
+          "oil": 7225653.59,
+          "pulses": 6379665.06,
+          "roots": 4253110.04,
+          "vegetables": 25518660.24
+        },
+        "Central Asia": {
+          "forage": 20910798.03,
+          "fruit": 9445051.0,
+          "grains": 23579612.73,
+          "nuts": 376849.33,
+          "oil": 2172361.73,
+          "pulses": 5641596.47,
+          "roots": 2361262.74,
+          "vegetables": 82595346.88
+        },
+        "Eastern Africa": {
+          "forage": 462629160.0,
+          "fruit": 74598568.72,
+          "grains": 39164248.58,
+          "nuts": 1198253.68,
+          "oil": 0.0,
+          "pulses": 19516657.21,
+          "roots": 18649642.18,
+          "vegetables": 81006574.75
+        },
+        "Eastern Asia": {
+          "forage": 231624501.68,
+          "fruit": 104620838.92,
+          "grains": 120881873.4,
+          "nuts": 72966959.51,
+          "oil": 24062792.96,
+          "pulses": 25202821.89,
+          "roots": 26155209.73,
+          "vegetables": 156931258.39
+        },
+        "Eastern Europe": {
+          "forage": 41921568.62,
+          "fruit": 18935257.99,
+          "grains": 242360573.74,
+          "nuts": 631867.98,
+          "oil": 57041961.89,
+          "pulses": 31432604.38,
+          "roots": 4733814.5,
+          "vegetables": 28402886.98
+        },
+        "Melanesia": {
+          "forage": 1063602.0,
+          "fruit": 1493445.6,
+          "grains": 153665.47,
+          "nuts": 25819.72,
+          "oil": 1889300.21,
+          "pulses": 58335.48,
+          "roots": 373361.4,
+          "vegetables": 2240168.4
+        },
+        "Micronesia": {
+          "forage": 24876.0,
+          "fruit": 47625.23,
+          "grains": 1130.34,
+          "nuts": 705.44,
+          "roots": 11906.31,
+          "vegetables": 39673.3
+        },
+        "Middle Africa": {
+          "forage": 82096022.96,
+          "fruit": 37081374.07,
+          "grains": 19467721.38,
+          "nuts": 820339.91,
+          "oil": 6152505.69,
+          "pulses": 0.0,
+          "roots": 9270343.52,
+          "vegetables": 0.0
+        },
+        "Northern Africa": {
+          "forage": 68287784.3,
+          "fruit": 30844428.08,
+          "grains": 23202620.12,
+          "nuts": 8447895.8,
+          "oil": 569435.74,
+          "pulses": 6265419.56,
+          "roots": 7711107.02,
+          "vegetables": 46266642.12
+        },
+        "Northern America": {
+          "forage": 75321346.93,
+          "fruit": 34021368.41,
+          "grains": 540900493.43,
+          "nuts": 17076308.0,
+          "oil": 7824914.73,
+          "pulses": 19299542.96,
+          "roots": 8505342.1,
+          "vegetables": 51032052.61
+        },
+        "Northern Europe": {
+          "forage": 33451788.6,
+          "fruit": 3501703.47,
+          "grains": 44553724.52,
+          "nuts": 704.0,
+          "oil": 2078542.17,
+          "pulses": 10629393.41,
+          "roots": 2259284.96,
+          "vegetables": 13555709.76
+        },
+        "Polynesia": {
+          "forage": 24138.0,
+          "fruit": 57069.48,
+          "nuts": 4107.59,
+          "oil": 13.34,
+          "roots": 14267.37,
+          "vegetables": 150935.7
+        },
+        "South America": {
+          "forage": 79897090.72,
+          "fruit": 41623590.3,
+          "grains": 299101416.36,
+          "nuts": 9052177.31,
+          "oil": 8300275.41,
+          "pulses": 22709826.21,
+          "roots": 9022038.48,
+          "vegetables": 64544155.28
+        },
+        "South-eastern Asia": {
+          "forage": 30030678.0,
+          "fruit": 59962164.68,
+          "grains": 149695816.72,
+          "nuts": 11740232.8,
+          "oil": 29189748.9,
+          "pulses": 20621500.8,
+          "roots": 14990541.17,
+          "vegetables": 89943247.02
+        },
+        "Southern Africa": {
+          "forage": 16454450.87,
+          "fruit": 7432194.89,
+          "grains": 23004190.98,
+          "nuts": 315651.18,
+          "oil": 1709404.82,
+          "pulses": 620915.08,
+          "roots": 1858048.72,
+          "vegetables": 11148292.33
+        },
+        "Southern Asia": {
+          "forage": 140353740.0,
+          "fruit": 200234579.73,
+          "grains": 105123154.36,
+          "nuts": 42693000.5,
+          "oil": 5336619.69,
+          "pulses": 75087967.4,
+          "roots": 50058644.93,
+          "vegetables": 300351869.59
+        },
+        "Southern Europe": {
+          "forage": 21829120.83,
+          "fruit": 9859841.74,
+          "grains": 52219286.16,
+          "nuts": 2713301.42,
+          "oil": 2267763.6,
+          "pulses": 4512580.88,
+          "roots": 2464960.43,
+          "vegetables": 14789762.62
+        },
+        "Western Africa": {
+          "forage": 138793454.09,
+          "fruit": 62690637.26,
+          "grains": 32912584.56,
+          "nuts": 15672659.31,
+          "oil": 11663219.95,
+          "pulses": 0.0,
+          "roots": 15672659.31,
+          "vegetables": 94035955.89
+        },
+        "Western Asia": {
+          "forage": 77032318.3,
+          "fruit": 34794185.09,
+          "grains": 36282901.41,
+          "nuts": 5638336.5,
+          "oil": 5085354.47,
+          "pulses": 8094045.96,
+          "roots": 8698546.28,
+          "vegetables": 52191277.63
+        },
+        "Western Europe": {
+          "forage": 33243467.15,
+          "fruit": 15015507.37,
+          "grains": 114888725.68,
+          "nuts": 162376.49,
+          "oil": 3453566.7,
+          "pulses": 8176896.86,
+          "roots": 3753876.84,
+          "vegetables": 22523261.06
+        }
+      },
+      "verified_upper_bound": 1.0
+    },
+    "witness": {
+      "max_min_dual": {
+        "full_coverage": 1.0
+      },
+      "million_ha_and_coverage": {
+        "Australia and New Zealand/forage": 3.4873629545940172,
+        "Australia and New Zealand/fruit": 0.24630877439340268,
+        "Australia and New Zealand/grains": 3.444802959104341,
+        "Australia and New Zealand/nuts": 0.647515,
+        "Australia and New Zealand/oil": 0.9171714398385441,
+        "Australia and New Zealand/pulses": 13.616966666666668,
+        "Australia and New Zealand/roots": 0.022127668147096168,
+        "Australia and New Zealand/vegetables": 0.5539383333333334,
+        "Caribbean/forage": 4.379175,
+        "Caribbean/fruit": 0.2984048672512908,
+        "Caribbean/grains": 2.310452098430151,
+        "Caribbean/nuts": 0.27849666666666667,
+        "Caribbean/oil": 0.12201833333333334,
+        "Caribbean/pulses": 2.27794,
+        "Caribbean/roots": 0.16814068339738805,
+        "Caribbean/vegetables": 0.4783823509211707,
+        "Central America/forage": 66.9126954087606,
+        "Central America/fruit": 1.1377540410029718,
+        "Central America/grains": 15.045704691068632,
+        "Central America/nuts": 1.4752683333333334,
+        "Central America/oil": 2.937994437235972,
+        "Central America/pulses": 7.627793782751061,
+        "Central America/roots": 0.22741736818671032,
+        "Central America/vegetables": 1.3627961964213189,
+        "Central Asia/forage": 10.455399012606836,
+        "Central Asia/fruit": 0.8607541513694001,
+        "Central Asia/grains": 17.32736682090817,
+        "Central Asia/nuts": 0.19717666666666664,
+        "Central Asia/oil": 4.238572823456223,
+        "Central Asia/pulses": 4.57512,
+        "Central Asia/roots": 0.12408826832280154,
+        "Central Asia/vegetables": 2.702058333333333,
+        "Eastern Africa/forage": 231.31458,
+        "Eastern Africa/fruit": 13.475698454994635,
+        "Eastern Africa/grains": 25.396550709866418,
+        "Eastern Africa/nuts": 2.777948966945508,
+        "Eastern Africa/pulses": 21.91670634805796,
+        "Eastern Africa/roots": 2.430650853468807,
+        "Eastern Africa/vegetables": 11.192186666666668,
+        "Eastern Asia/forage": 115.81225083985044,
+        "Eastern Asia/fruit": 7.776068468371244,
+        "Eastern Asia/grains": 24.298402468171698,
+        "Eastern Asia/nuts": 27.816398333333336,
+        "Eastern Asia/oil": 41.08741117954794,
+        "Eastern Asia/pulses": 15.248101666666669,
+        "Eastern Asia/roots": 1.4952455596222571,
+        "Eastern Asia/vegetables": 7.28264967428685,
+        "Eastern Europe/forage": 20.960784310470082,
+        "Eastern Europe/fruit": 2.4468253299718676,
+        "Eastern Europe/grains": 80.36543660986587,
+        "Eastern Europe/nuts": 0.4498366666666666,
+        "Eastern Europe/oil": 75.99785767337636,
+        "Eastern Europe/pulses": 16.76006166666667,
+        "Eastern Europe/roots": 0.2980942833794489,
+        "Eastern Europe/vegetables": 1.325678770073128,
+        "Melanesia/forage": 0.531801,
+        "Melanesia/fruit": 0.17298626879429285,
+        "Melanesia/grains": 0.052715,
+        "Melanesia/nuts": 0.06903333333333332,
+        "Melanesia/oil": 0.7740086584064317,
+        "Melanesia/pulses": 0.07046333333333332,
+        "Melanesia/roots": 0.05074560350772937,
+        "Melanesia/vegetables": 0.23435180262487934,
+        "Micronesia/forage": 0.012438,
+        "Micronesia/fruit": 0.013124089260683284,
+        "Micronesia/grains": 0.000845,
+        "Micronesia/nuts": 0.0022033333333333336,
+        "Micronesia/roots": 0.0017782513851634931,
+        "Micronesia/vegetables": 0.00397,
+        "Middle Africa/forage": 41.04801147831196,
+        "Middle Africa/fruit": 5.783287228670374,
+        "Middle Africa/grains": 23.950827952431027,
+        "Middle Africa/nuts": 1.10373704707143,
+        "Middle Africa/oil": 4.0088,
+        "Middle Africa/roots": 1.271625771827165,
+        "Northern Africa/forage": 34.143892150213674,
+        "Northern Africa/fruit": 2.596941771144011,
+        "Northern Africa/grains": 15.97838716965034,
+        "Northern Africa/nuts": 17.564455,
+        "Northern Africa/oil": 1.20128,
+        "Northern Africa/pulses": 4.87934,
+        "Northern Africa/roots": 0.3684810944523618,
+        "Northern Africa/vegetables": 2.2418339647532903,
+        "Northern America/forage": 37.66067346570513,
+        "Northern America/fruit": 2.1303761306499824,
+        "Northern America/grains": 95.17827265898299,
+        "Northern America/nuts": 8.728561666666666,
+        "Northern America/oil": 11.80588741684317,
+        "Northern America/pulses": 11.094612693727427,
+        "Northern America/roots": 0.2209768206553226,
+        "Northern America/vegetables": 1.74306529692262,
+        "Northern Europe/forage": 16.7258943,
+        "Northern Europe/fruit": 0.41961833333333337,
+        "Northern Europe/grains": 10.226471579388978,
+        "Northern Europe/nuts": 0.003833333333333333,
+        "Northern Europe/oil": 1.7544629613127656,
+        "Northern Europe/pulses": 3.941733333333333,
+        "Northern Europe/roots": 0.0686126315309836,
+        "Northern Europe/vegetables": 0.7568604877672765,
+        "Polynesia/forage": 0.012069,
+        "Polynesia/fruit": 0.016215786511085538,
+        "Polynesia/nuts": 0.010145,
+        "Polynesia/oil": 3.6666666666666666e-05,
+        "Polynesia/roots": 0.002161166477810161,
+        "Polynesia/vegetables": 0.04424166666666667,
+        "South America/forage": 39.94854535822649,
+        "South America/fruit": 3.1123723061322535,
+        "South America/grains": 80.68090423199513,
+        "South America/nuts": 6.617221666666666,
+        "South America/oil": 14.409243434920544,
+        "South America/pulses": 20.369475,
+        "South America/roots": 0.6688544481500627,
+        "South America/vegetables": 3.81395591213537,
+        "South-eastern Asia/forage": 15.015339,
+        "South-eastern Asia/fruit": 5.214179453293898,
+        "South-eastern Asia/grains": 44.224777548214156,
+        "South-eastern Asia/nuts": 13.568188333333332,
+        "South-eastern Asia/oil": 8.575491211057686,
+        "South-eastern Asia/pulses": 22.218956666666664,
+        "South-eastern Asia/roots": 0.833813865725488,
+        "South-eastern Asia/vegetables": 8.858544921708772,
+        "Southern Africa/forage": 8.227225433760685,
+        "Southern Africa/fruit": 0.407632280713586,
+        "Southern Africa/grains": 6.605719540714217,
+        "Southern Africa/nuts": 0.31940166666666664,
+        "Southern Africa/oil": 3.8436710866279857,
+        "Southern Africa/pulses": 0.7663083333333333,
+        "Southern Africa/roots": 0.11447227775944846,
+        "Southern Africa/vegetables": 0.7834368141847659,
+        "Southern Asia/forage": 70.17687,
+        "Southern Asia/fruit": 16.560572173597016,
+        "Southern Asia/grains": 36.83871445841423,
+        "Southern Asia/nuts": 35.602618333333325,
+        "Southern Asia/oil": 14.777470509111701,
+        "Southern Asia/pulses": 86.07058752455794,
+        "Southern Asia/roots": 2.4382720836542835,
+        "Southern Asia/vegetables": 22.323604917331487,
+        "Southern Europe/forage": 10.914560412820514,
+        "Southern Europe/fruit": 0.9975906879899852,
+        "Southern Europe/grains": 16.04305422139498,
+        "Southern Europe/nuts": 7.11132,
+        "Southern Europe/oil": 3.6222350280624265,
+        "Southern Europe/pulses": 4.068753333333333,
+        "Southern Europe/roots": 0.1118001797768414,
+        "Southern Europe/vegetables": 0.5857410494424371,
+        "Western Africa/forage": 69.3967270469017,
+        "Western Africa/fruit": 10.59978001567027,
+        "Western Africa/grains": 30.252957228587086,
+        "Western Africa/nuts": 23.619544080309968,
+        "Western Africa/oil": 21.337032037152735,
+        "Western Africa/roots": 2.39488315368061,
+        "Western Africa/vegetables": 20.773563484599325,
+        "Western Asia/forage": 38.51615914925213,
+        "Western Asia/fruit": 3.197696949416314,
+        "Western Asia/grains": 15.196489734620307,
+        "Western Asia/nuts": 8.805973333333332,
+        "Western Asia/oil": 5.306151666666666,
+        "Western Asia/pulses": 5.939126666666666,
+        "Western Asia/roots": 0.3513112835206906,
+        "Western Asia/vegetables": 1.8183513657760275,
+        "Western Europe/forage": 16.621733577029914,
+        "Western Europe/fruit": 1.6271920579189534,
+        "Western Europe/grains": 21.468004545880895,
+        "Western Europe/nuts": 0.28402,
+        "Western Europe/oil": 2.940735407961326,
+        "Western Europe/pulses": 3.021313333333333,
+        "Western Europe/roots": 0.10662316655820242,
+        "Western Europe/vegetables": 0.8257785083472906,
+        "z": 1.0
+      }
+    }
+  },
+  "five_times_area_local_grain_lower_yield": {
+    "summary": {
+      "coverage_by_group": {
+        "forage": 1.0,
+        "fruit": 1.0,
+        "grains": 1.0,
+        "nuts": 0.94887605,
+        "oil": 1.0,
+        "pulses": 0.98151389,
+        "roots": 1.0,
+        "vegetables": 1.0
+      },
+      "direct_grain": {
+        "minimum_inbound_edible_t": 252093788.37,
+        "regions": {
+          "Australia and New Zealand": {
+            "annual_direct_need_edible_t": 2977094.74,
+            "locally_available_for_people_edible_t": 2977094.74,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 1488547.37,
+            "standalone_local_ceiling_edible_t": 47700815.25
+          },
+          "Caribbean": {
+            "annual_direct_need_edible_t": 3301080.07,
+            "locally_available_for_people_edible_t": 1650540.03,
+            "minimum_inbound_edible_t": 1650540.03,
+            "requested_local_floor_edible_t": 1650540.03,
+            "standalone_local_ceiling_edible_t": 4660423.17
+          },
+          "Central America": {
+            "annual_direct_need_edible_t": 16076755.95,
+            "locally_available_for_people_edible_t": 8038377.97,
+            "minimum_inbound_edible_t": 8038377.97,
+            "requested_local_floor_edible_t": 8038377.97,
+            "standalone_local_ceiling_edible_t": 60596815.04
+          },
+          "Central Asia": {
+            "annual_direct_need_edible_t": 8925573.19,
+            "locally_available_for_people_edible_t": 8925573.19,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 4462786.59,
+            "standalone_local_ceiling_edible_t": 34480997.99
+          },
+          "Eastern Africa": {
+            "annual_direct_need_edible_t": 70495647.45,
+            "locally_available_for_people_edible_t": 35247823.73,
+            "minimum_inbound_edible_t": 35247823.73,
+            "requested_local_floor_edible_t": 35247823.73,
+            "standalone_local_ceiling_edible_t": 85705195.18
+          },
+          "Eastern Asia": {
+            "annual_direct_need_edible_t": 98866692.78,
+            "locally_available_for_people_edible_t": 98866692.78,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 49433346.39,
+            "standalone_local_ceiling_edible_t": 447755398.69
+          },
+          "Eastern Europe": {
+            "annual_direct_need_edible_t": 17893818.8,
+            "locally_available_for_people_edible_t": 17893818.8,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 8946909.4,
+            "standalone_local_ceiling_edible_t": 385722695.04
+          },
+          "Melanesia": {
+            "annual_direct_need_edible_t": 1411306.09,
+            "locally_available_for_people_edible_t": 110639.14,
+            "minimum_inbound_edible_t": 1300666.95,
+            "requested_local_floor_edible_t": 705653.05,
+            "standalone_local_ceiling_edible_t": 110639.14
+          },
+          "Micronesia": {
+            "annual_direct_need_edible_t": 45005.85,
+            "locally_available_for_people_edible_t": 813.84,
+            "minimum_inbound_edible_t": 44192.01,
+            "requested_local_floor_edible_t": 22502.92,
+            "standalone_local_ceiling_edible_t": 813.84
+          },
+          "Middle Africa": {
+            "annual_direct_need_edible_t": 35041898.49,
+            "locally_available_for_people_edible_t": 17520949.25,
+            "minimum_inbound_edible_t": 17520949.25,
+            "requested_local_floor_edible_t": 17520949.25,
+            "standalone_local_ceiling_edible_t": 21137524.5
+          },
+          "Northern Africa": {
+            "annual_direct_need_edible_t": 29147984.54,
+            "locally_available_for_people_edible_t": 14573992.27,
+            "minimum_inbound_edible_t": 14573992.27,
+            "requested_local_floor_edible_t": 14573992.27,
+            "standalone_local_ceiling_edible_t": 46871871.04
+          },
+          "Northern America": {
+            "annual_direct_need_edible_t": 32150193.14,
+            "locally_available_for_people_edible_t": 32150193.14,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 16075096.57,
+            "standalone_local_ceiling_edible_t": 710931222.18
+          },
+          "Northern Europe": {
+            "annual_direct_need_edible_t": 8540097.15,
+            "locally_available_for_people_edible_t": 8540097.15,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 4270048.58,
+            "standalone_local_ceiling_edible_t": 53864331.42
+          },
+          "Polynesia": {
+            "annual_direct_need_edible_t": 53930.65,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 53930.65,
+            "requested_local_floor_edible_t": 26965.33,
+            "standalone_local_ceiling_edible_t": null
+          },
+          "South America": {
+            "annual_direct_need_edible_t": 34103305.47,
+            "locally_available_for_people_edible_t": 34103305.47,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 17051652.73,
+            "standalone_local_ceiling_edible_t": 346119851.54
+          },
+          "South-eastern Asia": {
+            "annual_direct_need_edible_t": 56664245.62,
+            "locally_available_for_people_edible_t": 28332122.81,
+            "minimum_inbound_edible_t": 28332122.81,
+            "requested_local_floor_edible_t": 28332122.81,
+            "standalone_local_ceiling_edible_t": 252226942.03
+          },
+          "Southern Africa": {
+            "annual_direct_need_edible_t": 7023424.17,
+            "locally_available_for_people_edible_t": 7023424.17,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 3511712.08,
+            "standalone_local_ceiling_edible_t": 32196307.6
+          },
+          "Southern Asia": {
+            "annual_direct_need_edible_t": 189221677.84,
+            "locally_available_for_people_edible_t": 94610838.92,
+            "minimum_inbound_edible_t": 94610838.92,
+            "requested_local_floor_edible_t": 94610838.92,
+            "standalone_local_ceiling_edible_t": 440940603.34
+          },
+          "Southern Europe": {
+            "annual_direct_need_edible_t": 9317550.45,
+            "locally_available_for_people_edible_t": 4658775.22,
+            "minimum_inbound_edible_t": 4658775.22,
+            "requested_local_floor_edible_t": 4658775.22,
+            "standalone_local_ceiling_edible_t": 76260653.79
+          },
+          "Western Africa": {
+            "annual_direct_need_edible_t": 59242652.21,
+            "locally_available_for_people_edible_t": 29621326.11,
+            "minimum_inbound_edible_t": 29621326.1,
+            "requested_local_floor_edible_t": 29621326.11,
+            "standalone_local_ceiling_edible_t": 85361989.38
+          },
+          "Western Asia": {
+            "annual_direct_need_edible_t": 32880504.91,
+            "locally_available_for_people_edible_t": 16440252.46,
+            "minimum_inbound_edible_t": 16440252.45,
+            "requested_local_floor_edible_t": 16440252.46,
+            "standalone_local_ceiling_edible_t": 69819825.92
+          },
+          "Western Europe": {
+            "annual_direct_need_edible_t": 14189654.46,
+            "locally_available_for_people_edible_t": 14189654.46,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 7094827.23,
+            "standalone_local_ceiling_edible_t": 116649601.64
+          }
+        }
+      },
+      "guaranteed_share": 0.94887605,
+      "regional_gross_crop_t": {
+        "Australia and New Zealand": {
+          "fruit": 24442553.48,
+          "grains": 28201540.78,
+          "peanuts": 71758.33,
+          "pulses": 19548553.56,
+          "rapeseed": 0.0,
+          "roots": 8206389.46,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 1709514.76,
+          "vegetables": 11638235.12
+        },
+        "Caribbean": {
+          "fruit": 40695836.41,
+          "grains": 2351196.63,
+          "oil_palm": 1326498.1,
+          "peanuts": 92365.84,
+          "pulses": 378309.97,
+          "roots": 0.0,
+          "soybeans": 4000.0,
+          "sunflower": 16.0,
+          "tree_nuts": 2681.53,
+          "vegetables": 0.0
+        },
+        "Central America": {
+          "fruit": 164541798.01,
+          "grains": 11450680.87,
+          "oil_palm": 27760701.55,
+          "peanuts": 1137786.7,
+          "pulses": 7378753.2,
+          "rapeseed": 3763.61,
+          "roots": 0.0,
+          "soybeans": 854083.19,
+          "sunflower": 14217.51,
+          "tree_nuts": 1345620.58,
+          "vegetables": 0.0
+        },
+        "Central Asia": {
+          "fruit": 50931412.34,
+          "grains": 29384715.44,
+          "peanuts": 125337.6,
+          "pulses": 4750818.08,
+          "rapeseed": 0.0,
+          "roots": 36225197.26,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 450520.61,
+          "vegetables": 77736797.07
+        },
+        "Eastern Africa": {
+          "fruit": 0.0,
+          "grains": 50210575.1,
+          "oil_palm": 0.0,
+          "peanuts": 9033891.52,
+          "pulses": 17784616.53,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 2822199.85,
+          "vegetables": 0.0
+        },
+        "Eastern Asia": {
+          "fruit": 0.0,
+          "grains": 313979803.97,
+          "oil_palm": 0.0,
+          "peanuts": 76511588.0,
+          "pulses": 21223428.96,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 13220182.85,
+          "vegetables": 413829033.95
+        },
+        "Eastern Europe": {
+          "fruit": 0.0,
+          "grains": 477201041.03,
+          "pulses": 26469561.59,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 1053113.31,
+          "vegetables": 124065856.94
+        },
+        "Melanesia": {
+          "fruit": 0.0,
+          "grains": 157605.62,
+          "oil_palm": 12029799.8,
+          "peanuts": 12627.6,
+          "pulses": 49124.61,
+          "roots": 0.0,
+          "tree_nuts": 25143.76,
+          "vegetables": 0.0
+        },
+        "Micronesia": {
+          "fruit": 48844.2,
+          "grains": 1159.32,
+          "roots": 54813.96,
+          "tree_nuts": 1175.73,
+          "vegetables": 37339.58
+        },
+        "Middle Africa": {
+          "fruit": 0.0,
+          "grains": 24958617.15,
+          "oil_palm": 0.0,
+          "peanuts": 5398950.61,
+          "pulses": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 6525.32,
+          "vegetables": 0.0
+        },
+        "Northern Africa": {
+          "fruit": 6760003.35,
+          "grains": 20760672.74,
+          "peanuts": 8872031.29,
+          "pulses": 5276142.79,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 1511115.33,
+          "vegetables": 153029639.07
+        },
+        "Northern America": {
+          "fruit": 20585372.01,
+          "grains": 778661219.08,
+          "peanuts": 10806000.0,
+          "pulses": 33019482.66,
+          "rapeseed": 0.0,
+          "roots": 106704810.89,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 13152013.33,
+          "vegetables": 128198497.13
+        },
+        "Northern Europe": {
+          "fruit": 0.0,
+          "grains": 53082654.81,
+          "pulses": 8951068.14,
+          "rapeseed": 0.0,
+          "roots": 41729664.27,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 1173.33,
+          "vegetables": 0.0
+        },
+        "Polynesia": {
+          "fruit": 285345.27,
+          "peanuts": 4832.46,
+          "roots": 90539.04,
+          "soybeans": 0.0,
+          "vegetables": 0.0
+        },
+        "South America": {
+          "fruit": 367265320.47,
+          "grains": 263350245.4,
+          "oil_palm": 0.0,
+          "peanuts": 8660042.4,
+          "pulses": 19124064.17,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 2818568.79,
+          "vegetables": 94961526.06
+        },
+        "South-eastern Asia": {
+          "fruit": 0.0,
+          "grains": 40359149.31,
+          "oil_palm": 841230038.08,
+          "peanuts": 11594905.76,
+          "pulses": 12778826.56,
+          "roots": 0.0,
+          "soybeans": 1289464.0,
+          "sunflower": 543467.93,
+          "tree_nuts": 3140938.17,
+          "vegetables": 0.0
+        },
+        "Southern Africa": {
+          "fruit": 35399072.28,
+          "grains": 35051124.49,
+          "peanuts": 218933.35,
+          "pulses": 522875.85,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 215929.74,
+          "vegetables": 0.0
+        },
+        "Southern Asia": {
+          "fruit": 0.0,
+          "grains": 134773274.82,
+          "peanuts": 44411096.24,
+          "pulses": 97680005.51,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 8239281.16,
+          "vegetables": 0.0
+        },
+        "Southern Europe": {
+          "fruit": 140243727.05,
+          "grains": 6636431.95,
+          "pulses": 3800068.11,
+          "rapeseed": 0.0,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 4522169.04,
+          "vegetables": 123172160.98
+        },
+        "Western Africa": {
+          "fruit": 0.0,
+          "grains": 42195621.23,
+          "oil_palm": 0.0,
+          "peanuts": 40358827.64,
+          "pulses": 5858256.21,
+          "roots": 0.0,
+          "soybeans": 0.0,
+          "tree_nuts": 8734106.21,
+          "vegetables": 0.0
+        },
+        "Western Asia": {
+          "fruit": 111195019.36,
+          "grains": 23419163.04,
+          "peanuts": 1045221.51,
+          "pulses": 6816038.71,
+          "rapeseed": 0.0,
+          "roots": 58.64,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 7916497.03,
+          "vegetables": 164443503.36
+        },
+        "Western Europe": {
+          "fruit": 0.0,
+          "grains": 128040948.49,
+          "pulses": 6885807.88,
+          "rapeseed": 0.0,
+          "roots": 33434245.15,
+          "soybeans": 0.0,
+          "sunflower": 0.0,
+          "tree_nuts": 270627.48,
+          "vegetables": 67561722.67
+        }
+      },
+      "regional_output_minus_need_t": {
+        "Australia and New Zealand": {
+          "forage": 0.0,
+          "fruit": 16403677.98,
+          "grains": 14132301.76,
+          "nuts": 81771.55,
+          "oil": -724583.9,
+          "pulses": 17389739.08,
+          "roots": 6187839.84,
+          "vegetables": 5166952.65
+        },
+        "Caribbean": {
+          "forage": -727077.36,
+          "fruit": 29063462.71,
+          "grains": -6886872.31,
+          "nuts": -809205.7,
+          "oil": -537411.46,
+          "pulses": -950557.94,
+          "roots": -873301.61,
+          "vegetables": -5239809.63
+        },
+        "Central America": {
+          "forage": -0.0,
+          "fruit": 114620998.24,
+          "grains": -33540103.07,
+          "nuts": -2833517.2,
+          "oil": 1800206.5,
+          "pulses": 630150.48,
+          "roots": -4253110.04,
+          "vegetables": -25518660.24
+        },
+        "Central Asia": {
+          "forage": 345082193.97,
+          "fruit": 31300078.87,
+          "grains": -659534.69,
+          "nuts": -2059783.28,
+          "oil": -2172361.73,
+          "pulses": 971383.06,
+          "roots": 28430154.93,
+          "vegetables": 51908701.02
+        },
+        "Eastern Africa": {
+          "forage": 0.0,
+          "fruit": -74598568.72,
+          "grains": -147071417.37,
+          "nuts": -11151940.02,
+          "oil": -17157670.81,
+          "pulses": -11079077.57,
+          "roots": -18649642.18,
+          "vegetables": -111897853.09
+        },
+        "Eastern Asia": {
+          "forage": 0.0,
+          "fruit": -104620838.92,
+          "grains": -16282152.84,
+          "nuts": 32218357.88,
+          "oil": -24062792.96,
+          "pulses": -19070557.09,
+          "roots": -26155209.73,
+          "vegetables": 194823420.47
+        },
+        "Eastern Europe": {
+          "forage": -0.0,
+          "fruit": -18935257.99,
+          "grains": 324944854.41,
+          "nuts": -4228320.11,
+          "oil": -4355109.34,
+          "pulses": 18045361.77,
+          "roots": -4733814.5,
+          "vegetables": 77053091.42
+        },
+        "Melanesia": {
+          "forage": -2455520.91,
+          "fruit": -1493445.6,
+          "grains": -3605461.4,
+          "nuts": -352705.63,
+          "oil": 2062467.47,
+          "pulses": -513373.72,
+          "roots": -373361.4,
+          "vegetables": -2240168.4
+        },
+        "Micronesia": {
+          "forage": -85538.73,
+          "fruit": -8549.87,
+          "grains": -117992.36,
+          "nuts": -11341.96,
+          "oil": -10953.8,
+          "pulses": -17859.47,
+          "roots": 34685.56,
+          "vegetables": -39699.22
+        },
+        "Middle Africa": {
+          "forage": 0.0,
+          "fruit": -37081374.07,
+          "grains": -73106097.56,
+          "nuts": -5595924.95,
+          "oil": -8528716.03,
+          "pulses": -13905515.28,
+          "roots": -9270343.52,
+          "vegetables": -55622061.1
+        },
+        "Northern Africa": {
+          "forage": 104366177.1,
+          "fruit": -25436425.4,
+          "grains": -60809930.18,
+          "nuts": -952790.38,
+          "oil": -7094218.46,
+          "pulses": -6554324.88,
+          "roots": -7711107.02,
+          "vegetables": 83808551.09
+        },
+        "Northern America": {
+          "forage": -0.0,
+          "fruit": -17553070.8,
+          "grains": 522421250.02,
+          "nuts": 5155704.3,
+          "oil": -7824914.73,
+          "pulses": 18610495.37,
+          "roots": 82193747.16,
+          "vegetables": 57936669.95
+        },
+        "Northern Europe": {
+          "forage": 0.0,
+          "fruit": -9037139.83,
+          "grains": 18843210.02,
+          "nuts": -2258721.76,
+          "oil": -2078542.17,
+          "pulses": 5114587.3,
+          "roots": 33210929.67,
+          "vegetables": -13555709.76
+        },
+        "Polynesia": {
+          "forage": -107038.06,
+          "fruit": 171206.74,
+          "grains": -142474.19,
+          "nuts": -10981.3,
+          "oil": -13125.99,
+          "pulses": -21401.06,
+          "roots": 62690.81,
+          "vegetables": -85604.21
+        },
+        "South America": {
+          "forage": 0.0,
+          "fruit": 257724102.45,
+          "grains": 115318951.11,
+          "nuts": -1780296.63,
+          "oil": -8300275.41,
+          "pulses": 4634803.24,
+          "roots": -9022038.48,
+          "vegetables": 26585066.25
+        },
+        "South-eastern Asia": {
+          "forage": -108728231.0,
+          "fruit": -59962164.68,
+          "grains": -118215680.26,
+          "nuts": -5598354.93,
+          "oil": 154904200.43,
+          "pulses": -10345926.53,
+          "roots": -14990541.17,
+          "vegetables": -89943247.02
+        },
+        "Southern Africa": {
+          "forage": 0.0,
+          "fruit": 20887062.93,
+          "grains": 8785368.71,
+          "nuts": -1605527.77,
+          "oil": -1709404.82,
+          "pulses": -2290341.02,
+          "roots": -1858048.72,
+          "vegetables": -11148292.33
+        },
+        "Southern Asia": {
+          "forage": -331024815.42,
+          "fruit": -200234579.73,
+          "grains": -394763384.03,
+          "nuts": -15904244.53,
+          "oil": -46053953.33,
+          "pulses": 17708037.83,
+          "roots": -50058644.93,
+          "vegetables": -300351869.59
+        },
+        "Southern Europe": {
+          "forage": 0.0,
+          "fruit": 102335139.9,
+          "grains": -19438722.85,
+          "nuts": -294319.29,
+          "oil": -2267763.6,
+          "pulses": -87375.96,
+          "roots": -2464960.43,
+          "vegetables": 89906574.21
+        },
+        "Western Africa": {
+          "forage": -0.0,
+          "fruit": -62690637.26,
+          "grains": -123594876.29,
+          "nuts": 15963714.47,
+          "oil": -14418846.58,
+          "pulses": -17943645.57,
+          "roots": -15672659.31,
+          "vegetables": -94035955.89
+        },
+        "Western Asia": {
+          "forage": 0.0,
+          "fruit": 54161830.4,
+          "grains": -68596894.03,
+          "nuts": -4187877.08,
+          "oil": -8002662.58,
+          "pulses": -6572582.64,
+          "roots": -8698496.44,
+          "vegetables": 87585700.23
+        },
+        "Western Europe": {
+          "forage": -6320149.6,
+          "fruit": -15015507.37,
+          "grains": 62385657.4,
+          "nuts": -3623975.65,
+          "oil": -3453566.7,
+          "pulses": 910702.22,
+          "roots": 24665231.54,
+          "vegetables": 34904203.21
+        }
+      },
+      "regional_output_t_after_conversion_before_handling": {
+        "Australia and New Zealand": {
+          "forage": 6974725.91,
+          "fruit": 19554042.78,
+          "grains": 21997201.81,
+          "nuts": 869362.75,
+          "oil": 0.0,
+          "pulses": 18571125.88,
+          "roots": 6975431.04,
+          "vegetables": 9892499.85
+        },
+        "Caribbean": {
+          "forage": 7006680.0,
+          "fruit": 32556669.13,
+          "grains": 1833933.37,
+          "nuts": 64095.91,
+          "oil": 266026.02,
+          "pulses": 359394.47,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Central America": {
+          "forage": 37664560.94,
+          "fruit": 131633438.41,
+          "grains": 8931531.08,
+          "nuts": 1419592.84,
+          "oil": 5713067.73,
+          "pulses": 7009815.54,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Central Asia": {
+          "forage": 365992992.0,
+          "fruit": 40745129.87,
+          "grains": 22920078.04,
+          "nuts": 301479.46,
+          "oil": 0.0,
+          "pulses": 4513277.18,
+          "roots": 30791417.67,
+          "vegetables": 66076277.51
+        },
+        "Eastern Africa": {
+          "forage": 165156927.49,
+          "fruit": 0.0,
+          "grains": 39164248.58,
+          "nuts": 7497702.16,
+          "oil": 0.0,
+          "pulses": 16895385.7,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Eastern Asia": {
+          "forage": 231624501.68,
+          "fruit": 0.0,
+          "grains": 244904247.1,
+          "nuts": 58373567.61,
+          "oil": 0.0,
+          "pulses": 20162257.51,
+          "roots": 0.0,
+          "vegetables": 351754678.86
+        },
+        "Eastern Europe": {
+          "forage": 41921568.62,
+          "fruit": 0.0,
+          "grains": 372216812.0,
+          "nuts": 505494.39,
+          "oil": 0.0,
+          "pulses": 25146083.51,
+          "roots": 0.0,
+          "vegetables": 105455978.4
+        },
+        "Melanesia": {
+          "forage": 850881.6,
+          "fruit": 0.0,
+          "grains": 122932.38,
+          "nuts": 20655.77,
+          "oil": 2405959.96,
+          "pulses": 46668.38,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Micronesia": {
+          "forage": 19900.8,
+          "fruit": 39075.36,
+          "grains": 904.27,
+          "nuts": 564.35,
+          "roots": 46591.87,
+          "vegetables": 31738.64
+        },
+        "Middle Africa": {
+          "forage": 82096022.96,
+          "fruit": 0.0,
+          "grains": 19467721.38,
+          "nuts": 3674418.57,
+          "oil": 0.0,
+          "pulses": 0.0,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Northern Africa": {
+          "forage": 172653961.4,
+          "fruit": 5408002.68,
+          "grains": 16193324.74,
+          "nuts": 6758316.64,
+          "oil": 0.0,
+          "pulses": 5012335.65,
+          "roots": 0.0,
+          "vegetables": 130075193.21
+        },
+        "Northern America": {
+          "forage": 75321346.93,
+          "fruit": 16468297.61,
+          "grains": 607355750.88,
+          "nuts": 13661046.4,
+          "oil": 0.0,
+          "pulses": 31368508.53,
+          "roots": 90699089.26,
+          "vegetables": 108968722.56
+        },
+        "Northern Europe": {
+          "forage": 20007706.32,
+          "fruit": 0.0,
+          "grains": 41404470.75,
+          "nuts": 563.2,
+          "oil": 0.0,
+          "pulses": 8503514.73,
+          "roots": 35470214.63,
+          "vegetables": 0.0
+        },
+        "Polynesia": {
+          "forage": 19310.4,
+          "fruit": 228276.22,
+          "nuts": 3286.07,
+          "oil": 0.0,
+          "roots": 76958.18,
+          "vegetables": 0.0
+        },
+        "South America": {
+          "forage": 79897090.72,
+          "fruit": 293812256.38,
+          "grains": 205413191.41,
+          "nuts": 7241741.85,
+          "oil": 0.0,
+          "pulses": 18167860.96,
+          "roots": 0.0,
+          "vegetables": 80717297.15
+        },
+        "South-eastern Asia": {
+          "forage": 24024542.4,
+          "fruit": 0.0,
+          "grains": 31480136.46,
+          "nuts": 9392186.24,
+          "oil": 168695498.31,
+          "pulses": 12139885.23,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Southern Africa": {
+          "forage": 16454450.87,
+          "fruit": 28319257.82,
+          "grains": 27339877.1,
+          "nuts": 252520.95,
+          "oil": 0.0,
+          "pulses": 496732.06,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Southern Asia": {
+          "forage": 112282992.0,
+          "fruit": 0.0,
+          "grains": 105123154.36,
+          "nuts": 34154400.4,
+          "oil": 0.0,
+          "pulses": 92796005.23,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Southern Europe": {
+          "forage": 21829120.83,
+          "fruit": 112194981.64,
+          "grains": 5176416.92,
+          "nuts": 2170641.14,
+          "oil": 0.0,
+          "pulses": 3610064.7,
+          "roots": 0.0,
+          "vegetables": 104696336.83
+        },
+        "Western Africa": {
+          "forage": 138793454.09,
+          "fruit": 0.0,
+          "grains": 32912584.56,
+          "nuts": 31636373.78,
+          "oil": 0.0,
+          "pulses": 5565343.4,
+          "roots": 0.0,
+          "vegetables": 0.0
+        },
+        "Western Asia": {
+          "forage": 77032318.3,
+          "fruit": 88956015.49,
+          "grains": 18266947.17,
+          "nuts": 4510669.2,
+          "oil": 0.0,
+          "pulses": 6475236.77,
+          "roots": 49.84,
+          "vegetables": 139776977.86
+        },
+        "Western Europe": {
+          "forage": 26923317.55,
+          "fruit": 0.0,
+          "grains": 99871939.82,
+          "nuts": 129901.19,
+          "oil": 0.0,
+          "pulses": 6541517.49,
+          "roots": 28419108.38,
+          "vegetables": 57427464.27
+        }
+      },
+      "verified_upper_bound": 0.94887605
+    },
+    "witness": {
+      "max_min_dual": {
+        "cover/nuts": 1.0,
+        "expansion/Australia and New Zealand/nuts": 0.006975384553990755,
+        "expansion/Caribbean/nuts": 0.001195713844274435,
+        "expansion/Central America/nuts": 0.004999306238351941,
+        "expansion/Central Asia/nuts": 0.007943633012146088,
+        "expansion/Eastern Africa/nuts": 0.0017927983973776904,
+        "expansion/Eastern Asia/nuts": 0.010902655768831862,
+        "expansion/Eastern Europe/nuts": 0.005838192970177648,
+        "expansion/Melanesia/nuts": 0.0015545316337594113,
+        "expansion/Micronesia/nuts": 0.0013307204284935014,
+        "expansion/Northern Africa/nuts": 0.0019990369280541783,
+        "expansion/Northern America/nuts": 0.008131267380048008,
+        "expansion/Northern Europe/nuts": 0.0007633136359877523,
+        "expansion/Polynesia/nuts": 0.0016828348232373598,
+        "expansion/South America/nuts": 0.0056857049166227774,
+        "expansion/South-eastern Asia/nuts": 0.003596348689705986,
+        "expansion/Southern Africa/nuts": 0.004107496413341607,
+        "expansion/Southern Asia/nuts": 0.0049840419278814,
+        "expansion/Southern Europe/nuts": 0.0015858232041343501,
+        "expansion/Western Africa/nuts": 0.002757897556407102,
+        "expansion/Western Asia/nuts": 0.0026612187395842297,
+        "expansion/Western Europe/nuts": 0.00237619002323533,
+        "food_grain_floor/Middle Africa": 0.18496761997057765,
+        "land/Middle Africa": 0.0030891227700009976
+      },
+      "million_ha_and_coverage": {
+        "Australia and New Zealand/forage": 4.359203693242521,
+        "Australia and New Zealand/fruit": 1.9110216666666666,
+        "Australia and New Zealand/grains": 12.043386666666668,
+        "Australia and New Zealand/nuts": 0.647515,
+        "Australia and New Zealand/pulses": 13.616966666666668,
+        "Australia and New Zealand/roots": 0.2449716666666667,
+        "Australia and New Zealand/vegetables": 0.5539383333333334,
+        "Caribbean/forage": 4.379175,
+        "Caribbean/fruit": 3.4764151313981504,
+        "Caribbean/grains": 1.2412368398807943,
+        "Caribbean/nuts": 0.27849666666666667,
+        "Caribbean/oil": 0.12201833333333334,
+        "Caribbean/pulses": 0.8156680287210563,
+        "Central America/forage": 23.540350589209396,
+        "Central America/fruit": 11.004188333333332,
+        "Central America/grains": 3.955027331827145,
+        "Central America/nuts": 1.4752683333333334,
+        "Central America/oil": 2.903709851506191,
+        "Central America/pulses": 10.476535,
+        "Central Asia/forage": 228.74562,
+        "Central Asia/fruit": 4.641523333333333,
+        "Central Asia/grains": 21.05338859666667,
+        "Central Asia/nuts": 0.19717666666666664,
+        "Central Asia/pulses": 4.57512,
+        "Central Asia/roots": 2.022675,
+        "Central Asia/vegetables": 2.702058333333333,
+        "Eastern Africa/forage": 103.22307967922006,
+        "Eastern Africa/grains": 31.74568838733302,
+        "Eastern Africa/nuts": 21.727696666666663,
+        "Eastern Africa/pulses": 23.716356946000314,
+        "Eastern Asia/forage": 144.76531354981302,
+        "Eastern Asia/grains": 61.5350940853296,
+        "Eastern Asia/nuts": 27.816398333333336,
+        "Eastern Asia/pulses": 15.248101666666669,
+        "Eastern Asia/vegetables": 20.404683264670403,
+        "Eastern Europe/forage": 26.2009803880876,
+        "Eastern Europe/grains": 154.28131599999998,
+        "Eastern Europe/nuts": 0.4498366666666666,
+        "Eastern Europe/pulses": 16.76006166666667,
+        "Eastern Europe/vegetables": 6.152576666666666,
+        "Melanesia/forage": 0.531801,
+        "Melanesia/grains": 0.05271499999999999,
+        "Melanesia/nuts": 0.06903333333333332,
+        "Melanesia/oil": 1.2320923333333333,
+        "Melanesia/pulses": 0.07046333333333332,
+        "Micronesia/forage": 0.012438,
+        "Micronesia/fruit": 0.01346,
+        "Micronesia/grains": 0.000845,
+        "Micronesia/nuts": 0.0022033333333333336,
+        "Micronesia/roots": 0.008698333333333334,
+        "Micronesia/vegetables": 0.00397,
+        "Middle Africa/forage": 51.31001434788995,
+        "Middle Africa/grains": 29.938534940538784,
+        "Middle Africa/nuts": 6.179743059461213,
+        "Northern Africa/forage": 107.9087258742842,
+        "Northern Africa/fruit": 0.5691574193367757,
+        "Northern Africa/grains": 13.93933158066323,
+        "Northern Africa/nuts": 17.564455,
+        "Northern Africa/pulses": 4.87934,
+        "Northern Africa/vegetables": 7.878435,
+        "Northern America/forage": 47.07584183213141,
+        "Northern America/fruit": 1.2890306074239106,
+        "Northern America/grains": 133.58989305924274,
+        "Northern America/nuts": 8.728561666666666,
+        "Northern America/pulses": 22.540783333333337,
+        "Northern America/roots": 2.94556,
+        "Northern America/vegetables": 4.652458333333333,
+        "Northern Europe/forage": 12.504816448050212,
+        "Northern Europe/grains": 11.879524326666779,
+        "Northern Europe/nuts": 0.003833333333223029,
+        "Northern Europe/pulses": 3.941733333333333,
+        "Northern Europe/roots": 1.3465016666666665,
+        "Polynesia/forage": 0.012069,
+        "Polynesia/fruit": 0.08107833333333332,
+        "Polynesia/nuts": 0.010145,
+        "Polynesia/roots": 0.014571666666666679,
+        "South America/forage": 49.93568169778311,
+        "South America/fruit": 27.461985,
+        "South America/grains": 69.26129866666669,
+        "South America/nuts": 6.617221666666666,
+        "South America/pulses": 20.369475,
+        "South America/vegetables": 5.962046666666666,
+        "South-eastern Asia/forage": 15.015339,
+        "South-eastern Asia/grains": 11.625258327179575,
+        "South-eastern Asia/nuts": 13.568188333333332,
+        "South-eastern Asia/oil": 61.950120226632386,
+        "South-eastern Asia/pulses": 16.35038511285468,
+        "Southern Africa/forage": 10.284031792200855,
+        "Southern Africa/fruit": 1.9415266666666664,
+        "Southern Africa/grains": 9.813405333333336,
+        "Southern Africa/nuts": 0.31940166666666664,
+        "Southern Africa/pulses": 0.7663083333333333,
+        "Southern Asia/forage": 70.17687,
+        "Southern Asia/grains": 46.048393073017785,
+        "Southern Asia/nuts": 35.602618333333325,
+        "Southern Asia/pulses": 132.9608285936489,
+        "Southern Europe/forage": 13.64320051602564,
+        "Southern Europe/fruit": 14.18946061967508,
+        "Southern Europe/grains": 1.987903880324923,
+        "Southern Europe/nuts": 7.11132,
+        "Southern Europe/pulses": 4.068753333333333,
+        "Southern Europe/vegetables": 5.183056666666667,
+        "Western Africa/forage": 86.74590880862712,
+        "Western Africa/grains": 37.81619653573386,
+        "Western Africa/nuts": 59.597155,
+        "Western Africa/pulses": 11.564408464266151,
+        "Western Asia/forage": 48.14519893656516,
+        "Western Asia/fruit": 10.219178098290529,
+        "Western Asia/grains": 9.563508718998827,
+        "Western Asia/nuts": 8.805973333333332,
+        "Western Asia/pulses": 5.939126666666666,
+        "Western Asia/roots": 2.51604398116001e-06,
+        "Western Asia/vegetables": 6.0873116666666665,
+        "Western Europe/forage": 16.827073470000002,
+        "Western Europe/grains": 23.327476709580157,
+        "Western Europe/nuts": 0.28402,
+        "Western Europe/pulses": 3.021313333333333,
+        "Western Europe/roots": 1.0090019770865095,
+        "Western Europe/vegetables": 2.631855,
+        "z": 0.9488760483010856
+      }
+    }
+  },
   "five_times_area_lower_yield": {
     "summary": {
       "coverage_by_group": {
@@ -10,6 +2072,165 @@
         "pulses": 1.0,
         "roots": 1.0,
         "vegetables": 1.0
+      },
+      "direct_grain": {
+        "minimum_inbound_edible_t": 400547868.03,
+        "regions": {
+          "Australia and New Zealand": {
+            "annual_direct_need_edible_t": 2977094.74,
+            "locally_available_for_people_edible_t": 2977094.74,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 47700815.25
+          },
+          "Caribbean": {
+            "annual_direct_need_edible_t": 3301080.07,
+            "locally_available_for_people_edible_t": 2758203.14,
+            "minimum_inbound_edible_t": 542876.93,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 4660423.17
+          },
+          "Central America": {
+            "annual_direct_need_edible_t": 16076755.95,
+            "locally_available_for_people_edible_t": 16076755.95,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 60596815.04
+          },
+          "Central Asia": {
+            "annual_direct_need_edible_t": 8925573.19,
+            "locally_available_for_people_edible_t": 8925573.19,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 34480997.99
+          },
+          "Eastern Africa": {
+            "annual_direct_need_edible_t": 70495647.45,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 70495647.45,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 85705195.18
+          },
+          "Eastern Asia": {
+            "annual_direct_need_edible_t": 98866692.78,
+            "locally_available_for_people_edible_t": 98866692.78,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 447755398.69
+          },
+          "Eastern Europe": {
+            "annual_direct_need_edible_t": 17893818.8,
+            "locally_available_for_people_edible_t": 17893818.8,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 385722695.04
+          },
+          "Melanesia": {
+            "annual_direct_need_edible_t": 1411306.09,
+            "locally_available_for_people_edible_t": 110639.14,
+            "minimum_inbound_edible_t": 1300666.95,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 110639.14
+          },
+          "Micronesia": {
+            "annual_direct_need_edible_t": 45005.85,
+            "locally_available_for_people_edible_t": 813.84,
+            "minimum_inbound_edible_t": 44192.01,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 813.84
+          },
+          "Middle Africa": {
+            "annual_direct_need_edible_t": 35041898.49,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 35041898.49,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 21137524.5
+          },
+          "Northern Africa": {
+            "annual_direct_need_edible_t": 29147984.54,
+            "locally_available_for_people_edible_t": 10613341.5,
+            "minimum_inbound_edible_t": 18534643.04,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 46871871.04
+          },
+          "Northern America": {
+            "annual_direct_need_edible_t": 32150193.14,
+            "locally_available_for_people_edible_t": 32150193.14,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 710931222.18
+          },
+          "Northern Europe": {
+            "annual_direct_need_edible_t": 8540097.15,
+            "locally_available_for_people_edible_t": 8540097.15,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 53864331.42
+          },
+          "Polynesia": {
+            "annual_direct_need_edible_t": 53930.65,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 53930.65,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": null
+          },
+          "South America": {
+            "annual_direct_need_edible_t": 34103305.47,
+            "locally_available_for_people_edible_t": 34103305.47,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 346119851.54
+          },
+          "South-eastern Asia": {
+            "annual_direct_need_edible_t": 56664245.62,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 56664245.62,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 252226942.03
+          },
+          "Southern Africa": {
+            "annual_direct_need_edible_t": 7023424.17,
+            "locally_available_for_people_edible_t": 7023424.17,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 32196307.6
+          },
+          "Southern Asia": {
+            "annual_direct_need_edible_t": 189221677.84,
+            "locally_available_for_people_edible_t": 40615098.99,
+            "minimum_inbound_edible_t": 148606578.85,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 440940603.34
+          },
+          "Southern Europe": {
+            "annual_direct_need_edible_t": 9317550.45,
+            "locally_available_for_people_edible_t": 9317550.45,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 76260653.79
+          },
+          "Western Africa": {
+            "annual_direct_need_edible_t": 59242652.21,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 59242652.21,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 85361989.38
+          },
+          "Western Asia": {
+            "annual_direct_need_edible_t": 32880504.91,
+            "locally_available_for_people_edible_t": 22859969.07,
+            "minimum_inbound_edible_t": 10020535.84,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 69819825.92
+          },
+          "Western Europe": {
+            "annual_direct_need_edible_t": 14189654.46,
+            "locally_available_for_people_edible_t": 14189654.46,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 116649601.64
+          }
+        }
       },
       "guaranteed_share": 0.967536,
       "regional_gross_crop_t": {
@@ -901,6 +3122,165 @@
         "roots": 1.0,
         "vegetables": 1.0
       },
+      "direct_grain": {
+        "minimum_inbound_edible_t": 361862268.68,
+        "regions": {
+          "Australia and New Zealand": {
+            "annual_direct_need_edible_t": 2977094.74,
+            "locally_available_for_people_edible_t": 2977094.74,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 59626019.06
+          },
+          "Caribbean": {
+            "annual_direct_need_edible_t": 3301080.07,
+            "locally_available_for_people_edible_t": 3301080.07,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 5825528.96
+          },
+          "Central America": {
+            "annual_direct_need_edible_t": 16076755.95,
+            "locally_available_for_people_edible_t": 16076755.95,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 75746018.8
+          },
+          "Central Asia": {
+            "annual_direct_need_edible_t": 8925573.19,
+            "locally_available_for_people_edible_t": 8925573.19,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 43101247.48
+          },
+          "Eastern Africa": {
+            "annual_direct_need_edible_t": 70495647.45,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 70495647.45,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 107131493.98
+          },
+          "Eastern Asia": {
+            "annual_direct_need_edible_t": 98866692.78,
+            "locally_available_for_people_edible_t": 98866692.78,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 559694248.36
+          },
+          "Eastern Europe": {
+            "annual_direct_need_edible_t": 17893818.8,
+            "locally_available_for_people_edible_t": 17893818.8,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 482153368.8
+          },
+          "Melanesia": {
+            "annual_direct_need_edible_t": 1411306.09,
+            "locally_available_for_people_edible_t": 138298.93,
+            "minimum_inbound_edible_t": 1273007.16,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 138298.93
+          },
+          "Micronesia": {
+            "annual_direct_need_edible_t": 45005.85,
+            "locally_available_for_people_edible_t": 1017.3,
+            "minimum_inbound_edible_t": 43988.55,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 1017.3
+          },
+          "Middle Africa": {
+            "annual_direct_need_edible_t": 35041898.49,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 35041898.49,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 26421905.62
+          },
+          "Northern Africa": {
+            "annual_direct_need_edible_t": 29147984.54,
+            "locally_available_for_people_edible_t": 22884411.85,
+            "minimum_inbound_edible_t": 6263572.69,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 58589838.79
+          },
+          "Northern America": {
+            "annual_direct_need_edible_t": 32150193.14,
+            "locally_available_for_people_edible_t": 32150193.14,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 888664027.72
+          },
+          "Northern Europe": {
+            "annual_direct_need_edible_t": 8540097.15,
+            "locally_available_for_people_edible_t": 8540097.15,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 67330414.27
+          },
+          "Polynesia": {
+            "annual_direct_need_edible_t": 53930.65,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 53930.65,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": null
+          },
+          "South America": {
+            "annual_direct_need_edible_t": 34103305.47,
+            "locally_available_for_people_edible_t": 34103305.47,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 432649814.43
+          },
+          "South-eastern Asia": {
+            "annual_direct_need_edible_t": 56664245.62,
+            "locally_available_for_people_edible_t": 56664245.62,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 315283677.54
+          },
+          "Southern Africa": {
+            "annual_direct_need_edible_t": 7023424.17,
+            "locally_available_for_people_edible_t": 7023424.17,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 40245384.5
+          },
+          "Southern Asia": {
+            "annual_direct_need_edible_t": 189221677.84,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 189221677.84,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 551175754.18
+          },
+          "Southern Europe": {
+            "annual_direct_need_edible_t": 9317550.45,
+            "locally_available_for_people_edible_t": 9317550.45,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 95325817.24
+          },
+          "Western Africa": {
+            "annual_direct_need_edible_t": 59242652.21,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 59242652.21,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 106702486.73
+          },
+          "Western Asia": {
+            "annual_direct_need_edible_t": 32880504.91,
+            "locally_available_for_people_edible_t": 32654611.27,
+            "minimum_inbound_edible_t": 225893.64,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 87274782.4
+          },
+          "Western Europe": {
+            "annual_direct_need_edible_t": 14189654.46,
+            "locally_available_for_people_edible_t": 14189654.46,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 145812002.06
+          }
+        }
+      },
       "guaranteed_share": 1.0,
       "regional_gross_crop_t": {
         "Australia and New Zealand": {
@@ -1784,6 +4164,165 @@
         "pulses": 0.63226481,
         "roots": 1.0,
         "vegetables": 1.0
+      },
+      "direct_grain": {
+        "minimum_inbound_edible_t": 170987402.46,
+        "regions": {
+          "Australia and New Zealand": {
+            "annual_direct_need_edible_t": 2977094.74,
+            "locally_available_for_people_edible_t": 2977094.74,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 59626019.06
+          },
+          "Caribbean": {
+            "annual_direct_need_edible_t": 3301080.07,
+            "locally_available_for_people_edible_t": 2330211.58,
+            "minimum_inbound_edible_t": 970868.49,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 2330211.58
+          },
+          "Central America": {
+            "annual_direct_need_edible_t": 16076755.95,
+            "locally_available_for_people_edible_t": 16076755.95,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 57316174.08
+          },
+          "Central Asia": {
+            "annual_direct_need_edible_t": 8925573.19,
+            "locally_available_for_people_edible_t": 8925573.19,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 43101247.48
+          },
+          "Eastern Africa": {
+            "annual_direct_need_edible_t": 70495647.45,
+            "locally_available_for_people_edible_t": 32558074.17,
+            "minimum_inbound_edible_t": 37937573.28,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 104393260.83
+          },
+          "Eastern Asia": {
+            "annual_direct_need_edible_t": 98866692.78,
+            "locally_available_for_people_edible_t": 98866692.78,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 559694248.36
+          },
+          "Eastern Europe": {
+            "annual_direct_need_edible_t": 17893818.8,
+            "locally_available_for_people_edible_t": 17893818.8,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 407982505.66
+          },
+          "Melanesia": {
+            "annual_direct_need_edible_t": 1411306.09,
+            "locally_available_for_people_edible_t": 55319.57,
+            "minimum_inbound_edible_t": 1355986.52,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 55319.57
+          },
+          "Micronesia": {
+            "annual_direct_need_edible_t": 45005.85,
+            "locally_available_for_people_edible_t": 406.92,
+            "minimum_inbound_edible_t": 44598.93,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 406.92
+          },
+          "Middle Africa": {
+            "annual_direct_need_edible_t": 35041898.49,
+            "locally_available_for_people_edible_t": 11535166.62,
+            "minimum_inbound_edible_t": 23506731.87,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 20335467.99
+          },
+          "Northern Africa": {
+            "annual_direct_need_edible_t": 29147984.54,
+            "locally_available_for_people_edible_t": 29147984.54,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 54545854.71
+          },
+          "Northern America": {
+            "annual_direct_need_edible_t": 32150193.14,
+            "locally_available_for_people_edible_t": 32150193.14,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 709871849.28
+          },
+          "Northern Europe": {
+            "annual_direct_need_edible_t": 8540097.15,
+            "locally_available_for_people_edible_t": 8540097.15,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 67330414.27
+          },
+          "Polynesia": {
+            "annual_direct_need_edible_t": 53930.65,
+            "locally_available_for_people_edible_t": 0.0,
+            "minimum_inbound_edible_t": 53930.65,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": null
+          },
+          "South America": {
+            "annual_direct_need_edible_t": 34103305.47,
+            "locally_available_for_people_edible_t": 34103305.47,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 358188404.16
+          },
+          "South-eastern Asia": {
+            "annual_direct_need_edible_t": 56664245.62,
+            "locally_available_for_people_edible_t": 56664245.62,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 315283677.54
+          },
+          "Southern Africa": {
+            "annual_direct_need_edible_t": 7023424.17,
+            "locally_available_for_people_edible_t": 7023424.17,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 25061965.48
+          },
+          "Southern Asia": {
+            "annual_direct_need_edible_t": 189221677.84,
+            "locally_available_for_people_edible_t": 127454442.63,
+            "minimum_inbound_edible_t": 61767235.21,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 551175754.18
+          },
+          "Southern Europe": {
+            "annual_direct_need_edible_t": 9317550.45,
+            "locally_available_for_people_edible_t": 9317550.45,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 72509960.37
+          },
+          "Western Africa": {
+            "annual_direct_need_edible_t": 59242652.21,
+            "locally_available_for_people_edible_t": 13892174.7,
+            "minimum_inbound_edible_t": 45350477.51,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 105628042.99
+          },
+          "Western Asia": {
+            "annual_direct_need_edible_t": 32880504.91,
+            "locally_available_for_people_edible_t": 32880504.91,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 77706135.72
+          },
+          "Western Europe": {
+            "annual_direct_need_edible_t": 14189654.46,
+            "locally_available_for_people_edible_t": 14189654.46,
+            "minimum_inbound_edible_t": 0.0,
+            "requested_local_floor_edible_t": 0.0,
+            "standalone_local_ceiling_edible_t": 145812002.06
+          }
+        }
       },
       "guaranteed_share": 0.483768,
       "regional_gross_crop_t": {
