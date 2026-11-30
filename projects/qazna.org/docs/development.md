@@ -1,6 +1,6 @@
 # Developing and verifying Qazna
 
-The [geography study](geographic-baseline.md#reproduce-and-extend) has an offline Rust replay and a separate source refresh. The full check runner tests territorial totals, harvest rounding, missing observations and stock continuity in both grain accounts. It compares the regenerated report byte for byte.
+The [geography study](geographic-baseline.md#reproduce-and-extend) has an offline Rust replay and a separate source refresh. The full check runner tests territorial totals, harvest rounding, missing observations and stock continuity in both grain accounts. It also replays the bilateral shipment with duplicated, conflicting, early and oversized receipts, insufficient capacity and a missing approval. It compares the regenerated report byte for byte.
 
 The working directory inside Tartarus is `projects/qazna.org/`. Maintain project files in English. Runtime names and descriptions may still contain supported Unicode; this is not an English-only user-data policy.
 

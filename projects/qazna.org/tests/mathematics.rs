@@ -1863,6 +1863,33 @@ fn reserve_sizing_matches_exhaustive_forward_loss_and_withdrawal() {
 }
 
 #[test]
+fn partial_receipts_preserve_the_open_shipment_and_original_expiry() {
+    use qazna::lifecycle::LotBook;
+    let mut book = LotBook::default();
+    book.begin_period(0).unwrap();
+    book.supply(1, 100, 3).unwrap();
+    book.dispatch(10, 1, 100, 1).unwrap();
+    book.begin_period(1).unwrap();
+    book.receive_quantity(10, 40).unwrap();
+    let after_partial = book.clone();
+    for amount in [0, 61, u64::MAX] {
+        assert!(book.receive_quantity(10, amount).is_err());
+        assert_eq!(book, after_partial);
+    }
+    assert_eq!(book.due_shipments(), vec![(10, 60)]);
+    let mut completed = book.clone();
+    assert_eq!(completed.receive(10).unwrap(), 60);
+    assert_eq!(completed.balance().destination, 100);
+    assert!(completed.receive(10).is_err());
+    assert_eq!(book.consume(15).unwrap(), 15);
+    book.begin_period(2).unwrap();
+    book.begin_period(3).unwrap();
+    assert_eq!(book.balance().expired, 85);
+    assert_eq!(book.balance().in_transit, 0);
+    assert!(book.receive_quantity(10, 1).is_err());
+}
+
+#[test]
 fn dated_lots_preserve_age_and_partial_loss_through_split_shipments() {
     use qazna::lifecycle::*;
     let mut b = LotBook::default();

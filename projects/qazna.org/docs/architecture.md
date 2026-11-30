@@ -4,6 +4,8 @@ The [geographic research layer](geographic-baseline.md) uses a pinned observatio
 
 Decision of 2 November 2026: the MVP and industrial development use the same Rust core. A temporary Go server followed by a Rust rewrite is outside the plan. The earlier Qazna repository provides requirements and test scenarios; its implementations are not automatically included in this runtime.
 
+The bilateral warehouse example uses the existing dated lot book for a single commodity, both inventories and the quantity in transit. It rebuilds state from agreement-scoped events. Partial receipts leave the outstanding quantity in transit, and each event ID retains its original payload.
+
 ## Technology boundaries
 
 | Component | Technology | Status |

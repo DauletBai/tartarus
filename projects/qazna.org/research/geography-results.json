@@ -3,6 +3,117 @@
   "kazakhstan": {
     "base_gross_requirement_kg": 2063352900,
     "base_population": 20633529,
+    "kazakhstan_china_wheat": {
+      "annual_importer_minus_exporter_kg": 10023000,
+      "evidence": {
+        "mirror_trade": {
+          "classification": "HS 1988/92, heading 1001, wheat and meslin",
+          "direction": "KAZ to CHN",
+          "exporter_kg": 579245000,
+          "exporter_source": "https://wits.worldbank.org/trade/comtrade/en/country/KAZ/year/2024/tradeflow/Exports/partner/ALL/product/1001",
+          "importer_kg": 589268000,
+          "importer_source": "https://wits.worldbank.org/trade/comtrade/en/country/CHN/year/2024/tradeflow/Imports/partner/ALL/product/1001",
+          "modes": "all",
+          "year": 2024
+        },
+        "reported_dispatch": {
+          "commodity": "wheat",
+          "date": "2023-09-06",
+          "from": "Oktyabr station, Taiynsha district, Kazakhstan",
+          "source": "https://www.kdts.kz/en/zhanalyktar/the-first-container-train-under-the-auspices-of-the-joint-venture-china-kazakhstan-trade-and-logistics-company-ltd-07-09-2023/",
+          "to": "Xi'an, China",
+          "tonnes": 1300,
+          "warehouse_receipt_kg": null
+        }
+      },
+      "warehouse_trial_kg": {
+        "after_dispatch": {
+          "consumed": 0,
+          "destination": 0,
+          "expired": 0,
+          "in_transit": 1300000,
+          "source": 700000,
+          "supplied": 2000000,
+          "transport_loss": 0
+        },
+        "after_first_receipt": {
+          "consumed": 0,
+          "destination": 800000,
+          "expired": 0,
+          "in_transit": 500000,
+          "source": 700000,
+          "supplied": 2000000,
+          "transport_loss": 0
+        },
+        "after_reported_trial_loss": {
+          "consumed": 0,
+          "destination": 800000,
+          "expired": 0,
+          "in_transit": 498000,
+          "source": 700000,
+          "supplied": 2000000,
+          "transport_loss": 2000
+        },
+        "booked_slot_kg": 1300000,
+        "closing": {
+          "consumed": 0,
+          "destination": 1298000,
+          "expired": 0,
+          "in_transit": 0,
+          "source": 700000,
+          "supplied": 2000000,
+          "transport_loss": 2000
+        },
+        "domestic_reserve_kg": 700000,
+        "expiry_day_exclusive": 12,
+        "journal": [
+          {
+            "action": "Approve",
+            "day": 0,
+            "id": 1,
+            "party": "Sender"
+          },
+          {
+            "action": "Approve",
+            "day": 0,
+            "id": 2,
+            "party": "Receiver"
+          },
+          {
+            "action": "Dispatch",
+            "day": 1,
+            "id": 3,
+            "party": "Sender"
+          },
+          {
+            "action": {
+              "Receive": 800000
+            },
+            "day": 4,
+            "id": 4,
+            "party": "Receiver"
+          },
+          {
+            "action": {
+              "DocumentLoss": 2000
+            },
+            "day": 5,
+            "id": 5,
+            "party": "Carrier"
+          },
+          {
+            "action": {
+              "Receive": 498000
+            },
+            "day": 6,
+            "id": 6,
+            "party": "Receiver"
+          }
+        ],
+        "receiver_space_kg": 1300000,
+        "replayed_duplicates": 2
+      }
+    },
     "known_local_gross_shortfalls_kg_2024": 598857700,
     "national_grain_and_processed_product_accounts": {
       "2021": {
