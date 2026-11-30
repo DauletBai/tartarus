@@ -144,14 +144,35 @@ impl LotBook {
     }
     /// Late arrival is allowed only while the original lot remains unexpired.
     pub fn receive(&mut self, id: u64) -> Result<u64, MathError> {
-        let shipment = self
+        let quantity = self
             .shipments
             .get(&id)
+            .ok_or(MathError::Invalid("unknown or closed shipment"))?
+            .quantity;
+        self.credit_arrival(id, quantity)?;
+        Ok(quantity)
+    }
+    /// Accept a positive measured quantity. Unaccepted units remain in transit.
+    pub fn receive_quantity(&mut self, id: u64, quantity: u64) -> Result<(), MathError> {
+        if quantity == 0 {
+            return Err(MathError::Invalid("empty partial receipt"));
+        }
+        self.credit_arrival(id, quantity)
+    }
+    fn credit_arrival(&mut self, id: u64, quantity: u64) -> Result<(), MathError> {
+        let today = self.today()?;
+        let shipment = self
+            .shipments
+            .get_mut(&id)
             .ok_or(MathError::Invalid("unknown or closed shipment"))?;
-        if shipment.due > self.today()? {
+        if shipment.due > today {
             return Err(MathError::Invalid("arrival before transit completion"));
         }
-        let shipment = self.shipments.remove(&id).unwrap();
+        if quantity > shipment.quantity {
+            return Err(MathError::Invalid(
+                "receipt above remaining shipment quantity",
+            ));
+        }
         let lot = self
             .lots
             .entry((Location::Destination, shipment.lot))
@@ -159,8 +180,12 @@ impl LotBook {
                 quantity: 0,
                 expires: shipment.expires,
             });
-        lot.quantity += shipment.quantity;
-        Ok(shipment.quantity)
+        lot.quantity += quantity;
+        shipment.quantity -= quantity;
+        if shipment.quantity == 0 {
+            self.shipments.remove(&id);
+        }
+        Ok(())
     }
     pub fn due_shipments(&self) -> Vec<(u64, u64)> {
         self.shipments

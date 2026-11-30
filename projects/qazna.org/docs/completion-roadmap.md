@@ -1,6 +1,6 @@
 # Completion roadmap and feasibility boundaries
 
-The [geographic baseline](geographic-baseline.md) now reconciles Kazakhstan’s population down to 228 districts and city administrations and scores two held-out harvests. Annual grain balances now bound the supply needed across territories at the precision of the source tables. Five annual national balances now reconcile raw grain and processed products separately and expose discrepancies before estimating a transfer ceiling. The next calibration gate is a dated district-to-production and transport crosswalk with observed deliveries. This feeds the national implementation order below.
+The [geographic baseline](geographic-baseline.md) now reconciles Kazakhstan’s population down to 228 districts and city administrations and scores two held-out harvests. Annual grain balances now bound the supply needed across territories at the precision of the source tables. Five annual national balances now reconcile raw grain and processed products separately and expose discrepancies before estimating a transfer ceiling. The bilateral wheat trial now covers staged receiving and duplicate messages for one slot. Its evidence gate is a dated sending and receiving document for the same consignment. The next engineering gate is shared reservations for two competing agreements, alongside the district-to-production crosswalk. This feeds the national implementation order below.
 
 ## National implementation order
 

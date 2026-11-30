@@ -1,0 +1,21 @@
+{
+  "reported_dispatch": {
+    "date": "2023-09-06",
+    "from": "Oktyabr station, Taiynsha district, Kazakhstan",
+    "to": "Xi'an, China",
+    "commodity": "wheat",
+    "tonnes": 1300,
+    "warehouse_receipt_kg": null,
+    "source": "https://www.kdts.kz/en/zhanalyktar/the-first-container-train-under-the-auspices-of-the-joint-venture-china-kazakhstan-trade-and-logistics-company-ltd-07-09-2023/"
+  },
+  "mirror_trade": {
+    "year": 2024,
+    "direction": "KAZ to CHN",
+    "classification": "HS 1988/92, heading 1001, wheat and meslin",
+    "modes": "all",
+    "exporter_kg": 579245000,
+    "importer_kg": 589268000,
+    "exporter_source": "https://wits.worldbank.org/trade/comtrade/en/country/KAZ/year/2024/tradeflow/Exports/partner/ALL/product/1001",
+    "importer_source": "https://wits.worldbank.org/trade/comtrade/en/country/CHN/year/2024/tradeflow/Imports/partner/ALL/product/1001"
+  }
+}

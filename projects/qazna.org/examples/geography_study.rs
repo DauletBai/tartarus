@@ -1,4 +1,7 @@
 //! Offline geographic baseline and gross grain balance for a ten-billion-person scenario.
+#[path = "support/bilateral_wheat.rs"]
+mod bilateral_wheat;
+
 use qazna::mathematics::proportional_quota;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -469,6 +472,7 @@ fn report(b: &Baseline, kg_per_person: u32) -> Result<Value, Box<dyn Error>> {
         "world":{"target_people":TARGET,"july_crossing_interval":[lo,hi],
             "scenario_people_by_iso3":by_area,"cereal_kg_per_scenario_person_at_2024_output":cereal_per_person,"coverage_areas_and_scenario_people":coverage},
         "kazakhstan":{"base_population":present,"scenario_population":future,
+            "kazakhstan_china_wheat":bilateral_wheat::study()?,
             "national_grain_and_processed_product_accounts":annual_grain_chain(&k.grain_accounts, &k.national.annual_grain_pulses_t)?,
             "territorial_grain_balance_by_harvest_year_at_base_population":grain_balances,
             "scenario_output_at_fixed_gross_output_per_resident":constant_output_per_person(&k.national,future)?,

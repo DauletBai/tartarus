@@ -74,6 +74,23 @@ The importer rounds the workbook's numeric cells to whole tonnes. With seven use
 
 A separate source supplies a transport check for the same calendar year. Kazakhstan Railways reported 10.6 million t of grain carried on its network in 2024, including 8.1 million t for export. A bilateral release reports 1.8 million t of grain exported by rail to China. Those figures describe flows already recorded. Adding them to the national resources or treating them as unused capacity would overstate what could be promised. Confirming an additional shipment requires dated free capacity on the route, opening inventory at the loading site and a receipt at its destination. [KTZ network totals](https://railways.kz/ru/news/svyshe-10-mln-tonn-zerna-perevezeno-zhd-transportom-v-2024-godu/) · [KTZ bilateral report](https://railways.kz/ru/news2025/zheleznodorozhnye-perevozki-mezhdu-kazahstanom-i-kitaem-prodolzh/)
 
+## One bilateral wheat shipment
+
+Kedentransservice reported dispatching 1,300 tonnes of wheat from Oktyabr station in northern Kazakhstan to Xi'an on 6 September 2023. The operator's notice gives a shipment date, origin, intended destination and mass. A matching destination weigh ticket and accepted quantity remain unavailable in the reviewed sources. The [evidence file](../fixtures/bilateral-wheat.json) leaves historical warehouse receipt mass unknown. [Operator dispatch notice](https://www.kdts.kz/en/zhanalyktar/the-first-container-train-under-the-auspices-of-the-joint-venture-china-kazakhstan-trade-and-logistics-company-ltd-07-09-2023/)
+
+Both countries also report calendar-year 2024 gross trade in wheat and meslin, heading 1001 under the same HS classification. Kazakhstan reports 579,245 t exported to China. China reports 589,268 t imported from Kazakhstan. The importer figure exceeds the exporter figure by 10,023 t. Both rows cover all transport modes. The difference remains a trade-statistics discrepancy. Neither timing nor classification differences have been established as its cause. It cannot reconcile an individual warehouse receipt, particularly for a train that departed in 2023. The railway's 1.8 million t figure covers a broader grain category. [Kazakhstan reporting](https://wits.worldbank.org/trade/comtrade/en/country/KAZ/year/2024/tradeflow/Exports/partner/ALL/product/1001) · [China reporting](https://wits.worldbank.org/trade/comtrade/en/country/CHN/year/2024/tradeflow/Imports/partner/ALL/product/1001)
+
+The offline trial takes only the reported load size from the historical dispatch. Its stocks, booked slot, receiving space, approvals, days and losses are scenario inputs. The sender starts with 2,000 t and protects 700 t. Both parties accept the same terms before dispatch. One rail slot and one receiving warehouse can each take 1,300 t. Only the receiver can record a weighed receipt, and only the carrier can record a transport loss in this exercise.
+
+| Trial event | Sending store, t | In transit, t | Receiving store, t | Recorded loss, t |
+| --- | ---: | ---: | ---: | ---: |
+| Day 1, dispatch | 700 | 1,300 | 0 | 0 |
+| Day 4, partial receipt | 700 | 500 | 800 | 0 |
+| Day 5, carrier records damage | 700 | 498 | 800 | 2 |
+| Day 6, final receipt | 700 | 0 | 1,298 | 2 |
+
+When a connection is interrupted, participants can reconstruct the balance from the same ordered journal. The test serializes the journal prefix and replays two earlier event IDs after reconnection. An identical event has no second effect. Conflicting content under the same ID fails the replay. This experiment covers one immutable agreement and an ordered record of events. Authentication, shared capacity across simultaneous agreements, durable cross-system reconciliation and evidence for actual unloading remain open. The earlier national transfer ceiling concerns additional annual supply and does not finance or authorize this trial.
+
 ## Reproduce and extend
 
 Run from the project directory. The Rust demonstration reads the checked-in snapshot and works offline. An optional second argument sets annual gross grain kg per resident. The published report uses 100.
