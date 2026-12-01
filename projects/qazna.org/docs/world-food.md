@@ -140,6 +140,25 @@ For the Kazakhstan demonstration, the 28,558,020 residents in the ten-billion sc
 
 The minimum opening balance is the largest cumulative excess of need over releases on any day, floored at zero. Releases count before service that day. Unserved daily needs stay recorded even if a later harvest fills the store. Stocks carry across years. With two short harvests, the 1.842 million tonne opening balance serves everyone over the three years but ends at 1.020 million tonnes. Continued harvests below consumption would exhaust any finite buffer. These are edible-equivalent working stocks including the ordinary seasonal carry. Warehouse capacity in gross tonnes, storage losses, milling, other uses, internal transport and actual monthly releases must be reconciled before setting a state reserve. [Daily calculation](../scripts/grain_calendar.py) · [Balances and first missed day](../research/kazakhstan-grain-calendar.json)
 
+## What reached Kazaly District?
+
+Kazaly District in Kyzylorda Region reports how much first-grade wheat flour its social flour programme brought in and distributed. The quarterly reports identify the operator L. Myrzagulova and the agreement with the Baikonur stabilisation programme. The separate Kazakh-language year-end account identifies the same carrier serving bakeries and gives the year's total. We join the reports on that basis. The figures cover one programme. Commercial sales and households outside it would require other records. [Quarterly district reports](https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru) · [Annual district report, food security section](https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8721?lang=kk)
+
+| 2023 reporting period | Reported since January, t | Flour received during the quarter, t |
+|---|---:|---:|
+| January–March | 60 | 60 |
+| April–June | 135 | 75 |
+| July–September | 210 | 75 |
+| October–December | 330 | 120 |
+
+The May–December 2022 report offers a separate cross-check. It assigns 158 tonnes to RZA-Nan and 105 tonnes to L. Myrzagulova, which accounts for its 263 tonnes. The source also counts loaves and shops. Converting those figures to kilograms of flour would require loaf weight, recipe, dates and waste. [District report, 2022 food security section](https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru)
+
+**Could the programme have supplied flour every day?** Spread the 330,000 kg evenly across 365 days, rounding cumulative demand down to whole kilograms. This represents a call of about 904 kg/day on this programme. No daily bakery orders were published in the reports. If all four quarterly deliveries arrive on the first day of their respective quarters, the minimum opening stock is 36,821 kg. First-quarter receipts of 60 tonnes fall short of the first 90 days of this call. By the end of September the cumulative gap reaches 36,821 kg. If the same deliveries arrive on the last day of each quarter, the minimum opening stock rises to 119,095 kg. The two endpoints bound the minimum required under every intervening schedule, assuming receipts can serve orders the same day and there are no further losses or withdrawals. Dated receipts narrow the bounds by holding the documented kilograms on their actual dates. [District calculation and quantities awaiting evidence](../research/kazaly-flour.json)
+
+**Which part can be traced to a mill?** The two reports establish programme totals. To match an individual consignment, Qazna follows the elevator dispatch to the mill weigh-in, a milling batch with measured flour, by-products and losses, the flour dispatch and the receiver’s dated acceptance. Identifiers link documents, quantities constrain each transfer, and two partial acceptances can share a dispatch. The published sources contain no complete set for a single lot. All 330 tonnes remain to be matched at that level. District opening flour inventory and daily bakery orders are also unknown. This leaves the first missed order and closing stock undetermined. A positive quantity matched by this calculation would describe the scope of supplied documents; independent authentication and physical stock reconciliation remain with the operator.
+
+For a first field trial, use one operator and one reporting window. Obtain opening flour stock for that channel, the daily orders including zero-order days, and the numbered elevator, mill and bakery records. A supplied closing count is compared with the calculated stock. A discrepancy remains visible until losses, other uses and outstanding shipments are reconciled. The current calculation assumes a closed flour channel after district receipt. [Offline inputs](../fixtures/kazaly-flour.json) · [Working example of linked records and late receipt](../scripts/test_district_flour.py)
+
 ## Kazakhstan and seasonal water
 
 At 28.56 million scenario residents, the local basket calls for 2.94 million tonnes of edible vegetables and 1.96 million tonnes of fruit a year. At the selected processing yields and local production mix it takes about 7.80 million cropped hectares, including feed, against 30.58 million recorded. The nut component alone needs about 418,000 harvested hectares and 350 times the country's reported 2024 output in edible-equivalent terms. That flags a poor basis for assuming domestic orchard expansion. Nut imports, a locally acceptable menu, irrigation, maturation time and a nutrient check would all affect the decision.
@@ -178,6 +197,8 @@ cargo run --locked --example geography_study -- research/geography-results.json
 python3 scripts/world_food.py research/world-food.json
 python3 scripts/world_crop_plan.py
 python3 scripts/grain_calendar.py
+python3 scripts/district_flour.py
+python3 scripts/test_district_flour.py
 python3 scripts/test_world_food.py
 ```
 

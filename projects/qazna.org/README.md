@@ -18,6 +18,8 @@ The [Kazakhstan demonstrator and ten-billion-person world scenario](docs/geograp
 
 A world harvest that covers annual needs can still leave people without grain before the next delivery. The [regional comparison](docs/world-food.md#how-much-food-grain-must-cross-a-region-boundary) tests how much each region can grow for its residents. The [Kazakhstan calendar](docs/world-food.md#how-much-grain-must-be-ready-before-kazakhstans-next-harvest) shows the stock needed to bridge a 30-day delay.
 
+The [Kazaly district example](docs/world-food.md#what-reached-kazaly-district) follows 330 tonnes of flour through the published quarterly accounts. A bakery needs flour on the day it bakes. The example shows how much the opening stock depends on the delivery dates and which records would let a district check daily service.
+
 ## Why build an economy around circulation?
 
 Qazna starts from a principle of justice: a person's ability to live and develop should survive a loss of employment, illness and old age. In *Tartar and I*, Daulet Baimurza asks what happens when machines can produce more with fewer hours of paid work. A society may gain productive capacity while the people whose work made that gain possible lose access to its benefits. Who has a claim on what society can now produce?

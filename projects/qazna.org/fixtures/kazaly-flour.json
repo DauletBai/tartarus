@@ -1,0 +1,26 @@
+{
+  "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru",
+  "district": "Kazaly District",
+  "product": "first-grade wheat flour",
+  "operator": "L. Myrzagulova",
+  "start": "2023-01-01",
+  "year_to_date": [
+    {"period_end": "2023-03-31", "cumulative_kg": 60000},
+    {"period_end": "2023-06-30", "cumulative_kg": 135000},
+    {"period_end": "2023-09-30", "cumulative_kg": 210000},
+    {"period_end": "2023-12-31", "cumulative_kg": 330000,
+     "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8721?lang=kk"}
+  ],
+  "earlier_report": {
+    "period": "2022-05/2022-12",
+    "total_flour_kg": 263000,
+    "operator_kg": {"RZA-Nan": 158000, "L. Myrzagulova": 105000}
+  },
+  "elevator_dispatches": [],
+  "mill_batches": [],
+  "flour_dispatches": [],
+  "district_receipts": [],
+  "opening_flour_kg": null,
+  "counted_closing_flour_kg": null,
+  "daily_orders_kg": null
+}

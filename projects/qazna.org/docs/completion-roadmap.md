@@ -5,7 +5,7 @@ The [geographic baseline](geographic-baseline.md) now reconciles Kazakhstan’s 
 ### Food provision priorities
 
 1. **Completed.** Compare local grain protection with global basket coverage under normal yields and a common yield loss. Check three years of daily grain continuity for Kazakhstan, including delayed releases and a second small harvest. [Results](world-food.md#how-much-food-grain-must-cross-a-region-boundary)
-2. **Next.** Reconcile one Kazakhstan district’s dated elevator stock, receipts, milling yield and releases with the needs of its residents. Publish the first shortage date or a verified closing balance. Field harvest totals alone leave this question open.
+2. **Partially complete.** The [Kazaly flour programme](world-food.md#what-reached-kazaly-district) now reconciles four quarters and calculates the range of opening stocks compatible with a level daily call. The next evidence needed is one linked set of elevator, mill and receiver documents, followed by a complete window with opening inventory, orders and a closing count. Use those to check the actual service calendar before expanding the national demonstration.
 3. **Then.** Apply the same balance to an importing district. Compare two routes with dated throughput, shared terminals, in-transit stocks and disruption of the common segment. Carry any uncovered quantity into the plan.
 4. **Before scaling.** Constrain planting by seasonal basin water and crop rotation and test the delivered basket against nutrient requirements. Repeat the country calculation before pooling results into subregions.
 

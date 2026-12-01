@@ -8,6 +8,8 @@ The bilateral warehouse example uses the existing dated lot book for a single co
 
 The [world food calculation](world-food.md) reads frozen releases by statistical area, solves five land allocations and verifies their physical bounds offline. Two cases constrain how much food grain each subregion produces for its own residents. A separate Kazakhstan daily balance carries edible grain through three harvests and calculates the opening stock needed for timely service. The Rust loading trial allocates one shared lot and dated terminal slot across two approved receivers. Neither path posts money or reserves live inventory.
 
+The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles the operator's cumulative reports in whole kilograms. Linked receipts stay on their dates while the remaining volume moves between the earliest and latest possible day. The model calculates daily order service when opening stock, dated orders and linked receipts cover its programme window. It runs offline.
+
 ## Technology boundaries
 
 | Component | Technology | Status |
