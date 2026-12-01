@@ -40,7 +40,7 @@ def compare(observed, shift_pct, harvest_pct, handling_pct, power_pct=100, build
     years = []
     total_gain = 0
     for offset, harvest in enumerate(harvest_pct):
-        capital = min(annual_shift, (1 - coverage) * MINING / 10) if offset < build_years else 0
+        capital = min(annual_shift, (1 - coverage) * MINING / 10) if offset < build_years else Fraction(0)
         coverage += capital * 10 / MINING
         harvest_share = Fraction(harvest, 100)
         # Fixed spare electricity allocated to handling, independently of
