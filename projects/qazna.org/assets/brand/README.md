@@ -17,6 +17,7 @@ boundary. The static derivatives preserve this central/outer palette. The logo
 and small icons were visually inspected on light and dark backgrounds in Chrome.
 
 - `qazna.svg`: scalable animated master, with reduced-motion support.
+- `readme-pulse.svg`: transparent README banner combining the canonical shanyrak and the portal heartbeat trace in one self-contained image. The README selects the motionless companion `readme-pulse-still.svg` when the system requests reduced motion.
 - `favicon.svg`: static, solid, transparent favicon derived from the same lines.
 - `favicon.ico`: woven 16/32/48-pixel PNG entries for browser compatibility.
 - `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: woven raster derivatives.
