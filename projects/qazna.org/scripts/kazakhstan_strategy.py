@@ -80,6 +80,19 @@ def compare(observed, shift_pct, harvest_pct, handling_pct, power_pct=100, build
                     present(cost / (800 * total_gain)) if total_gain else None))
 
 
+def household_delivery(gain_t, population, loss_pct):
+    """Five-year physical ceiling at equal shares, before household affordability."""
+    if population <= 0 or gain_t < 0 or not 0 <= loss_pct <= 100:
+        raise ValueError("invalid household delivery inputs")
+    available = Fraction(str(gain_t))
+    lost = available * loss_pct / 100
+    delivered = available - lost
+    assert delivered + lost == available
+    return dict(loss_pct=loss_pct, delivered_t=present(delivered), lost_t=present(lost),
+                kg_per_person=present(delivered * 1000 / population),
+                lowest_fifth_t=present(delivered / 5))
+
+
 def study():
     national = json.loads((ROOT / "fixtures/geography-baseline.json").read_text())["kazakhstan"]["national"]
     people = national["people_2026_10_01"]
@@ -91,6 +104,11 @@ def study():
     ]:
         cases[name] = compare(national, 1, harvest, 95, power)
     cases["stop_building_after_four_years"] = compare(national, 1, [100] * 5, 95, build_years=4)
+    for case in cases.values():
+        gain = case["five_year_additional_edible_t"]
+        case["household_delivery"] = [household_delivery(gain, people, pct) for pct in (0, 10, 25)]
+    assert household_delivery(100, 10_000, 100)["delivered_t"] == 0
+    assert household_delivery(100, 10_000, 25)["kg_per_person"] == 7.5
     lean = cases["stop_building_after_four_years"]
     assert lean["five_year_additional_edible_t"] == cases["normal"]["five_year_additional_edible_t"]
     assert lean["five_year_redirected_kzt"] < cases["normal"]["five_year_redirected_kzt"]

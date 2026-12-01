@@ -76,6 +76,12 @@ Qazna is a research prototype with a Rust calculation engine and a PostgreSQL le
 
 The Russian-language essay *Tartar and I* explores world civilization through language, history, ethics and economics. Chapter 26 introduces the economic model. The book and project are available for independent examination. [Read the book online](https://dauletbai.github.io/tartarus/) · [Print PDF](https://media.githubusercontent.com/media/DauletBai/tartarus/main/book/Tartar_i_Ya_print_6x9.pdf).
 
+## Open the treasury interface
+
+Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Preview serves the home page, sign-in information and the Kazakhstan study without PostgreSQL or credentials. Select a harvest scenario and a delivery loss to see how much additional food could reach households. All pages and results render on the server with Axum and Askama. No JavaScript or external assets are required.
+
+The shanyrak and the **Sign in** link lead to the same page. The heartbeat represents circulation. **Still image** and the system reduced-motion preference provide a stationary mark. On a configured local `serve` installation, an observer can enter the separately provisioned `QAZNA_OBSERVER_TOKEN` to read one aggregate snapshot. Each new read requires the key again. There are no resident accounts in this release. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
+
 ## Run the checks
 
 <p align="center">

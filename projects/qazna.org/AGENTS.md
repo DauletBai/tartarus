@@ -16,7 +16,9 @@ The author requires an international project. Maintain all Qazna project files i
 
 ## Implementation
 
-Use the same Rust/Tokio/Axum/SQLx/PostgreSQL core for MVP and later production. Python is for calculations, not authority to change ledger entries. Maintain append-only history, transactional consistency, request idempotency, exact accounting and concurrency tests. Do not modify released migrations; add a migration for an existing database.
+Use the same Rust/Tokio/Axum/SQLx/PostgreSQL core for MVP and later production. Use established Rust web and UI frameworks. The treasury interface uses Axum for routing and Askama for server-rendered HTML.
+
+Python is for calculations, not authority to change ledger entries. Maintain append-only history, transactional consistency, request idempotency, exact accounting and concurrency tests. Do not modify released migrations; add a migration for an existing database.
 
 When adopting mechanisms from the author's earlier Qazna or Orda projects, reimplement runtime behavior in Rust. Preserve source attribution and useful behavioral test cases, but do not import a Go service or FFI runtime into the authoritative path. Legacy documentation and demonstrations are requirements candidates, not evidence that a mechanism is secure or complete.
 

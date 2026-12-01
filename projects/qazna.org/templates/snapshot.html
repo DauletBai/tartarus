@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Treasury snapshot · Qazna{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>Treasury snapshot</h1>
+<p>Read-only observation as of <time>{{ observed_at }}</time>.</p>
+<dl><dt>Ledger and resource checks</dt><dd>{% if checks_passed %}Passed{% else %}Review needed{% endif %}</dd>
+<dt>Unbalanced transactions</dt><dd>{{ unbalanced }}</dd>
+<dt>Disputed evidence statements</dt><dd>{{ disputes }}</dd></dl>
+<a class="secondary" href="/">Close snapshot</a></main>
+{% endblock %}

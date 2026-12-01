@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="home">
+<div class="instrument">
+<label class="motion"><input type="checkbox"> Still image</label>
+<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 55H210l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h415l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h207"/></svg>
+<a class="emblem" href="/sign-in" aria-label="Sign in to Qazna"><img class="flow" src="/brand/qazna.svg" alt=""><img class="still" src="/brand/favicon.svg" alt=""></a>
+</div>
+<h1>Qazna Treasury</h1>
+<p class="lead">A shared treasury for meeting human needs throughout life.</p>
+<div class="actions"><a class="primary" href="/sign-in">Sign in</a><a class="secondary" href="/study">Explore the calculations</a></div>
+</main>
+{% endblock %}

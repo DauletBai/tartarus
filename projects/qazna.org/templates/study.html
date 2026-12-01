@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Kazakhstan food study · Qazna{% endblock %}
+{% block content %}
+<main class="sheet study"><h1>From harvest to household</h1>
+<p class="lead">Kazakhstan, 2027–2031. How much more of the potato and vegetable harvest could reach people if storage improved?</p>
+<form action="/study" method="get">
+<div class="choices"><label>Production scenario<select name="scenario">
+{% for (value, label) in options %}<option value="{{ value }}"{% if *value == scenario %} selected{% endif %}>{{ label }}</option>{% endfor %}
+</select></label>
+<label>Loss after storage<select name="loss">
+{% for item in deliveries %}<option value="{{ item.loss_pct }}"{% if item.loss_pct == delivery.loss_pct %} selected{% endif %}>{{ item.loss_pct }}%</option>{% endfor %}
+</select></label></div><button class="secondary" type="submit">Compare</button></form>
+<dl><dt>Additional food preserved</dt><dd>{{ "{:.1}"|format(preserved) }} t</dd>
+<dt>Additional food after delivery losses</dt><dd>{{ "{:.1}"|format(delivery.delivered_t) }} t</dd>
+<dt>Equal share per resident over five years</dt><dd>{{ "{:.2}"|format(delivery.kg_per_person) }} kg</dd>
+<dt>Share for the lowest-income fifth at equal distribution</dt><dd>{{ "{:.1}"|format(delivery.lowest_fifth_t) }} t</dd></dl>
+<p>Delivery losses are assumptions. Equal shares show what could physically be distributed. Affordability and actual receipts require separate evidence.</p>
+<p><a href="https://dauletbai.github.io/tartarus/section-198.html#section-262">Read the calculation in the book (Russian)</a> · <a href="https://github.com/DauletBai/tartarus/blob/main/projects/qazna.org/research/kazakhstan-strategy.json">Published data</a></p>
+</main>
+{% endblock %}
