@@ -4,6 +4,8 @@ The [geography study](geographic-baseline.md#reproduce-and-extend) has an offlin
 
 The working directory inside Tartarus is `projects/qazna.org/`. Maintain project files in English. Runtime names and descriptions may still contain supported Unicode; this is not an English-only user-data policy.
 
+For the [Kazaly district calculation](world-food.md#what-reached-kazaly-district), run `python3 scripts/district_flour.py` to verify the published result. Run `python3 scripts/district_flour.py --input PATH` to evaluate a completed worksheet. The fixture and `complete_case()` in `scripts/test_district_flour.py` give the fields and units. Use unique source-qualified document IDs. This version models one milling batch per elevator dispatch and allows multiple releases per batch and multiple receipts per release. Give calendar dates in ISO format and masses in integer kilograms. List zero orders explicitly for days with no orders. Leave missing evidence empty or null. The example assumes opening stock is available and daily orders are served from the same channel with unused stock carried forward and missed demand recorded. Other withdrawals, mixed milling lots and disputed documents require reconciliation before using the result.
+
 ## Automated checks
 
 Requirements: Rust with rustfmt and Clippy, Python 3.11+ and PostgreSQL 16+ binaries. No Python packages are required for the check runner. Fetch Rust dependencies once:

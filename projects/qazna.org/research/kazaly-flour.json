@@ -1,0 +1,56 @@
+{
+  "district": "Kazaly District",
+  "product": "first-grade wheat flour",
+  "operator": "L. Myrzagulova",
+  "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru",
+  "earlier_period": "2022-05/2022-12",
+  "earlier_reconciled_kg": 263000,
+  "periods": [
+    {
+      "from": "2023-01-01",
+      "through": "2023-03-31",
+      "received_kg": 60000,
+      "lot_linked_kg": 0,
+      "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru"
+    },
+    {
+      "from": "2023-04-01",
+      "through": "2023-06-30",
+      "received_kg": 75000,
+      "lot_linked_kg": 0,
+      "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru"
+    },
+    {
+      "from": "2023-07-01",
+      "through": "2023-09-30",
+      "received_kg": 75000,
+      "lot_linked_kg": 0,
+      "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8855?lang=ru"
+    },
+    {
+      "from": "2023-10-01",
+      "through": "2023-12-31",
+      "received_kg": 120000,
+      "lot_linked_kg": 0,
+      "source": "https://www.gov.kz/org/kyzylorda-kazaly/press/article/details/8721?lang=kk"
+    }
+  ],
+  "reported_kg": 330000,
+  "linked_receipt_ids": [],
+  "matched_chain_kg": 0,
+  "awaiting_lot_records_kg": 330000,
+  "demand_basis": "even call on reported flour",
+  "minimum_opening_kg_bounds": [
+    36821,
+    119095
+  ],
+  "missing_for_daily_balance": [
+    "opening flour inventory",
+    "dated flour orders",
+    "dated receipts linked to elevator and mill"
+  ],
+  "calculated_closing_stock_kg": null,
+  "first_unserved_order_date": null,
+  "unserved_order_kg": null,
+  "counted_minus_calculated_closing_kg": null
+}

@@ -58,6 +58,8 @@ def main():
             raise SystemExit("World food results differ from current calculations")
         run([sys.executable, "scripts/world_crop_plan.py"])
         run([sys.executable, "scripts/grain_calendar.py"])
+        run([sys.executable, "scripts/test_district_flour.py"])
+        run([sys.executable, "scripts/district_flour.py"])
         generated = Path(math_dir) / "horizon-results.json"
         run(["cargo", "run", "--locked", "--example", "horizon_study", "--", str(generated)])
         if generated.read_bytes() != (ROOT / "research/horizon-results.json").read_bytes():
