@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Derive static brand assets from the canonical SVG lines; standard library only."""
+"""Generate Qazna brand assets from the canonical artwork; standard library only."""
 import html
 import math
 import re
 from pathlib import Path
+from textwrap import indent
 import struct
 import tomllib
 import xml.etree.ElementTree as ET
@@ -81,6 +82,51 @@ def badge(name,label,value,color):
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{left+right}" height="24" role="img" aria-label="{html.escape(label+": "+value)}"><rect width="{left+right}" height="24" rx="4" fill="{color}"/><path d="M4 0H{left}V24H4Q0 24 0 20V4Q0 0 4 0" fill="#374151"/>{text(left/2,label)}{text(left+right/2,value)}</svg>\n'
     (BRAND/'badges'/f'{name}.svg').write_text(svg)
 
+def readme_banner():
+    """Compose the README image from the portal trace and the canonical animated mark."""
+    home = (ROOT / 'templates/home.html').read_text()
+    trace = re.search(r'<svg class="trace".*?</svg>', home, re.DOTALL).group()
+    # Put the trace level with the center of the mark (y=100).
+    trace = trace.replace('<svg class="trace"', '<svg class="trace" y="45" width="1000" height="100"', 1)
+    portal_css = (ROOT / 'assets/portal/portal.css').read_text()
+    start = portal_css.index('.trace-pulse {')
+    keyframes = portal_css.index('@keyframes pulse-sweep {', start)
+    end = portal_css.index('\n}', keyframes) + 2
+    sweep_rules = portal_css[start:end]
+    mark = (BRAND / 'qazna.svg').read_text()
+    frame = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" width="1000" height="200"
+     role="img" aria-labelledby="banner-title">
+  <title id="banner-title">Qazna shanyrak with a heartbeat moving from left to right</title>
+{styles}
+  <g clip-path="url(#trace-sides)">
+    <defs><clipPath id="trace-sides"><path d="M0 0h402v200H0z M598 0h402v200H598z"/></clipPath></defs>
+{trace}
+  </g>
+  <circle cx="500" cy="100" r="98" fill="none" stroke="#cc8793" stroke-opacity=".55"/>
+  <svg x="412" y="12" width="176" height="176" viewBox="0 0 128 128">
+{mark}
+  </svg>
+</svg>
+"""
+    styles = f'''<style>
+    .trace {{ fill: none; stroke: #cc8793; stroke-width: 1.6; }}
+{indent(sweep_rules, '    ')}
+    @media (prefers-reduced-motion: reduce) {{
+      .sweep {{ animation: none; }}
+      .trace-pulse {{ display: none; }}
+    }}
+  </style>'''
+    animated = frame.format(styles=styles, trace=indent(trace, '    '), mark=indent(mark.rstrip(), '    '))
+    (BRAND / 'readme-pulse.svg').write_text(animated)
+    # Some image renderers only propagate a motion preference when an SVG first loads.
+    # A picture source lets the README switch to a genuinely static image immediately.
+    line = ET.fromstring(trace).find('.//path').attrib['d']
+    baseline = f'<path transform="translate(0 45)" d="{line}" fill="none" stroke="#cc8793" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'
+    icon = (BRAND / 'favicon.svg').read_text().rstrip()
+    static = frame.format(styles='', trace='    ' + baseline, mark=indent(icon, '    '))
+    (BRAND / 'readme-pulse-still.svg').write_text(static)
+
+
 def main():
     root=ET.parse(BRAND/'qazna.svg').getroot()
     palette = dict(re.findall(r'--qazna-(bright|deep):\s*(#[0-9a-fA-F]{6})', root.get('style', '')))
@@ -93,6 +139,7 @@ def main():
     svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>Qazna</title><g fill="none" stroke-width="38.25" stroke-linecap="round">'
     svg+=''.join(f'<line stroke="{color}" x1="{a}" y1="{b}" x2="{c}" y2="{d}"/>' for (a,b,c,d),color in zip(lines,hexes))+'</g></svg>\n'
     (BRAND/'favicon.svg').write_text(svg)
+    readme_banner()
     images={n:png(n,lines,colors) for n in [16,32,48,180,192,512]}
     for n,name in [(32,'favicon-32.png'),(180,'apple-touch-icon.png'),(192,'icon-192.png'),(512,'icon-512.png')]:
         (BRAND/name).write_bytes(images[n])

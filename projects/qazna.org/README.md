@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/brand/qazna.svg" width="176" height="176" alt="Qazna — red pulsating shanyrak, continuous circulation">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/brand/readme-pulse-still.svg">
+    <img src="assets/brand/readme-pulse.svg" width="100%" alt="Qazna shanyrak with a red heartbeat travelling from left to right">
+  </picture>
 </p>
 <h1 align="center">Qazna</h1>
 <p align="center"><strong>Human needs · Shared capabilities · Continuous circulation</strong></p>

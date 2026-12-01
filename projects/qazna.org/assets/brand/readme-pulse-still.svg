@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" width="1000" height="200"
+     role="img" aria-labelledby="banner-title">
+  <title id="banner-title">Qazna shanyrak with a heartbeat moving from left to right</title>
+
+  <g clip-path="url(#trace-sides)">
+    <defs><clipPath id="trace-sides"><path d="M0 0h402v200H0z M598 0h402v200H598z"/></clipPath></defs>
+    <path transform="translate(0 45)" d="M0 55H210l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h415l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h207" fill="none" stroke="#cc8793" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+  </g>
+  <circle cx="500" cy="100" r="98" fill="none" stroke="#cc8793" stroke-opacity=".55"/>
+  <svg x="412" y="12" width="176" height="176" viewBox="0 0 128 128">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>Qazna</title><g fill="none" stroke-width="38.25" stroke-linecap="round"><line stroke="#ff0815" x1="94.6" y1="94.6" x2="305.4" y2="305.4"/><line stroke="#cd0011" x1="146.45" y1="61.45" x2="338.55" y2="253.54999999999998"/><line stroke="#cd0011" x1="61.45" y1="146.45" x2="253.54999999999998" y2="338.55"/><line stroke="#ff0815" x1="94.6" y1="305.4" x2="305.4" y2="94.6"/><line stroke="#cd0011" x1="146.45" y1="338.55" x2="338.55" y2="146.45"/><line stroke="#cd0011" x1="61.45" y1="253.54999999999998" x2="253.54999999999998" y2="61.45"/></g></svg>
+  </svg>
+</svg>
