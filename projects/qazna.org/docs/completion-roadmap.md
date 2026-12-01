@@ -1,13 +1,23 @@
 # Completion roadmap and feasibility boundaries
 
-The [geographic baseline](geographic-baseline.md) now reconciles Kazakhstan’s population down to 228 districts and city administrations and scores two held-out harvests. Annual grain balances now bound the supply needed across territories at the precision of the source tables. Five annual national balances now reconcile raw grain and processed products separately and expose discrepancies before estimating a transfer ceiling. The bilateral wheat trial now covers staged receiving and duplicate messages for one slot. Its evidence gate is a dated sending and receiving document for the same consignment. Two approved requests now share one terminal and source lot in the offline calculation. The [world food and land study](world-food.md) estimates demand, tests cross-region production and identifies agricultural constraints for further field verification. The next gate is a grower-to-district seasonal plan with measured basin water, feed, processing and dated freight capacity. This feeds the national implementation order below.
+### Kazakhstan's strategic decision
+
+The first question for Kazakhstan is whether shifting part of its additional productive capacity towards food improves the lives of households while preserving water, soil and the activities displaced by that choice. Chapter 26 of the [book](https://dauletbai.github.io/tartarus/) sets out the author's case. The October 2026 [presidential address](https://akorda.kz/ru/poslanie-prezidenta-kasym-zhomarta-tokaeva-narodu-kazahstana-aktualnye-zadachi-kazahstana-v-novom-istoricheskom-cikle-2894356) already prioritises incomes and agriculture. The comparison concerns how those objectives are pursued and assessed.
+
+| Compare over five years | Evidence and decision criterion |
+| --- | --- |
+| Existing development trajectory and a modest shift of additional capacity towards agriculture | Use the same population, starting stocks, labour, equipment, basin water and available energy in both plans. Record the industrial production forgone and land rehabilitation obligations. Show each proposed shift separately so the result does not assume an optimal national percentage. |
+| Households and workers | Report the share of people whose full food needs can be met, including the lowest income fifth and rural households. In the current system measure affordability after essential expenses. In Qazna measure the physical provision each household can obtain. Use the same food basket and time period. Report seasonal work and real farm earnings separately. |
+| Northern rain-fed cropland, southern irrigated basins and western pasture | Compare crop rotations and drought yields in the north, water withdrawals and soil salinity in the south, and dry-year carrying capacity in the west. Site processing against seasonal output, energy, logistics and demand. Publish missing basin or district inputs. |
+| A dry year and a weak export market | Show which households lose access, what happens to farm income and which soil or water thresholds are breached. A gain dependent on unsustainable withdrawals or uncosted depletion does not establish a durable advantage. |
+
+The observed baseline and source links are in the book. The two national plans have yet to be costed on these common terms. The comparison can proceed with published data before a decision on any field pilot.
 
 ### Food provision priorities
 
-1. **Completed.** Compare local grain protection with global basket coverage under normal yields and a common yield loss. Check three years of daily grain continuity for Kazakhstan, including delayed releases and a second small harvest. [Results](world-food.md#how-much-food-grain-must-cross-a-region-boundary)
-2. **Partially complete.** The [Kazaly flour programme](world-food.md#what-reached-kazaly-district) now reconciles four quarters and calculates the range of opening stocks compatible with a level daily call. The next evidence needed is one linked set of elevator, mill and receiver documents, followed by a complete window with opening inventory, orders and a closing count. Use those to check the actual service calendar before expanding the national demonstration.
-3. **Then.** Apply the same balance to an importing district. Compare two routes with dated throughput, shared terminals, in-transit stocks and disruption of the common segment. Carry any uncovered quantity into the plan.
-4. **Before scaling.** Constrain planting by seasonal basin water and crop rotation and test the delivered basket against nutrient requirements. Repeat the country calculation before pooling results into subregions.
+1. Use the [geographic baseline](geographic-baseline.md) and [world food and land study](world-food.md) for population, initial agricultural constraints and harvest variability. The existing regional grain calculations cover normal and adverse harvests.
+2. Assemble comparable national household, land, water and industrial baselines for the strategic comparison. Disclose where district or household observations are unavailable. Publish the range supported by the data.
+3. Keep the [Kazaly flour programme](world-food.md#what-reached-kazaly-district) as a worked example. If a field partner offers linked producer and receiver records, those can test daily continuity. Extend the same check to alternative routes if dated capacity and common-terminal records become available.
 
 ## National implementation order
 
