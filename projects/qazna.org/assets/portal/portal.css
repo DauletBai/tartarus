@@ -23,15 +23,20 @@ nav a { padding-block: .75rem; font-size: .94rem; font-weight: 600; }
 .emblem { display: grid; place-items: center; width: clamp(10rem, 23vw, 14.5rem); aspect-ratio: 1; background: #fff; border: 1px solid #e3cbd0; border-radius: 50%; position: relative; box-shadow: 0 0 0 .62rem #fbfbfc, 0 0 0 calc(.62rem + 1px) #eee1e4; }
 .emblem img { width: 79%; }
 .emblem:hover { border-color: var(--red); }
-.trace { position: absolute; z-index: -1; width: 100%; height: 4.4rem; overflow: visible; }
-.trace path { fill: none; stroke: #cc8793; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.motion { position: absolute; display: inline-flex; align-items: center; gap: .35rem; bottom: -.4rem; right: 0; color: #56505a; font-size: .875rem; cursor: pointer; }
-.motion input { width: 1rem; height: 1rem; accent-color: var(--red); }
+.trace { position: absolute; z-index: -1; width: 100%; height: 4.4rem; overflow: hidden; fill: none; stroke: #cc8793; stroke-width: 1.6; }
+.trace-pulse { stroke: #e41129; stroke-width: 2.5; }
+.sweep { transform: translateX(-72px); animation: pulse-sweep 1.83s linear infinite; }
+/* Center the highlight on each spike at the two peaks of the brand heartbeat. */
+@keyframes pulse-sweep {
+  0% { transform: translateX(-72px); }
+  12% { transform: translateX(226px); }
+  42% { transform: translateX(727px); }
+  58%, 100% { transform: translateX(1000px); }
+}
 .emblem .still { display: none; }
-.instrument:has(input:checked) .flow { display: none; }
-.instrument:has(input:checked) .still { display: block; }
 @media (prefers-reduced-motion: reduce) {
-  .emblem .flow, .motion { display: none; }
+  .sweep { animation: none; }
+  .trace-pulse, .emblem .flow { display: none; }
   .emblem .still { display: block; }
 }
 h1 { font-size: clamp(2.8rem, 7vw, 5.8rem); line-height: 1.03; letter-spacing: -.063em; margin: .3em 0 .25em; font-weight: 650; }
@@ -60,6 +65,5 @@ dd { margin: 0; padding-left: .5rem; text-align: right; font-weight: 650; font-v
 @media (max-width: 35rem) {
   header { min-height: 4.25rem; }
   .choices { grid-template-columns: 1fr; }
-  .motion { bottom: -.8rem; }
   footer { justify-content: center; }
 }
