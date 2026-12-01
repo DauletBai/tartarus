@@ -17,6 +17,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !matches!(
         command.as_str(),
         "serve"
+            | "preview"
             | "migrate"
             | "coordinate"
             | "coordinate-once"
@@ -24,8 +25,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             | "revoke-principal"
     ) {
         return Err(
-            "usage: qazna [serve|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
+            "usage: qazna [serve|preview|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
         );
+    }
+    if command == "preview" {
+        let listener = tokio::net::TcpListener::bind(local_address()?).await?;
+        println!("Qazna preview: http://{}/", listener.local_addr()?);
+        axum::serve(listener, qazna::portal::preview()).await?;
+        return Ok(());
     }
     let url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
     let pool = PgPoolOptions::new()
@@ -101,15 +108,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     )
     .map_err(|_| "invalid QAZNA_ATTESTORS_JSON")?;
     let tokens = tokens.with_attestors(attestors)?;
-    let address: SocketAddr = std::env::var("QAZNA_BIND")
-        .unwrap_or_else(|_| "127.0.0.1:8080".into())
-        .parse()?;
-    if !address.ip().is_loopback() {
-        return Err(
-            "this milestone supports loopback only; public serving requires end-user authorization"
-                .into(),
-        );
-    }
+    let address = local_address()?;
     let listener = tokio::net::TcpListener::bind(address).await?;
     tracing::info!(%address, "Qazna listening");
     axum::serve(listener, api::router_with_access(ledger, tokens))
@@ -119,4 +118,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     pool.close().await;
     Ok(())
+}
+
+fn local_address() -> Result<SocketAddr, Box<dyn std::error::Error>> {
+    let address: SocketAddr = std::env::var("QAZNA_BIND")
+        .unwrap_or_else(|_| "127.0.0.1:8080".into())
+        .parse()?;
+    if !address.ip().is_loopback() {
+        return Err(
+            "this milestone supports loopback only; public serving requires end-user authorization"
+                .into(),
+        );
+    }
+    Ok(address)
 }

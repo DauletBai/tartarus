@@ -108,6 +108,7 @@ impl AccessTokens {
 }
 
 pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
+    let portal = crate::portal::routes(tokens.observer.clone());
     let private = Router::new()
         .route("/v1/scenarios/coupled", post(create_coupled_scenario))
         .route("/v1/scenarios/coupled/{id}", get(coupled_scenario))
@@ -234,6 +235,7 @@ pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
         )
         .route_layer(middleware::from_fn_with_state(tokens, authorize));
     Router::new()
+        .merge(portal)
         .route(
             "/health/live",
             get(|| async { Json(json!({"status": "live"})) }),
@@ -319,7 +321,7 @@ async fn system_status(
     Ok(Json(ledger.system_status().await?))
 }
 
-fn constant_time_equal(a: &[u8], b: &[u8]) -> bool {
+pub(crate) fn constant_time_equal(a: &[u8], b: &[u8]) -> bool {
     bool::from(a.ct_eq(b))
 }
 

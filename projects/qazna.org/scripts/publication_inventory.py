@@ -22,6 +22,8 @@ def inventory():
                   and "__pycache__" not in p.parts]
     files += [p for p in (ROOT / "assets/brand").rglob("*")
               if p.is_file() and p.suffix in {".svg", ".png", ".ico", ".md"}]
+    files += [p for p in (ROOT / "assets/portal").iterdir() if p.suffix == ".css"]
+    files += list((ROOT / "templates").glob("*.html"))
     files += list((ROOT / "docs/figures").glob("*.svg"))
     result = []
     for p in sorted(files):

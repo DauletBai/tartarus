@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Observer access · Qazna{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>Observer access</h1>
+{% if enabled %}
+<p>Read a local treasury snapshot with the observer key issued for this installation.</p>
+{% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
+<form action="/sign-in" method="post" autocomplete="off"><fieldset><label for="key">Observer key</label>
+<input id="key" name="key" type="password" autocomplete="off" spellcheck="false" required minlength="32">
+<button class="primary" type="submit">View snapshot</button></fieldset></form>
+{% else %}
+<p>Observer access has not been enabled on this installation. You can explore the public study without a key.</p><a href="/study">Explore the calculations</a>
+{% endif %}</main>
+{% endblock %}

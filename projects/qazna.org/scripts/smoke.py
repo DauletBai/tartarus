@@ -12,12 +12,42 @@ import subprocess
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
+
+
+def check_portal(base, env):
+    def read(path, key=None):
+        body = urlencode({"key": key}).encode() if key is not None else None
+        try:
+            response = urlopen(Request(base + path, data=body), timeout=8)
+        except HTTPError as rejected:
+            response = rejected
+        with response:
+            assert response.headers["Cache-Control"] == "no-store"
+            assert "Set-Cookie" not in response.headers
+            return response.status, response.read().decode()
+
+    code, home = read("/")
+    assert code == 200 and home.count('href="/sign-in"') >= 2 and "<script" not in home
+    assert read("/brand/qazna.svg")[0] == read("/portal.css")[0] == 200
+    assert "16.10 kg" in read("/study?scenario=normal&loss=10")[1]
+    assert read("/study?scenario=normal&loss=99")[0] == 400
+    assert read("/study?scenario=missing")[0] == 400
+    assert 'type="password"' in read("/sign-in")[1]
+    for invalid in [env["QAZNA_OPERATOR_TOKEN"], "unknown-observer"]:
+        code, body = read("/sign-in", invalid)
+        assert code == 401 and invalid not in body and "Unbalanced transactions" not in body
+    key = env["QAZNA_OBSERVER_TOKEN"]
+    code, body = read("/sign-in", key)
+    assert code == 200 and "Unbalanced transactions" in body and key not in body
+    assert "Unbalanced transactions" not in read("/sign-in")[1]
 
 
 def check_restart(root: Path, database_url: str):
     env = dict(os.environ)
     env["DATABASE_URL"] = database_url
     env["QAZNA_OPERATOR_TOKEN"] = secrets.token_hex(32)
+    env["QAZNA_OBSERVER_TOKEN"] = secrets.token_hex(32)
     binary = root / "target/debug/qazna"
     receipt = None
     held = None
@@ -62,6 +92,8 @@ def check_restart(root: Path, database_url: str):
                     if time.monotonic() >= deadline:
                         raise
                     time.sleep(0.05)
+            if iteration == 0:
+                check_portal(base, env)
             headers = {"Authorization": "Bearer " + env["QAZNA_OPERATOR_TOKEN"],
                        "Content-Type": "application/json", "Idempotency-Key": "restart-payment"}
 

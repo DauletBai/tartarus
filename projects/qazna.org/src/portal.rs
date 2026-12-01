@@ -1,0 +1,255 @@
+//! Server-rendered treasury entry and single-request, read-only observer access.
+use crate::{api::constant_time_equal, ledger::Ledger};
+use askama::Template;
+use axum::{
+    Extension, Form, Router,
+    extract::{Query, State},
+    http::{HeaderValue, StatusCode, header},
+    middleware::{self, Next},
+    response::{Html, IntoResponse, Response},
+    routing::{get, post},
+};
+use serde::Deserialize;
+use std::{collections::BTreeMap, sync::OnceLock};
+
+#[derive(Template)]
+#[template(path = "home.html")]
+struct Home;
+
+#[derive(Template)]
+#[template(path = "access.html")]
+struct Access {
+    enabled: bool,
+    message: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "snapshot.html")]
+struct Snapshot {
+    observed_at: String,
+    checks_passed: bool,
+    unbalanced: String,
+    disputes: String,
+}
+
+// The portal receives only the observer credential. API write roles stay outside it.
+#[derive(Clone)]
+struct ObserverKey(Option<String>);
+
+pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
+    public_routes(observer.is_some())
+        .route("/sign-in", post(observe))
+        .layer(Extension(ObserverKey(observer)))
+        .layer(middleware::from_fn(portal_headers))
+}
+
+/// Public demonstrator without a database, credentials or ledger endpoints.
+pub fn preview() -> Router {
+    public_routes(false).layer(middleware::from_fn(portal_headers))
+}
+
+fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool) -> Router<S> {
+    Router::new()
+        .route("/", get(|| async { page(StatusCode::OK, Home) }))
+        .route(
+            "/sign-in",
+            get(move || async move {
+                page(
+                    StatusCode::OK,
+                    Access {
+                        enabled,
+                        message: "",
+                    },
+                )
+            }),
+        )
+        .route("/study", get(study))
+        .route(
+            "/portal.css",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/css")],
+                    include_str!("../assets/portal/portal.css"),
+                )
+            }),
+        )
+        .route(
+            "/brand/qazna.svg",
+            get(|| async { svg(include_str!("../assets/brand/qazna.svg")) }),
+        )
+        .route(
+            "/brand/favicon.svg",
+            get(|| async { svg(include_str!("../assets/brand/favicon.svg")) }),
+        )
+}
+
+fn svg(body: &'static str) -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "image/svg+xml")], body)
+}
+
+async fn portal_headers(request: axum::extract::Request, next: Next) -> Response {
+    // Only the canonical SVG needs its own embedded stylesheet.
+    let policy = match request.uri().path() {
+        "/brand/qazna.svg" | "/brand/favicon.svg" => {
+            "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+        }
+        _ => {
+            "default-src 'none'; img-src 'self'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        }
+    };
+    let mut response = next.run(request).await;
+    let h = response.headers_mut();
+    h.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(policy),
+    );
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    h.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    h.insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("no-referrer"),
+    );
+    response
+}
+
+fn page(status: StatusCode, template: impl Template) -> Response {
+    match template.render() {
+        Ok(html) => (status, Html(html)).into_response(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+struct KeyForm {
+    key: String,
+}
+
+async fn observe(
+    Extension(observer): Extension<ObserverKey>,
+    State(ledger): State<Ledger>,
+    Form(form): Form<KeyForm>,
+) -> Response {
+    let Some(expected) = observer.0 else {
+        return page(
+            StatusCode::SERVICE_UNAVAILABLE,
+            Access {
+                enabled: false,
+                message: "",
+            },
+        );
+    };
+    if !constant_time_equal(form.key.as_bytes(), expected.as_bytes()) {
+        return page(
+            StatusCode::UNAUTHORIZED,
+            Access {
+                enabled: true,
+                message: "Access denied. Check your observer key.",
+            },
+        );
+    }
+    let Ok(status) = ledger.system_status().await else {
+        return page(
+            StatusCode::SERVICE_UNAVAILABLE,
+            Access {
+                enabled: true,
+                message: "The snapshot is unavailable. Please try again.",
+            },
+        );
+    };
+    // Read the same transaction-consistent snapshot as the authenticated API.
+    let snapshot = (|| {
+        Some(Snapshot {
+            observed_at: status["observed_at"].as_str()?.into(),
+            checks_passed: status["invariants_passed"].as_bool()?,
+            unbalanced: status["invariants"]["unbalanced_transactions"]
+                .as_str()?
+                .into(),
+            disputes: status["physical_evidence"]["disputes"].as_str()?.into(),
+        })
+    })();
+    match snapshot {
+        Some(view) => page(StatusCode::OK, view),
+        None => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+
+const OPTIONS: [(&str, &str); 4] = [
+    ("normal", "Reference harvest"),
+    ("dry_year_three", "Drought in year three"),
+    ("half_spare_power", "Half the spare electricity"),
+    (
+        "stop_building_after_four_years",
+        "Stop construction after year four",
+    ),
+];
+
+#[derive(Deserialize)]
+struct StudyData {
+    cases: BTreeMap<String, Case>,
+}
+
+#[derive(Deserialize)]
+struct Case {
+    five_year_additional_edible_t: f64,
+    household_delivery: Vec<Delivery>,
+}
+
+#[derive(Deserialize)]
+struct Delivery {
+    loss_pct: u8,
+    delivered_t: f64,
+    kg_per_person: f64,
+    lowest_fifth_t: f64,
+}
+
+#[derive(Deserialize)]
+struct Selection {
+    scenario: Option<String>,
+    loss: Option<u8>,
+}
+
+#[derive(Template)]
+#[template(path = "study.html")]
+struct Study<'a> {
+    options: &'a [(&'a str, &'a str)],
+    scenario: &'a str,
+    preserved: f64,
+    delivery: &'a Delivery,
+    deliveries: &'a [Delivery],
+}
+
+async fn study(Query(query): Query<Selection>) -> Response {
+    static DATA: OnceLock<StudyData> = OnceLock::new();
+    let data = DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../research/kazakhstan-strategy.json"))
+            .expect("published Kazakhstan strategy must match the study schema")
+    });
+    let scenario = query.scenario.as_deref().unwrap_or("normal");
+    let Some(case) = data.cases.get(scenario) else {
+        return (StatusCode::BAD_REQUEST, "Unknown production scenario.").into_response();
+    };
+    let Some(delivery) = case
+        .household_delivery
+        .iter()
+        .find(|d| d.loss_pct == query.loss.unwrap_or(0))
+    else {
+        return (
+            StatusCode::BAD_REQUEST,
+            "Choose an available delivery loss.",
+        )
+            .into_response();
+    };
+    page(
+        StatusCode::OK,
+        Study {
+            options: &OPTIONS,
+            scenario,
+            preserved: case.five_year_additional_edible_t,
+            delivery,
+            deliveries: &case.household_delivery,
+        },
+    )
+}

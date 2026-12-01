@@ -18,7 +18,7 @@ The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles 
 | Persistent storage | PostgreSQL 16+, SQLx, SQL migrations | Implemented; tested against real PostgreSQL |
 | Economic optimization | Python, NumPy, SciPy HiGHS | Research code exists; integration pending |
 | Advisory AI tests | ChatGPT-authenticated Codex CLI, isolated Python adapter | Opt-in synthetic tests; no model execution authority |
-| Web interface | React, TypeScript, Vite | Planned |
+| Web interface | Axum + Askama (Rust), HTML and CSS | Local entry, observer snapshot and public Kazakhstan study. See [running the interface](../README.md#open-the-treasury-interface). |
 | User identity | OIDC, roles and account ownership checks | Planned; currently a local operator API |
 | Background work | PostgreSQL jobs and transactional outbox | Implemented for ordered Rust planning; Python integration pending |
 
