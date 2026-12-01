@@ -1,0 +1,553 @@
+{
+  "reference_capital_kzt": {
+    "total": 23492501004000,
+    "mining": 3348817995000,
+    "agriculture_forestry_fishing": 1153598515000
+  },
+  "reference_harvest_t": {
+    "vegetables": 3570100,
+    "roots": 2634600
+  },
+  "population_2026_10_01": 20633529,
+  "rural_population_2026_10_01": 7379371,
+  "lowest_fifth_share_of_consumption_income_pct": 9.42,
+  "illustrative_equal_share_over_five_years": {
+    "kg_per_resident": 17.892,
+    "rural_t": 132033.333,
+    "bottom_fifth_t": 73835.93
+  },
+  "cases": {
+    "normal": {
+      "years": [
+        {
+          "year": 2027,
+          "harvest_pct": 100,
+          "commissioned_pct": 10.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 24818800,
+          "handling_water_m3": 124094.0,
+          "worker_hours": 1240940.0,
+          "treated_raw_t": 620470.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2746299.425,
+              "additional_edible_t": 15172.925
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2026666.05,
+              "additional_edible_t": 11197.05
+            }
+          }
+        },
+        {
+          "year": 2028,
+          "harvest_pct": 100,
+          "commissioned_pct": 20.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2029,
+          "harvest_pct": 100,
+          "commissioned_pct": 30.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 74456400,
+          "handling_water_m3": 372282.0,
+          "worker_hours": 3722820.0,
+          "treated_raw_t": 1861410.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2776645.275,
+              "additional_edible_t": 45518.775
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2049060.15,
+              "additional_edible_t": 33591.15
+            }
+          }
+        },
+        {
+          "year": 2030,
+          "harvest_pct": 100,
+          "commissioned_pct": 40.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        },
+        {
+          "year": 2031,
+          "harvest_pct": 100,
+          "commissioned_pct": 50.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        }
+      ],
+      "five_year_redirected_kzt": 167440899750,
+      "five_year_additional_edible_t": 369179.65,
+      "five_year_capital_per_additional_kg_kzt": 453.549,
+      "minimum_normal_value_per_kg_at_20pct_price_drop_kzt": 566.936
+    },
+    "dry_year_three": {
+      "years": [
+        {
+          "year": 2027,
+          "harvest_pct": 100,
+          "commissioned_pct": 10.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 24818800,
+          "handling_water_m3": 124094.0,
+          "worker_hours": 1240940.0,
+          "treated_raw_t": 620470.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2746299.425,
+              "additional_edible_t": 15172.925
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2026666.05,
+              "additional_edible_t": 11197.05
+            }
+          }
+        },
+        {
+          "year": 2028,
+          "harvest_pct": 100,
+          "commissioned_pct": 20.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2029,
+          "harvest_pct": 80,
+          "commissioned_pct": 30.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 59565120,
+          "handling_water_m3": 297825.6,
+          "worker_hours": 2978256.0,
+          "treated_raw_t": 1489128.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2184901.2,
+              "alternative_edible_t": 2221316.22,
+              "additional_edible_t": 36415.02
+            },
+            "roots": {
+              "baseline_edible_t": 1612375.2,
+              "alternative_edible_t": 1639248.12,
+              "additional_edible_t": 26872.92
+            }
+          }
+        },
+        {
+          "year": 2030,
+          "harvest_pct": 100,
+          "commissioned_pct": 40.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        },
+        {
+          "year": 2031,
+          "harvest_pct": 100,
+          "commissioned_pct": 50.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        }
+      ],
+      "five_year_redirected_kzt": 167440899750,
+      "five_year_additional_edible_t": 353357.665,
+      "five_year_capital_per_additional_kg_kzt": 473.857,
+      "minimum_normal_value_per_kg_at_20pct_price_drop_kzt": 592.321
+    },
+    "half_spare_power": {
+      "years": [
+        {
+          "year": 2027,
+          "harvest_pct": 100,
+          "commissioned_pct": 10.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 24818800,
+          "handling_water_m3": 124094.0,
+          "worker_hours": 1240940.0,
+          "treated_raw_t": 620470.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2746299.425,
+              "additional_edible_t": 15172.925
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2026666.05,
+              "additional_edible_t": 11197.05
+            }
+          }
+        },
+        {
+          "year": 2028,
+          "harvest_pct": 100,
+          "commissioned_pct": 20.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2029,
+          "harvest_pct": 100,
+          "commissioned_pct": 30.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2030,
+          "harvest_pct": 100,
+          "commissioned_pct": 40.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2031,
+          "harvest_pct": 100,
+          "commissioned_pct": 50.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        }
+      ],
+      "five_year_redirected_kzt": 167440899750,
+      "five_year_additional_edible_t": 237329.775,
+      "five_year_capital_per_additional_kg_kzt": 705.52,
+      "minimum_normal_value_per_kg_at_20pct_price_drop_kzt": 881.9
+    },
+    "stop_building_after_four_years": {
+      "years": [
+        {
+          "year": 2027,
+          "harvest_pct": 100,
+          "commissioned_pct": 10.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 24818800,
+          "handling_water_m3": 124094.0,
+          "worker_hours": 1240940.0,
+          "treated_raw_t": 620470.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2746299.425,
+              "additional_edible_t": 15172.925
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2026666.05,
+              "additional_edible_t": 11197.05
+            }
+          }
+        },
+        {
+          "year": 2028,
+          "harvest_pct": 100,
+          "commissioned_pct": 20.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 49637600,
+          "handling_water_m3": 248188.0,
+          "worker_hours": 2481880.0,
+          "treated_raw_t": 1240940.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2761472.35,
+              "additional_edible_t": 30345.85
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2037863.1,
+              "additional_edible_t": 22394.1
+            }
+          }
+        },
+        {
+          "year": 2029,
+          "harvest_pct": 100,
+          "commissioned_pct": 30.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 74456400,
+          "handling_water_m3": 372282.0,
+          "worker_hours": 3722820.0,
+          "treated_raw_t": 1861410.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2776645.275,
+              "additional_edible_t": 45518.775
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2049060.15,
+              "additional_edible_t": 33591.15
+            }
+          }
+        },
+        {
+          "year": 2030,
+          "harvest_pct": 100,
+          "commissioned_pct": 40.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 33488179950,
+          "mining_kzt": 3315329815050,
+          "agrofood_increment_kzt": 33488179950,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        },
+        {
+          "year": 2031,
+          "harvest_pct": 100,
+          "commissioned_pct": 40.0,
+          "total_capital_kzt": 23492501004000,
+          "redirected_kzt": 0,
+          "mining_kzt": 3348817995000,
+          "agrofood_increment_kzt": 0,
+          "operating_electricity_kwh": 99275200,
+          "handling_water_m3": 496376.0,
+          "worker_hours": 4963760.0,
+          "treated_raw_t": 2481880.0,
+          "crops": {
+            "vegetables": {
+              "baseline_edible_t": 2731126.5,
+              "alternative_edible_t": 2791818.2,
+              "additional_edible_t": 60691.7
+            },
+            "roots": {
+              "baseline_edible_t": 2015469.0,
+              "alternative_edible_t": 2060257.2,
+              "additional_edible_t": 44788.2
+            }
+          }
+        }
+      ],
+      "five_year_redirected_kzt": 133952719800,
+      "five_year_additional_edible_t": 369179.65,
+      "five_year_capital_per_additional_kg_kzt": 362.839,
+      "minimum_normal_value_per_kg_at_20pct_price_drop_kzt": 453.549
+    }
+  }
+}
