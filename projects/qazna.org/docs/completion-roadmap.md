@@ -11,7 +11,29 @@ The first question for Kazakhstan is whether shifting part of its additional pro
 | Northern rain-fed cropland, southern irrigated basins and western pasture | Compare crop rotations and drought yields in the north, water withdrawals and soil salinity in the south, and dry-year carrying capacity in the west. Site processing against seasonal output, energy, logistics and demand. Publish missing basin or district inputs. |
 | A dry year and a weak export market | Show which households lose access, what happens to farm income and which soil or water thresholds are breached. A gain dependent on unsustainable withdrawals or uncosted depletion does not establish a durable advantage. |
 
-The observed baseline and source links are in the book. The two national plans have yet to be costed on these common terms. The comparison can proceed with published data before a decision on any field pilot.
+#### Five-year allocation, 2027–2031
+
+The [calculation](../scripts/kazakhstan_strategy.py) and [annual results](../research/kazakhstan-strategy.json) compare continuing the 2025 fixed-capital allocation with redirecting 1% of mining capital spending into food handling each year. Amounts are held in 2025 tenge. BNS reports 23.493 trillion KZT of total fixed capital investment, including 3.349 trillion in mining and 1.154 trillion in agriculture, forestry and fishing. These figures include private spending. The exercise holds total investment fixed and counts food handling separately because storage and processing can fall outside agriculture. It assumes that the redirected projects can be deferred. It leaves their lost output and rehabilitation liabilities unpriced. [BNS annual fixed capital table](https://stat.gov.kz/ru/industries/businessstatistics/stat-invest/publications/506328/)
+
+Both plans start with the recorded 2024 national harvest of 3,570,100 t of vegetables and 2,634,600 t of potatoes, unchanged growing area and the same yield path. No extra irrigation water, harvest or opening food stock is credited. The [geographic fixture](../fixtures/geography-baseline.json) also gives 20,633,529 residents on 1 October 2026, including 7,379,371 rural residents. The study keeps this population fixed to isolate the allocation effect.
+
+One annual tranche (33.488 billion KZT) is assumed to equip sites covering ten percentage points of reference harvest, commissioned in the same year with no retirement over five years. Both crops retain the existing model's 85% edible fraction. Treated produce retains 95% instead of 90% of that edible quantity. Treatment consumes 40 kWh, two worker-hours and 0.2 m³ of handling water per raw tonne. The same spare annual resources in both plans could treat 40%, 45% and 50% of the reference harvest respectively. These are design assumptions, not surveyed efficiencies or headroom. Work is divided between crops in proportion to their harvest. The continuation case keeps its recorded industry allocation and the original handling practices. Grain, meat and other food are unchanged in this calculation.
+
+| Year | Additional capital, billion KZT | Equipped share | Treated, million raw t | Additional edible food, thousand t |
+| --- | ---: | ---: | ---: | ---: |
+| 2027 | 33.49 | 10% | 0.620 | 26.37 |
+| 2028 | 33.49 | 20% | 1.241 | 52.74 |
+| 2029 | 33.49 | 30% | 1.861 | 79.11 |
+| 2030 | 33.49 | 40% | 2.482 | 105.48 |
+| 2031 | 33.49 | 50% | 2.482 | 105.48 |
+
+Delivered edible gain before retail = treated raw tonnes × 0.85 × (0.95 − 0.90). Physical access still depends on delivery after handling. A 20% harvest loss in year three cuts the five-year gain from 369,180 t to 353,358 t. Halving spare power in all years cuts it to 237,330 t. Stopping construction after year four leaves the original 369,180 t gain intact and releases 33.49 billion KZT for the original industrial uses. This last comparison concerns the five-year window only. Assets may continue to work after 2031.
+
+Capital spent per additional edible kilogram is 454 KZT in the first plan and 363 KZT with the last tranche omitted. If the sale value of all recovered output falls by 20%, the corresponding normal values required to cover capital alone within five years rise to 567 and 454 KZT/kg. These thresholds exclude operating expenses, the value of displaced industrial output and residual equipment value. Compare locally measured incremental receipts with labour, energy, water and maintenance costs before estimating farm earnings. The model does not assign all proceeds from handling to growers.
+
+The bottom two income deciles together received 9.42% of consumption income in 2025 (BNS table 2.60). If the additional food were physically distributed in proportion to population, it would amount to 17.9 kg per resident **over five years**, including 73,836 t for the lowest fifth and 132,033 t for rural residents. The two groups overlap. This allocation is a benchmark, not observed uptake or a count of well-fed households. Estimating coverage of a complete diet needs regional food prices, essential non-food outlays, initial consumption by group and delivery losses. Comparing occupied sites also needs labour, basin water, soil condition and displaced industrial production on the same geography. [BNS income distribution, table 2.60](https://stat.gov.kz/upload/iblock/550/a2ymijzzymcwo0pxwkudo6trawiowutb/%D0%A1-05-%D0%93%20%28%D1%80%D1%83%D1%81%29%20.pdf)
+
+Run `python3 scripts/kazakhstan_strategy.py` from the project to verify all published years and the zero-gain, constrained-power and idle-capacity cases.
 
 ### Food provision priorities
 
