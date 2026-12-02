@@ -1,5 +1,8 @@
 """One-period provision and contribution study. Run directly to reproduce the cases."""
+import json
+import sys
 from itertools import product
+from pathlib import Path
 
 from care_continuity import share
 
@@ -134,7 +137,7 @@ def multi_period_study():
     raise AssertionError("physical shortfall concealed by treasury")
 
 
-def study():
+def inputs():
     needs = dict(engineer=110, operator=100, learner=90, resident=140)
     voters = set(needs)
     approval = majority(voters, dict(engineer=True, learner=True, resident=True))
@@ -150,6 +153,46 @@ def study():
         ("service-shift", "operator", 8, 2, reviews),
         ("school-portfolio", "learner", 1, 12, reviews),
     ]
+    return needs, approval, awards
+
+
+def resident_examples():
+    needs, approval, awards = inputs()
+    work, school = awards[:-1], awards[-1:]
+    required = sum(needs.values()) + sum(q * rate for _, _, q, rate, _ in work)
+    cases = []
+    for key, label, cash, output, settled in [
+        ("reserved", "Work accepted, payment pending", 500, 500, False),
+        ("completed", "Work completed and paid", 500, 500, True),
+        ("limited", "Work paid, smaller school award", 500, 490, True),
+        ("capacity", "Too little physical capacity for the shifts", 500, 487, False),
+        ("measure", "Too little treasury measure for the shifts", 487, 500, False),
+        ("base-gap", "Physical shortage in basic provision", 520, 430, False),
+    ]:
+        offered = approval and min(cash, output) >= required
+        base, wages, free, spare = allocate(needs, cash, output, approval, work if offered else [])
+        # The school award is decided after the two shifts settle in this example.
+        _, prize, _, _ = allocate(dict.fromkeys(needs, 0), free, spare, settled, school)
+        rows = {person: dict(need=need, base=base[person], pending=0 if settled else wages[person],
+                             paid=wages[person] if settled else 0, award=prize[person])
+                for person, need in needs.items()}
+        used = sum(r["base"] + r["pending"] + r["paid"] + r["award"] for r in rows.values())
+        assert used <= min(cash, output) and all(r["base"] <= r["need"] for r in rows.values())
+        assert sum(r["pending"] + r["paid"] for r in rows.values()) == (48 if offered else 0)
+        cases.append(dict(key=key, label=label, treasury=cash, capacity=output,
+                          required=required, rows=rows))
+    by_key = {case["key"]: case["rows"] for case in cases}
+    assert by_key["reserved"]["engineer"]["pending"] == by_key["completed"]["engineer"]["paid"] == 32
+    assert by_key["reserved"]["engineer"]["paid"] == by_key["completed"]["engineer"]["pending"] == 0
+    assert by_key["completed"]["learner"]["award"] == 12 and by_key["limited"]["learner"]["award"] == 2
+    assert by_key["capacity"] == by_key["measure"]
+    assert sum(row["need"] - row["base"] for row in by_key["base-gap"].values()) == 10
+    return cases
+
+
+def study():
+    needs, approval, awards = inputs()
+    reviews = {"peer", "recipient"}
     for label, cash, output, vote, expected in [
         ("approved", 520, 500, approval, [32, 16, 12, 0]),
         ("capacity constrained", 520, 470, approval, [16, 8, 6, 0]),
@@ -187,3 +230,9 @@ if __name__ == "__main__":
     study()
     multi_period_study()
     verify_small_horizons()
+    report = Path(__file__).resolve().parents[1] / "research/resident-examples.json"
+    content = json.dumps(resident_examples(), indent=2) + "\n"
+    if sys.argv[1:] == ["--write"]:
+        report.write_text(content)
+    elif sys.argv[1:] or report.read_text() != content:
+        raise SystemExit("Run contribution_study.py --write to reproduce the resident examples")

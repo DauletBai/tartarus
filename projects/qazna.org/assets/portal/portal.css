@@ -57,6 +57,8 @@ fieldset { display: grid; gap: .85rem; margin: 1.5rem 0 0; padding: 0; border: n
 label { font-weight: 550; }
 input[type=password], select { width: 100%; padding: .8rem; font: inherit; color: var(--ink); border: 1px solid #938e97; border-radius: .35rem; background: #fff; }
 .choices { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 1.7rem 0; }
+.statement .choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.statement select { min-width: 0; }
 .choices select { display: block; margin-top: .45rem; }
 dl { border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
 dt,dd { padding: .85rem 0; border-bottom: 1px solid var(--rule); }

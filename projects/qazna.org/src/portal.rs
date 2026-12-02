@@ -64,6 +64,7 @@ fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool) -> Router<S> {
             }),
         )
         .route("/study", get(study))
+        .route("/resident-example", get(resident_example))
         .route(
             "/portal.css",
             get(|| async {
@@ -250,6 +251,77 @@ async fn study(Query(query): Query<Selection>) -> Response {
             preserved: case.five_year_additional_edible_t,
             delivery,
             deliveries: &case.household_delivery,
+        },
+    )
+}
+
+const PROFILES: [(&str, &str); 4] = [
+    ("engineer", "Engineer"),
+    ("operator", "Operator"),
+    ("learner", "Learner"),
+    ("resident", "Resident without a work assignment"),
+];
+
+#[derive(Deserialize)]
+struct ResidentAmounts {
+    need: u32,
+    base: u32,
+    pending: u32,
+    paid: u32,
+    award: u32,
+}
+
+#[derive(Deserialize)]
+struct ContributionCase {
+    key: String,
+    label: String,
+    treasury: u32,
+    capacity: u32,
+    required: u32,
+    rows: BTreeMap<String, ResidentAmounts>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct ExampleSelection {
+    profile: Option<String>,
+    case: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "resident-example.html")]
+struct ResidentExample<'a> {
+    profiles: &'a [(&'a str, &'a str)],
+    profile: &'a str,
+    label: &'a str,
+    cases: &'a [ContributionCase],
+    selected: &'a ContributionCase,
+    amounts: &'a ResidentAmounts,
+}
+
+async fn resident_example(Query(query): Query<ExampleSelection>) -> Response {
+    static CASES: OnceLock<Vec<ContributionCase>> = OnceLock::new();
+    let cases = CASES.get_or_init(|| {
+        serde_json::from_str(include_str!("../research/resident-examples.json"))
+            .expect("published resident examples must match the portal schema")
+    });
+    let profile = query.profile.as_deref().unwrap_or("engineer");
+    let Some(&(_, label)) = PROFILES.iter().find(|&&(key, _)| key == profile) else {
+        return (StatusCode::BAD_REQUEST, "Choose a listed example profile.").into_response();
+    };
+    let key = query.case.as_deref().unwrap_or("reserved");
+    let Some(selected) = cases.iter().find(|case| case.key == key) else {
+        return (StatusCode::BAD_REQUEST, "Choose a listed example scenario.").into_response();
+    };
+    page(
+        StatusCode::OK,
+        ResidentExample {
+            profiles: &PROFILES,
+            profile,
+            label,
+            cases,
+            selected,
+            amounts: &selected.rows[profile],
         },
     )
 }
