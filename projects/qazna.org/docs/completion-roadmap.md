@@ -69,7 +69,9 @@ The local entry and research pages now use [Axum](https://docs.rs/axum/) and [As
 
 The public study now follows the five-year handling gain through a selectable 0%, 10% or 25% delivery loss. In the reference harvest, 369,179.65 t at the storage exit becomes 332,261.685 t at 10% loss, or about 16.10 kg per resident over five years under equal sharing. Production scenarios and loss assumptions are independent. The comparison counts edible mass and cannot establish actual deliveries or affordability. Each selection reads the same published calculation that the offline checks reproduce.
 
-The next UI milestone is a resident's view of their own needs and receipts. It requires verified identity, per-resident authorization and tests for separation between households before personal records can appear. Keep the local observer key out of that workflow. Translate the common layouts for Kazakhstan before resident usability trials; provide assisted access and a way to challenge an incorrect record.
+The public resident statement at `/resident-example` implements the read-only contribution demonstration with four fictional profiles. Six cases distinguish reserved work, settled payments, discretionary awards, and physical or treasury shortfalls. The calculation covers a single period with two shifts considered together. An allocation establishes a modeled entitlement. Evidence of physical receipt is a separate milestone.
+
+The next private UI milestone is a resident's view of their own needs and receipts. It requires verified identity, per-resident authorization and tests for separation between households before personal records can appear. Keep the local observer key out of that workflow. Translate the common layouts for Kazakhstan before resident usability trials; provide assisted access and a way to challenge an incorrect record.
 
 ## Strategic priorities
 

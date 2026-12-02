@@ -912,3 +912,11 @@ connects each physical schedule to the account balances of the funded December
 accounts, input measures and treasury share. It settles module purchases on
 completion. Receipt dependencies are satisfied in the fully settled replay.
 For the unfunded comparison only the first blocked payment is reported.
+
+### Resident statements and future enrollment
+
+The public example uses only a compiled contribution study. Profile choices identify fictional roles. The same GET route runs in preview and serve and takes no database connection or keys. It records no payments. The live observer form remains a separate aggregate view.
+
+Before connecting a resident statement to live records, test authorization on each read, recovery after loss of a device, revocation and correction of mistaken identity. A possible enrollment design would let a trusted institution confirm eligibility and provide a service-specific identifier. Public oversight could use aggregate provision and audited decisions. Personal records would be accessible to the resident and explicitly authorized roles. An assisted route would be needed for people without documents or a device, with safeguards against exclusion and duplicate claims. Cross-border duplicate resolution and the authority to settle disputes remain open. [NIST federation guidelines](https://pages.nist.gov/800-63-4/sp800-63c.html)
+
+Plan for replacement of credential algorithms and keys, including a staged transition to audited quantum-resistant protocols. Identity proofing, access authorization and the accuracy of delivery records each require independent checks. [NIST post-quantum cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography)

@@ -1,0 +1,224 @@
+[
+  {
+    "key": "reserved",
+    "label": "Work accepted, payment pending",
+    "treasury": 500,
+    "capacity": 500,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 32,
+        "paid": 0,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 16,
+        "paid": 0,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  },
+  {
+    "key": "completed",
+    "label": "Work completed and paid",
+    "treasury": 500,
+    "capacity": 500,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 0,
+        "paid": 32,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 0,
+        "paid": 16,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 12
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  },
+  {
+    "key": "limited",
+    "label": "Work paid, smaller school award",
+    "treasury": 500,
+    "capacity": 490,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 0,
+        "paid": 32,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 0,
+        "paid": 16,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 2
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  },
+  {
+    "key": "capacity",
+    "label": "Too little physical capacity for the shifts",
+    "treasury": 500,
+    "capacity": 487,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  },
+  {
+    "key": "measure",
+    "label": "Too little treasury measure for the shifts",
+    "treasury": 487,
+    "capacity": 500,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  },
+  {
+    "key": "base-gap",
+    "label": "Physical shortage in basic provision",
+    "treasury": 520,
+    "capacity": 430,
+    "required": 488,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 107,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 98,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 88,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      },
+      "resident": {
+        "need": 140,
+        "base": 137,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
+  }
+]

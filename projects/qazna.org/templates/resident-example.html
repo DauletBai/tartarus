@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sample resident statement · Qazna{% endblock %}
+{% block content %}
+<main class="sheet statement">
+<h1>Resident statement</h1>
+<p class="lead">Explore one period for four fictional residents. Everyone has a basic allocation. Accepted work and school awards appear separately.</p>
+<form action="/resident-example" method="get">
+<div class="choices">
+<label>Example profile<select name="profile">
+{% for (key, name) in profiles %}<option value="{{ key }}"{% if *key == profile %} selected{% endif %}>{{ name }}</option>{% endfor %}
+</select></label>
+<label>Scenario<select name="case">
+{% for case in cases %}<option value="{{ case.key }}"{% if case.key == selected.key %} selected{% endif %}>{{ case.label }}</option>{% endfor %}
+</select></label>
+</div><button class="secondary" type="submit">View statement</button></form>
+<h2>{{ label }}</h2>
+<p>{{ selected.label }}. One unit of treasury measure covers one service unit in this study.</p>
+<dl>
+<dt>Basic need</dt><dd>{{ amounts.need }} service units</dd>
+<dt>Basic provision allocated</dt><dd>{{ amounts.base }} service units</dd>
+<dt>Unmet basic need</dt><dd>{{ amounts.need - amounts.base }} service units</dd>
+<dt>Work payment pending</dt><dd>{{ amounts.pending }} measure units</dd>
+<dt>Work payment settled</dt><dd>{{ amounts.paid }} measure units</dd>
+<dt>School award allocated</dt><dd>{{ amounts.award }} measure units</dd>
+</dl>
+<h2>What determined this result?</h2>
+<p>Across the four profiles, basic needs and both shifts together require {{ selected.required }} units. The treasury has {{ selected.treasury }} measure units and the services can supply {{ selected.capacity }} units.</p>
+{% if selected.capacity < selected.required %}
+<p>Service units missing from the full schedule: {{ selected.required - selected.capacity }}. The two shifts are offered together, so neither is promised. Basic provision is allocated first.</p>
+{% if amounts.need > amounts.base %}<p>The available service is divided in proportion to need, rounded to whole units. This profile has an uncovered need of {{ amounts.need - amounts.base }} units.</p>{% endif %}
+{% else if selected.treasury < selected.required %}
+<p>Treasury units missing from the full schedule: {{ selected.required - selected.treasury }}. Both shifts are withheld even though service capacity is sufficient.</p>
+{% else if selected.key == "reserved" %}
+<p>Both shifts are covered. Their payments are reserved until completion. The school award is considered after settlement.</p>
+{% else %}
+<p>The engineer and operator have completed their shifts. The school award uses the remaining capacity and treasury measure, up to 12 units.</p>
+{% endif %}
+<p><a href="https://github.com/DauletBai/tartarus/blob/main/projects/qazna.org/scripts/contribution_study.py">Reproduce the calculation</a></p>
+</main>
+{% endblock %}

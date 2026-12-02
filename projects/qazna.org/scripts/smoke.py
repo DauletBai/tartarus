@@ -15,6 +15,28 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 
+def check_resident_examples(read):
+    report = Path(__file__).resolve().parents[1] / "research/resident-examples.json"
+    cases = json.loads(report.read_text())
+    assert len(cases) == 6
+    for case in cases:
+        assert len(case["rows"]) == 4
+        for profile, row in case["rows"].items():
+            code, body = read("/resident-example?" + urlencode(dict(profile=profile, case=case["key"])))
+            assert code == 200 and "fictional residents" in body and 'type="password"' not in body
+            for label, n, unit in [
+                ("Basic need", row["need"], "service"), ("Basic provision allocated", row["base"], "service"),
+                ("Unmet basic need", row["need"] - row["base"], "service"),
+                ("Work payment pending", row["pending"], "measure"), ("Work payment settled", row["paid"], "measure"),
+                ("School award allocated", row["award"], "measure"),
+            ]:
+                assert f"<dt>{label}</dt><dd>{n} {unit} units</dd>" in body
+    assert "Service units missing from the full schedule: 1." in read("/resident-example?case=capacity")[1]
+    assert "Treasury units missing from the full schedule: 1." in read("/resident-example?case=measure")[1]
+    for query in ("profile=unlisted", "case=unlisted", "resident_id=7"):
+        assert read("/resident-example?" + query)[0] == 400
+
+
 def check_portal(base, env):
     def read(path, key=None):
         body = urlencode({"key": key}).encode() if key is not None else None
@@ -30,6 +52,8 @@ def check_portal(base, env):
     code, home = read("/")
     assert code == 200 and home.count('href="/sign-in"') >= 2 and "<script" not in home
     assert read("/brand/qazna.svg")[0] == read("/portal.css")[0] == 200
+    assert 'href="/resident-example"' in home
+    check_resident_examples(read)
     assert "16.10 kg" in read("/study?scenario=normal&loss=10")[1]
     assert read("/study?scenario=normal&loss=99")[0] == 400
     assert read("/study?scenario=missing")[0] == 400

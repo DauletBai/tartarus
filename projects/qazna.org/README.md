@@ -83,6 +83,8 @@ The Russian-language essay *Tartar and I* explores world civilization through la
 
 Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Preview serves the home page, sign-in information and the Kazakhstan study without PostgreSQL or credentials. Select a harvest scenario and a delivery loss to see how much additional food could reach households. All pages and results render on the server with Axum and Askama. No JavaScript or external assets are required.
 
+Open **See a sample resident statement** from the entry page to compare four fictional profiles across six scenarios. An engineer can see when 32 units are pending and when they have been paid. A resident without a work assignment keeps the same claim to basic provision. The example reads a [reproducible calculation](scripts/contribution_study.py) without collecting personal data.
+
 The shanyrak and the **Sign in** link lead to the same page. A red pulse travels left to right along the heartbeat line in time with the shanyrak. Both appear still when the system requests reduced motion. On a configured local `serve` installation, an observer can enter the separately provisioned `QAZNA_OBSERVER_TOKEN` to read one aggregate snapshot. Each new read requires the key again. There are no resident accounts in this release. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks
