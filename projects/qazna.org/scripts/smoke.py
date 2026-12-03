@@ -2,6 +2,7 @@
 
 Called by check.py with a disposable database; credentials are never printed.
 """
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,10 @@ def check_portal(base, env):
 
     code, home = read("/")
     assert code == 200 and home.count('href="/sign-in"') >= 2 and "<script" not in home
+    for path in ("/", "/study", "/resident-example", "/sign-in"):
+        code, public_page = read(path)
+        assert code == 200 and "<header>" not in public_page
+        assert f"© {datetime.now(timezone.utc).year} Qazna Technologies</span>" in public_page
     assert read("/brand/qazna.svg")[0] == read("/portal.css")[0] == 200
     assert 'href="/resident-example"' in home
     check_resident_examples(read)
@@ -65,10 +70,11 @@ def check_portal(base, env):
     assert 'type="password"' in read("/sign-in")[1]
     for invalid in [env["QAZNA_OPERATOR_TOKEN"], "unknown-observer"]:
         code, body = read("/sign-in", invalid)
-        assert code == 401 and invalid not in body and "Unbalanced transactions" not in body
+        assert code == 401 and invalid not in body and "<nav" not in body and "Unbalanced transactions" not in body
     key = env["QAZNA_OBSERVER_TOKEN"]
     code, body = read("/sign-in", key)
     assert code == 200 and "Unbalanced transactions" in body and key not in body
+    assert '<nav aria-label="Main navigation">' in body
     assert "Unbalanced transactions" not in read("/sign-in")[1]
 
 

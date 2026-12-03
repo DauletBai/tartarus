@@ -12,6 +12,10 @@ use axum::{
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
 
+pub(crate) fn current_year() -> i32 {
+    time::OffsetDateTime::now_utc().year()
+}
+
 #[derive(Template)]
 #[template(path = "home.html")]
 struct Home;
