@@ -102,14 +102,13 @@ def readme_banner():
     <defs><clipPath id="trace-sides"><path d="M0 0h402v200H0z M598 0h402v200H598z"/></clipPath></defs>
 {trace}
   </g>
-  <circle cx="500" cy="100" r="98" fill="none" stroke="#cc8793" stroke-opacity=".55"/>
   <svg x="412" y="12" width="176" height="176" viewBox="0 0 128 128">
 {mark}
   </svg>
 </svg>
 """
     styles = f'''<style>
-    .trace {{ fill: none; stroke: #cc8793; stroke-width: 1.6; }}
+    .trace {{ fill: none; }}
 {indent(sweep_rules, '    ')}
     @media (prefers-reduced-motion: reduce) {{
       .sweep {{ animation: none; }}
@@ -120,18 +119,16 @@ def readme_banner():
     (BRAND / 'readme-pulse.svg').write_text(animated)
     # Some image renderers only propagate a motion preference when an SVG first loads.
     # A picture source lets the README switch to a genuinely static image immediately.
-    line = ET.fromstring(trace).find('.//path').attrib['d']
-    baseline = f'<path transform="translate(0 45)" d="{line}" fill="none" stroke="#cc8793" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'
-    icon = (BRAND / 'favicon.svg').read_text().rstrip()
-    static = frame.format(styles='', trace='    ' + baseline, mark=indent(icon, '    '))
-    (BRAND / 'readme-pulse-still.svg').write_text(static)
+    # Freeze the accepted mark itself; no stationary side trace or outer circle.
+    still_mark = re.sub(r'animation(?:-[a-z-]+)?:[^;]+;', '', mark)
+    static = frame.format(styles='', trace='', mark=indent(still_mark.rstrip(), '    '))
+    (BRAND / 'readme-pulse-still.svg').write_text('\n'.join(line.rstrip() for line in static.splitlines()) + '\n')
 
 
 def main():
     root=ET.parse(BRAND/'qazna.svg').getroot()
-    palette = dict(re.findall(r'--qazna-(bright|deep):\s*(#[0-9a-fA-F]{6})', root.get('style', '')))
-    if set(palette) != {'bright', 'deep'}: raise SystemExit('Canonical two-color palette missing')
-    hexes = [palette[k] for k in ('bright', 'deep', 'deep', 'bright', 'deep', 'deep')]
+    # Static derivatives use the same red as the animated master.
+    hexes = ['#e53935'] * 6
     colors = [tuple(int(h[i:i+2],16) for i in (1,3,5)) for h in hexes]
     raw=[e for e in root.iter('{http://www.w3.org/2000/svg}line') if e.get('class')=='stroke']
     lines=[tuple(float(e.get(a))*.85+30 for a in ['x1','y1','x2','y2']) for e in raw]

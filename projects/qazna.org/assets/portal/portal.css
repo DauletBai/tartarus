@@ -20,11 +20,10 @@ a:hover { text-decoration-thickness: 2px; }
 nav a { padding-block: .75rem; font-size: .94rem; font-weight: 600; }
 .home { margin-block: auto; text-align: center; padding: 1.5rem 1rem 2.8rem; }
 .instrument { position: relative; display: grid; place-items: center; isolation: isolate; width: min(100%, 64rem); margin: 0 auto 1.8rem; padding-block: 1.85rem; }
-.emblem { display: grid; place-items: center; width: clamp(10rem, 23vw, 14.5rem); aspect-ratio: 1; background: #fff; border: 1px solid #e3cbd0; border-radius: 50%; position: relative; box-shadow: 0 0 0 .62rem #fbfbfc, 0 0 0 calc(.62rem + 1px) #eee1e4; }
+.emblem { display: grid; place-items: center; width: clamp(10rem, 23vw, 14.5rem); aspect-ratio: 1; background: #fbfbfc; position: relative; }
 .emblem img { width: 79%; }
-.emblem:hover { border-color: var(--red); }
-.trace { position: absolute; z-index: -1; width: 100%; height: 4.4rem; overflow: hidden; fill: none; stroke: #cc8793; stroke-width: 1.6; }
-.trace-pulse { stroke: #e41129; stroke-width: 2.5; }
+.trace { position: absolute; z-index: -1; width: 100%; height: 4.4rem; overflow: hidden; fill: none; }
+.trace-pulse { stroke: #e53935; stroke-width: 2.5; }
 .sweep { transform: translateX(-72px); animation: pulse-sweep 1.83s linear infinite; }
 /* Center the highlight on each spike at the two peaks of the brand heartbeat. */
 @keyframes pulse-sweep {

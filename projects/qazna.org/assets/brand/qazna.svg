@@ -1,7 +1,5 @@
-<!-- Adapted from the author's Shanraq mark; geometry and 1.83-second pulse preserved; two red directional flows. -->
-<svg role="img" aria-labelledby="qazna-title qazna-desc" style="--qazna-bright: #ff0815; --qazna-deep: #cd0011" width="128" height="128" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-  <title id="qazna-title">Qazna — circulating provision</title>
-  <desc id="qazna-desc">A pulsating shanyrak with bright red central and deep red outer channels with opposing flows, representing continuous circulation.</desc>
+<!-- Adapted from the author-approved Adam shanyrak and pulse, 2026-12-03. -->
+<svg class="rounded-circle" width="128" height="128" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
   <g style="transform: scale(0.85); transform-origin: 200px 200px;">
     <g class="heartbeat">
       <!-- Stroke lines -->
@@ -27,38 +25,34 @@
   <style>
     .stroke {
       fill: none;
-      stroke: #ff000d;
-      stroke-opacity: 0.30;
+      stroke: rgba(229, 56, 53, 0.4);
       stroke-width: 45;
       stroke-linecap: round;
     }
 
     .flow {
       fill: none;
-      stroke: var(--qazna-bright);
+      stroke: #e53935;
       stroke-width: 30;
       stroke-linecap: round;
-      stroke-dasharray: 64 128;
-      stroke-dashoffset: 192;
+      stroke-dasharray: 60;
+      stroke-dashoffset: 120;
       animation-duration: 1.83s;
       animation-iteration-count: infinite;
       animation-timing-function: linear;
     }
 
-    .flow-1, .flow-2, .flow-3 {
+    .flow-1, .flow-4 {
       animation-name: bloodFlowForward;
     }
 
-    .flow-4, .flow-5, .flow-6 {
+    .flow-2, .flow-3, .flow-5, .flow-6 {
       animation-name: bloodFlowReverse;
     }
 
-    .flow-1, .flow-4 { stroke: var(--qazna-bright); }
-    .flow-2, .flow-3, .flow-5, .flow-6 { stroke: var(--qazna-deep); }
-
     @keyframes bloodFlowForward {
       0% {
-        stroke-dashoffset: 192;
+        stroke-dashoffset: 180;
         opacity: 0.7;
       }
       5% {
@@ -77,7 +71,7 @@
         opacity: 1.0;
       }
       55% {
-        stroke-dashoffset: 86.4;
+        stroke-dashoffset: 40;
         opacity: 0.7;
       }
       100% {
@@ -107,11 +101,11 @@
         opacity: 1.0;
       }
       55% {
-        stroke-dashoffset: 105.6;
+        stroke-dashoffset: 140;
         opacity: 0.7;
       }
       100% {
-        stroke-dashoffset: 192;
+        stroke-dashoffset: 180;
         opacity: 0.7;
       }
     }

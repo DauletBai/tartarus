@@ -2,8 +2,8 @@
      role="img" aria-labelledby="banner-title">
   <title id="banner-title">Qazna shanyrak with a heartbeat moving from left to right</title>
 <style>
-    .trace { fill: none; stroke: #cc8793; stroke-width: 1.6; }
-    .trace-pulse { stroke: #e41129; stroke-width: 2.5; }
+    .trace { fill: none; }
+    .trace-pulse { stroke: #e53935; stroke-width: 2.5; }
     .sweep { transform: translateX(-72px); animation: pulse-sweep 1.83s linear infinite; }
     /* Center the highlight on each spike at the two peaks of the brand heartbeat. */
     @keyframes pulse-sweep {
@@ -24,16 +24,12 @@
         <path id="heartbeat-line" vector-effect="non-scaling-stroke" d="M0 55H210l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h415l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h207"/>
         <clipPath id="pulse-window"><rect class="sweep" x="0" y="0" width="72" height="100"/></clipPath>
       </defs>
-      <use href="#heartbeat-line"/>
       <use class="trace-pulse" href="#heartbeat-line" clip-path="url(#pulse-window)"/>
     </svg>
   </g>
-  <circle cx="500" cy="100" r="98" fill="none" stroke="#cc8793" stroke-opacity=".55"/>
   <svg x="412" y="12" width="176" height="176" viewBox="0 0 128 128">
-    <!-- Adapted from the author's Shanraq mark; geometry and 1.83-second pulse preserved; two red directional flows. -->
-    <svg role="img" aria-labelledby="qazna-title qazna-desc" style="--qazna-bright: #ff0815; --qazna-deep: #cd0011" width="128" height="128" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-      <title id="qazna-title">Qazna — circulating provision</title>
-      <desc id="qazna-desc">A pulsating shanyrak with bright red central and deep red outer channels with opposing flows, representing continuous circulation.</desc>
+    <!-- Adapted from the author-approved Adam shanyrak and pulse, 2026-12-03. -->
+    <svg class="rounded-circle" width="128" height="128" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
       <g style="transform: scale(0.85); transform-origin: 200px 200px;">
         <g class="heartbeat">
           <!-- Stroke lines -->
@@ -59,38 +55,34 @@
       <style>
         .stroke {
           fill: none;
-          stroke: #ff000d;
-          stroke-opacity: 0.30;
+          stroke: rgba(229, 56, 53, 0.4);
           stroke-width: 45;
           stroke-linecap: round;
         }
 
         .flow {
           fill: none;
-          stroke: var(--qazna-bright);
+          stroke: #e53935;
           stroke-width: 30;
           stroke-linecap: round;
-          stroke-dasharray: 64 128;
-          stroke-dashoffset: 192;
+          stroke-dasharray: 60;
+          stroke-dashoffset: 120;
           animation-duration: 1.83s;
           animation-iteration-count: infinite;
           animation-timing-function: linear;
         }
 
-        .flow-1, .flow-2, .flow-3 {
+        .flow-1, .flow-4 {
           animation-name: bloodFlowForward;
         }
 
-        .flow-4, .flow-5, .flow-6 {
+        .flow-2, .flow-3, .flow-5, .flow-6 {
           animation-name: bloodFlowReverse;
         }
 
-        .flow-1, .flow-4 { stroke: var(--qazna-bright); }
-        .flow-2, .flow-3, .flow-5, .flow-6 { stroke: var(--qazna-deep); }
-
         @keyframes bloodFlowForward {
           0% {
-            stroke-dashoffset: 192;
+            stroke-dashoffset: 180;
             opacity: 0.7;
           }
           5% {
@@ -109,7 +101,7 @@
             opacity: 1.0;
           }
           55% {
-            stroke-dashoffset: 86.4;
+            stroke-dashoffset: 40;
             opacity: 0.7;
           }
           100% {
@@ -139,11 +131,11 @@
             opacity: 1.0;
           }
           55% {
-            stroke-dashoffset: 105.6;
+            stroke-dashoffset: 140;
             opacity: 0.7;
           }
           100% {
-            stroke-dashoffset: 192;
+            stroke-dashoffset: 180;
             opacity: 0.7;
           }
         }

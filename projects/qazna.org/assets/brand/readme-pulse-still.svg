@@ -4,10 +4,139 @@
 
   <g clip-path="url(#trace-sides)">
     <defs><clipPath id="trace-sides"><path d="M0 0h402v200H0z M598 0h402v200H598z"/></clipPath></defs>
-    <path transform="translate(0 45)" d="M0 55H210l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h415l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h207" fill="none" stroke="#cc8793" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+
   </g>
-  <circle cx="500" cy="100" r="98" fill="none" stroke="#cc8793" stroke-opacity=".55"/>
   <svg x="412" y="12" width="176" height="176" viewBox="0 0 128 128">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>Qazna</title><g fill="none" stroke-width="38.25" stroke-linecap="round"><line stroke="#ff0815" x1="94.6" y1="94.6" x2="305.4" y2="305.4"/><line stroke="#cd0011" x1="146.45" y1="61.45" x2="338.55" y2="253.54999999999998"/><line stroke="#cd0011" x1="61.45" y1="146.45" x2="253.54999999999998" y2="338.55"/><line stroke="#ff0815" x1="94.6" y1="305.4" x2="305.4" y2="94.6"/><line stroke="#cd0011" x1="146.45" y1="338.55" x2="338.55" y2="146.45"/><line stroke="#cd0011" x1="61.45" y1="253.54999999999998" x2="253.54999999999998" y2="61.45"/></g></svg>
+    <!-- Adapted from the author-approved Adam shanyrak and pulse, 2026-12-03. -->
+    <svg class="rounded-circle" width="128" height="128" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <g style="transform: scale(0.85); transform-origin: 200px 200px;">
+        <g class="heartbeat">
+          <!-- Stroke lines -->
+          <line class="stroke" x1="76" y1="76" x2="324" y2="324" />
+          <line class="stroke" x1="137" y1="37" x2="363" y2="263" />
+          <line class="stroke" x1="37" y1="137" x2="263" y2="363" />
+
+          <line class="stroke" x1="76" y1="324" x2="324" y2="76" />
+          <line class="stroke" x1="137" y1="363" x2="363" y2="137" />
+          <line class="stroke" x1="37" y1="263" x2="263" y2="37" />
+
+          <!-- Blood flow particles -->
+          <line class="flow flow-1" x1="76" y1="76" x2="324" y2="324" />
+          <line class="flow flow-2" x1="137" y1="37" x2="363" y2="263" />
+          <line class="flow flow-3" x1="37" y1="137" x2="263" y2="363" />
+
+          <line class="flow flow-4" x1="76" y1="324" x2="324" y2="76" />
+          <line class="flow flow-5" x1="137" y1="363" x2="363" y2="137" />
+          <line class="flow flow-6" x1="37" y1="263" x2="263" y2="37" />
+        </g>
+      </g>
+
+      <style>
+        .stroke {
+          fill: none;
+          stroke: rgba(229, 56, 53, 0.4);
+          stroke-width: 45;
+          stroke-linecap: round;
+        }
+
+        .flow {
+          fill: none;
+          stroke: #e53935;
+          stroke-width: 30;
+          stroke-linecap: round;
+          stroke-dasharray: 60;
+          stroke-dashoffset: 120;
+
+
+
+        }
+
+        .flow-1, .flow-4 {
+
+        }
+
+        .flow-2, .flow-3, .flow-5, .flow-6 {
+
+        }
+
+        @keyframes bloodFlowForward {
+          0% {
+            stroke-dashoffset: 180;
+            opacity: 0.7;
+          }
+          5% {
+            opacity: 0.8;
+          }
+          12% {
+            opacity: 1.0;
+          }
+          20% {
+            opacity: 0.7;
+          }
+          35% {
+            opacity: 0.8;
+          }
+          42% {
+            opacity: 1.0;
+          }
+          55% {
+            stroke-dashoffset: 40;
+            opacity: 0.7;
+          }
+          100% {
+            stroke-dashoffset: 0;
+            opacity: 0.7;
+          }
+        }
+
+        @keyframes bloodFlowReverse {
+          0% {
+            stroke-dashoffset: 0;
+            opacity: 0.7;
+          }
+          5% {
+            opacity: 0.8;
+          }
+          12% {
+            opacity: 1.0;
+          }
+          20% {
+            opacity: 0.7;
+          }
+          35% {
+            opacity: 0.8;
+          }
+          42% {
+            opacity: 1.0;
+          }
+          55% {
+            stroke-dashoffset: 140;
+            opacity: 0.7;
+          }
+          100% {
+            stroke-dashoffset: 180;
+            opacity: 0.7;
+          }
+        }
+
+        .heartbeat {
+
+          transform-origin: 200px 200px;
+        }
+
+        @keyframes heartbeat {
+          0%   { transform: scale(1); }
+          12%  { transform: scale(1.08); }
+          25%  { transform: scale(1); }
+          32%  { transform: scale(1); }
+          42%  { transform: scale(1.05); }
+          55%  { transform: scale(1); }
+          100% { transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .heartbeat, .flow {  }
+        }
+      </style>
+    </svg>
   </svg>
 </svg>
