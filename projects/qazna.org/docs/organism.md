@@ -23,6 +23,10 @@ interpretation; independent technical criticism strengthens the research.
 
 For resident *i* in period *t*, universal provision *Bᵢₜ* covers individual daily needs and participation in education, culture and creative life. A pensioner, a child and an adult between jobs all retain this right. Needs and regional service quantities can vary. The quality criterion is the ability to live and develop fully. Calibration requires service baskets, real availability and evidence from residents.
 
+Full provision means entitlement to **100% of each person's assessed needs**. A profile with a 100-unit basket is owed 100 units. Another person's basket may require 140 units. Report actual coverage separately for each need so that an excess of one service cannot conceal a missing medicine or an inaccessible school.
+
+Personal compensation has no ceiling tied to the base. A specialist entitled to 100 units who earns 150 receives 250 in personal measure. A separate allocation for a studio, instruments, a laboratory or a prototype follows the project's resource requirements. Count those resources once against available capacity. The [resident example](../research/resident-examples.json) budgets 300 units for a project outside the specialist’s personal total.
+
 Additional earned measure is *Wᵢₜ = Σⱼ hᵢⱼₜ rⱼ*, where *h* is confirmed work and *r* is the rate accepted for assignment *j*. A change of occupation, qualification, hours or market conditions affects work terms. It cannot change the person's universal entitlement. Providers still have to protect the physical resources and existing monetary measure needed for both obligations before offering work. Educational and creative awards in the contribution study are discretionary recognition; they do not determine a child's basic provision.
 
 The [two-family trial](development.md#two-family-statement-trial) uses the lower median of example hourly offers for comparable work in the same region, period, occupation and grade. This is one reproducible choice for a prototype. The observations needed to price real work, treatment of thin markets and review of discriminatory differences remain research questions.

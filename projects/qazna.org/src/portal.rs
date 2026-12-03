@@ -288,6 +288,7 @@ struct ContributionCase {
     treasury: u32,
     capacity: u32,
     required: u32,
+    project_budget: Option<u32>,
     rows: BTreeMap<String, ResidentAmounts>,
 }
 

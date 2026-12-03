@@ -2,7 +2,7 @@
 {% block title %}Household statement · Qazna{% endblock %}
 {% block content %}
 <main class="sheet"><h1>Household statement</h1>
-<p>Study region · Period 1. Each person has an entitlement for daily life and creative development. Confirmed work earns a separate supplement at the rate agreed for the shift.</p>
+<p>Study region · Period 1. Every person is entitled to 100% of their assessed needs for daily life and creative development. The amount in units varies with those needs. Work pay can exceed the entire personal entitlement. Confirmed work earns a separate supplement at the rate agreed for the shift.</p>
 {% for person in members %}
 <section><h2>{{ person.label }}</h2>
 <dl><dt>Daily living entitlement</dt><dd>{{ person.living_units }}</dd>

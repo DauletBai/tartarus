@@ -220,5 +220,43 @@
         "award": 0
       }
     }
+  },
+  {
+    "key": "specialist",
+    "label": "Specialist work and a separately funded project",
+    "treasury": 934,
+    "capacity": 934,
+    "required": 622,
+    "project_budget": 300,
+    "rows": {
+      "engineer": {
+        "need": 110,
+        "base": 110,
+        "pending": 0,
+        "paid": 32,
+        "award": 0
+      },
+      "operator": {
+        "need": 100,
+        "base": 100,
+        "pending": 0,
+        "paid": 150,
+        "award": 0
+      },
+      "learner": {
+        "need": 90,
+        "base": 90,
+        "pending": 0,
+        "paid": 0,
+        "award": 12
+      },
+      "resident": {
+        "need": 140,
+        "base": 140,
+        "pending": 0,
+        "paid": 0,
+        "award": 0
+      }
+    }
   }
 ]

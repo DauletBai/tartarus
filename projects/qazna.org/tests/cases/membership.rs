@@ -93,10 +93,21 @@ async fn move_preserves_standing_and_postings_under_concurrent_acceptance() {
         period: "2026-12-03".into(),
         category: Category::Food,
         amount: Amount::parse("75").unwrap(),
-        basis: "Daily provision".into(),
+        basis: "Food component of the 100-unit trial basket".into(),
     };
     f.ledger.allocate("food", allocation.clone()).await.unwrap();
-    f.ledger.transfer("earned", f.transfer("32")).await.unwrap();
+    let water = AllocationRequest {
+        category: Category::Water,
+        amount: Amount::parse("25").unwrap(),
+        basis: "Water component of the 100-unit trial basket".into(),
+        ..allocation.clone()
+    };
+    f.ledger.allocate("water", water).await.unwrap();
+    assert_eq!(f.balance(f.resident).await, "100");
+    f.ledger
+        .transfer("earned", f.transfer("150"))
+        .await
+        .unwrap();
     let tx_count = f.transaction_count().await;
     let request = |dest| json!({"action":"request_move","resident":f.resident,"expected_revision":1,"destination":dest,"request_ref":Uuid::new_v4()});
     assert_eq!(
@@ -157,7 +168,7 @@ async fn move_preserves_standing_and_postings_under_concurrent_acceptance() {
         f.ledger.allocate("repeat-food", allocation).await,
         Err(LedgerError::AllocationConflict)
     ));
-    assert_eq!(f.balance(f.resident).await, "107");
+    assert_eq!(f.balance(f.resident).await, "250");
     assert_eq!(f.transaction_count().await, tx_count);
 }
 

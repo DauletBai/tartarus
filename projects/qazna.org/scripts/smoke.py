@@ -18,12 +18,17 @@ from urllib.parse import urlencode
 def check_resident_examples(read):
     report = Path(__file__).resolve().parents[1] / "research/resident-examples.json"
     cases = json.loads(report.read_text())
-    assert len(cases) == 6
+    assert len(cases) == 7
     for case in cases:
         assert len(case["rows"]) == 4
         for profile, row in case["rows"].items():
             code, body = read("/resident-example?" + urlencode(dict(profile=profile, case=case["key"])))
             assert code == 200 and "fictional residents" in body and 'type="password"' not in body
+            assert f'<dd>{100 * row["base"] // row["need"]}%</dd>' in body
+            if case["key"] == "specialist":
+                assert "separate budget of 300 units" in body
+                if profile == "operator":
+                    assert "personal total of 250 units" in body
             for label, n, unit in [
                 ("Basic need", row["need"], "service"), ("Basic provision allocated", row["base"], "service"),
                 ("Unmet basic need", row["need"] - row["base"], "service"),

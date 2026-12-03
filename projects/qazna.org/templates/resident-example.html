@@ -3,7 +3,7 @@
 {% block content %}
 <main class="sheet statement">
 <h1>Resident statement</h1>
-<p class="lead">Explore one period for four fictional residents. Everyone has a needs-based entitlement for daily life and creative development, including people without paid work. Accepted work and school awards appear separately.</p>
+<p class="lead">Explore one period for four fictional residents. Everyone is entitled to 100% of their assessed needs for daily life and creative development, including people without paid work. Accepted work and school awards appear separately.</p>
 <form action="/resident-example" method="get">
 <div class="choices">
 <label>Example profile<select name="profile">
@@ -19,6 +19,7 @@
 <dt>Basic need</dt><dd>{{ amounts.need }} service units</dd>
 <dt>Basic provision allocated</dt><dd>{{ amounts.base }} service units</dd>
 <dt>Unmet basic need</dt><dd>{{ amounts.need - amounts.base }} service units</dd>
+{% if amounts.need > 0 %}<dt>Share of individual need allocated (rounded down)</dt><dd>{{ (amounts.base as u64) * 100 / (amounts.need as u64) }}%</dd>{% endif %}
 <dt>Work payment pending</dt><dd>{{ amounts.pending }} measure units</dd>
 <dt>Work payment settled</dt><dd>{{ amounts.paid }} measure units</dd>
 <dt>School award allocated</dt><dd>{{ amounts.award }} measure units</dd>
@@ -30,6 +31,9 @@
 {% if amounts.need > amounts.base %}<p>The available service is divided in proportion to need, rounded to whole units. This profile has an uncovered need of {{ amounts.need - amounts.base }} units.</p>{% endif %}
 {% else if selected.treasury < selected.required %}
 <p>Treasury units missing from the full schedule: {{ selected.required - selected.treasury }}. Both shifts are withheld even though service capacity is sufficient.</p>
+{% else if let Some(budget) = selected.project_budget %}
+{% if profile == "operator" %}<p>Full provision of {{ amounts.base }} units plus {{ amounts.paid }} units earned for specialist work gives a personal total of {{ amounts.base + amounts.paid }} units.</p>{% endif %}
+<p>The project has a separate budget of {{ budget }} units for equipment use and materials. The budget belongs to the project and is excluded from every resident’s personal income.</p>
 {% else if selected.key == "reserved" %}
 <p>Both shifts are covered. Their payments are reserved until completion. The school award is considered after settlement.</p>
 {% else %}
