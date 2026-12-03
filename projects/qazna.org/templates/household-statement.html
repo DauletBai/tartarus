@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Household statement · Qazna{% endblock %}
+{% block content %}
+<main class="sheet"><h1>Household statement</h1>
+<p>Study region · Period 1. Each person has an entitlement for daily life and creative development. Confirmed work earns a separate supplement at the rate agreed for the shift.</p>
+{% for person in members %}
+<section><h2>{{ person.label }}</h2>
+<dl><dt>Daily living entitlement</dt><dd>{{ person.living_units }}</dd>
+<dt>Learning, culture and creative activity</dt><dd>{{ person.development_units }}</dd>
+<dt>Total universal provision</dt><dd>{{ person.base() }} units</dd>
+<dt>Earned work supplement</dt><dd>{{ person.supplement() }} units</dd></dl>
+{% if let Some(profession) = person.profession %}
+<p>{{ profession }}{% if let Some(grade) = person.qualification %} · {{ grade }}{% endif %}. Agreed rate: {{ person.hourly_rate }} units per hour. The latest confirmed hours determine the supplement.</p>
+<ol>{% for record in person.history.iter() %}<li>Revision {{ record.revision }}: {{ record.hours }} hours · {{ record.reason }}</li>{% endfor %}</ol>
+{% else %}<p>No assigned shift this period. The full individual entitlement applies.</p>{% endif %}
+</section>{% endfor %}
+<p>These figures describe entitlements and earned amounts in the trial. Physical receipts and payments are recorded separately in the treasury model.</p>
+<a href="/sign-in">Close statement</a></main>{% endblock %}

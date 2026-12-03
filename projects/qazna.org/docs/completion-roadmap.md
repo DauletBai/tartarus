@@ -71,7 +71,7 @@ The public study now follows the five-year handling gain through a selectable 0%
 
 The public resident statement at `/resident-example` implements the read-only contribution demonstration with four fictional profiles. Six cases distinguish reserved work, settled payments, discretionary awards, and physical or treasury shortfalls. The calculation covers a single period with two shifts considered together. An allocation establishes a modeled entitlement. Evidence of physical receipt is a separate milestone.
 
-The next private UI milestone is a resident's view of their own needs and receipts. It requires verified identity, per-resident authorization and tests for separation between households before personal records can appear. Keep the local observer key out of that workflow. Translate the common layouts for Kazakhstan before resident usability trials; provide assisted access and a way to challenge an incorrect record.
+The [two-family statement trial](development.md#two-family-statement-trial) verifies household-scoped reads, replacement of a lost key without losing entitlements, and append-only revision of confirmed hours through restart. Each person's living and creative-development entitlement is independent of employment. Work uses accepted local terms by occupation and qualification. This trial covers two fictional families in a separate database and does not register people. Next, implement an assisted correction request and independent reviewer decision, individual and delegated access within a family, and confirmed physical receipts. Translate the layouts before resident usability trials.
 
 ## Strategic priorities
 

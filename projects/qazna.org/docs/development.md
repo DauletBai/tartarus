@@ -42,6 +42,26 @@ Replace the URL placeholders with credentials for your separate demo database. T
 
 The fixture only runs in an empty database whose name ends in `_demo`. It creates technical issuer account `...0001` with balance -1000, treasury `...0002` with 1000 and resident `...0003` with zero. This is synthetic initial state, not an issuance operation based on verified growth.
 
+## Two-family statement trial
+
+Run this opt-in local trial with an empty PostgreSQL database named `qazna_households_demo`. It has its own schema and uses fictional families only. From the project directory, using a local PostgreSQL installation:
+
+```sh
+createdb qazna_households_demo
+psql -X -v ON_ERROR_STOP=1 -d qazna_households_demo -f fixtures/household-trial.sql
+psql -XAt -d qazna_households_demo -c "SELECT household_trial.issue_key('A',0)"
+psql -XAt -d qazna_households_demo -c "SELECT household_trial.issue_key('B',0)"
+DATABASE_URL=postgresql:///qazna_households_demo cargo run --locked -- household-trial
+```
+
+Hand each key to its intended tester privately. From the address printed at startup, open **Sign in** and enter one household key. The response contains that family's two members and their work revisions. The browser sends the key once per read. The service takes read-only connections, binds to loopback and exposes no HTTP administration or ledger routes. For separate database credentials, grant the reader schema USAGE and SELECT on `credentials`, `members`, `shifts`, `rates` and `hours`. Keep the SQL administration credential with the trial operator.
+
+To simulate an independently approved recovery for A, run `SELECT household_trial.issue_key('A',1)` in the administrative SQL session. Give the newly issued key to A. The old key is invalid for subsequent reads. The expected generation prevents a repeated command from invalidating the replacement. A lost replacement can be reissued at the current generation. The base entitlement persists throughout.
+
+To correct A's initial six confirmed hours to eight, run `SELECT household_trial.record_hours('shift-a',1,8,'Two confirmed hours omitted')`. The result is revision 2. A matching retry returns revision 2 again. A different correction based on revision 1 is rejected. The statement shows both revisions and calculates earned measure from the latest hours and the accepted terms. Historical hourly offers remain attached to the shift when a later market schedule is added. These actions do not settle any money.
+
+`scripts/check.py` runs the two-family HTTP and PostgreSQL exercise on its own cluster. Real identity proofing, approval of recovery or correction requests, individual consent within households, delegation and physically confirmed receipts need separate implementation before admitting real residents.
+
 ## Core HTTP routes
 
 | Method and path | Purpose |

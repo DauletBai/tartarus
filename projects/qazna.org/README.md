@@ -85,6 +85,8 @@ Run `cargo run --locked -- preview` from this directory and open the local addre
 
 Open **See a sample resident statement** from the entry page to compare four fictional profiles across six scenarios. An engineer can see when 32 units are pending and when they have been paid. A resident without a work assignment keeps the same claim to basic provision. The example reads a [reproducible calculation](scripts/contribution_study.py) without collecting personal data.
 
+The [two-family trial](docs/development.md#two-family-statement-trial) opens a private example statement with a key issued separately to each fictional family. Every member has a needs-based entitlement for daily living, learning, culture and creative activity throughout life, including periods without employment. Confirmed hours earn a separate supplement at the accepted rate for the occupation and qualification in the local labour market. In the trial, correcting a senior engineer's hours from six to eight changes the supplement from 24 to 32 units while the engineer's 110 units of universal provision stay intact.
+
 The shanyrak and the **Sign in** link lead to the same page. A red pulse travels left to right in time with the shanyrak, with no stationary side lines or surrounding ring. Both appear still when the system requests reduced motion. On a configured local `serve` installation, an observer can enter the separately provisioned `QAZNA_OBSERVER_TOKEN` to read one aggregate snapshot. Each new read requires the key again. There are no resident accounts in this release. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks

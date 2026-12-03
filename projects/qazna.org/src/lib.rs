@@ -59,3 +59,5 @@ pub mod incident_revisions;
 pub mod recurrence;
 
 pub mod portal;
+
+mod household;

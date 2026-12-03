@@ -18,6 +18,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         command.as_str(),
         "serve"
             | "preview"
+            | "household-trial"
             | "migrate"
             | "coordinate"
             | "coordinate-once"
@@ -25,7 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             | "revoke-principal"
     ) {
         return Err(
-            "usage: qazna [serve|preview|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
+            "usage: qazna [serve|preview|household-trial|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
         );
     }
     if command == "preview" {
@@ -35,6 +36,33 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
+    if command == "household-trial" {
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .after_connect(|connection, _| {
+                Box::pin(async move {
+                    sqlx::query("SET default_transaction_read_only = on")
+                        .execute(connection)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .connect(&url)
+            .await?;
+        let ready: bool = sqlx::query_scalar(
+            "SELECT current_database()='qazna_households_demo' AND to_regclass('household_trial.rates') IS NOT NULL"
+        ).fetch_one(&pool).await?;
+        if !ready {
+            return Err("initialize the separate qazna_households_demo trial first".into());
+        }
+        let listener = tokio::net::TcpListener::bind(local_address()?).await?;
+        println!(
+            "Qazna household trial: http://{}/sign-in",
+            listener.local_addr()?
+        );
+        axum::serve(listener, qazna::portal::household_trial(pool)).await?;
+        return Ok(());
+    }
     let pool = PgPoolOptions::new()
         .max_connections(10)
         .acquire_timeout(Duration::from_secs(5))
