@@ -1228,3 +1228,27 @@ The full check regenerates both district and field-rotation reports and compares
 their bytes with the published results. The tests cover groundwater carry,
 shared abstractions, conditional water reuse, independent power reserve and
 seasonal stock recovery. [Study definition](physical-circulation.md#greenhouse-freshwater-and-coastal-production).
+
+## Portable resident standing
+
+The ordinary loopback `serve` command exposes a separate membership API after migration 0018. Each test jurisdiction has a registrar representing its assisted desk. An administrator enters a participating two-letter code and the SHA-256 fingerprint of its key into `membership_registrars(country, credential_hash)` and applies `fixtures/runtime_permissions.sql`. Use fictional codes and people in this prototype. Generate keys outside the database from 32 random bytes, encoded as 64 lowercase hex characters. Prefix registrar keys with `qr_` and private statement keys with `qp_`. Hash the entire prefixed UTF-8 string. Keep the secret with its holder, outside command bodies and logs. The membership endpoints take a bearer credential in the Authorization header.
+
+Read the current rules without a credential at `GET /v1/membership/rules`. Send commands to `POST /v1/membership` as JSON with a distinct Idempotency-Key. Reuse the same key and body on retry. Example enrollment (the UUIDs are fictional):
+
+```json
+{"action":"enroll","resident":"53ce4ad1-540b-4172-b100-79c46092f444","accepted_rules":"qazna-standing-v1","acceptance_ref":"7c650734-6deb-4211-a51d-ec08179a4297"}
+```
+
+| Action | Authority and inputs | Effect |
+| --- | --- | --- |
+| enroll | Registrar records verified stable resident UUID, published rules version and opaque acceptance reference. | Creates or binds the resident account and records responsibility at revision 1. |
+| request_move | Current registrar records resident, expected_revision, destination and request_ref from the person's authorized request. | Returns movement UUID. Responsibility continues in the origin. |
+| decide_move | Destination records movement, accept and decision_ref. Origin can withdraw with accept=false. | Acceptance appends the next revision. A refusal or withdrawal preserves the existing assignment. Competing moves from an old revision cannot complete. |
+| set_read_key | Current registrar records resident, scope (personal or representative), expected_generation (initially 0), fingerprint (hex), expires_on (UTC date) and authority_ref. | Issues or replaces the key for that scope. A null fingerprint revokes it. An active representative key needs an expiry and verified mandate. |
+| GET /v1/membership/me | Holder presents a current personal or representative key. | Reads only their assigned resident's rules, responsible jurisdiction, revision and access scope. |
+
+The registering jurisdiction accepts service responsibility. Citizenship and current residence are not enrollment inputs. Availability outside the participating network requires a willing desk and local delivery arrangements.
+
+Keep signed consent, move requests, recovery decisions and guardianship evidence with the responsible desk. The reference records its decision; the software does not authenticate the original document or establish that two different UUIDs represent different people. The trial supports one personal key and one representative at a time. Loss, replacement, delegation and moving do not change entitlements. Personal statement keys cannot authorize commands, read family members' statements, or settle funds.
+
+Two participating desks share a PostgreSQL transaction boundary here. The installation still has one monetary treasury. No country is enrolled by default. Independent ledgers, real civil registration, appeals, accessible consent and cross-border service delivery require a separate implementation. Run the standard check suite to exercise real SQL and HTTP requests, including competing approvals, lost keys, expired mandates and preservation of posted allocations and earnings.

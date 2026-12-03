@@ -19,7 +19,7 @@ The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles 
 | Economic optimization | Python, NumPy, SciPy HiGHS | Research code exists; integration pending |
 | Advisory AI tests | ChatGPT-authenticated Codex CLI, isolated Python adapter | Opt-in synthetic tests; no model execution authority |
 | Web interface | Axum + Askama (Rust), HTML and CSS | Local entry, observer snapshot and public Kazakhstan study. See [running the interface](../README.md#open-the-treasury-interface). |
-| User identity | OIDC, roles and account ownership checks | Planned; currently a local operator API |
+| Resident standing | Rust, Axum, SQLx, PostgreSQL | Assisted enrollment, separate registrar credentials, personal and time-limited delegated reads, and two-party jurisdiction handover on a shared ledger. External identity proofing and public deployment are open. |
 | Background work | PostgreSQL jobs and transactional outbox | Implemented for ordered Rust planning; Python integration pending |
 
 The [organism analogy](organism.md) guides the domain. One Rust application currently contains domain, ledger, provisioning, needs, production, completion, planning, draft application, coordination and API modules. A future Python worker will receive versioned inputs and return a plan; it will not have write access to ledger postings. Neither a solver nor a language model determines authoritative balances.

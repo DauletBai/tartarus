@@ -14,6 +14,8 @@ pub enum LedgerError {
     Invalid(&'static str),
     #[error("account not found")]
     NotFound,
+    #[error("resident record already exists or its revision has changed")]
+    MembershipConflict,
     #[error("account already exists")]
     AccountConflict,
     #[error("idempotency key belongs to another request")]
@@ -113,7 +115,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT draft_id FROM coupled_scenario_outcomes LIMIT 0")
+        sqlx::query("SELECT resident FROM resident_responsibility LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

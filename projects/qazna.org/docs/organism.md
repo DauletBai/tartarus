@@ -27,6 +27,12 @@ Additional earned measure is *Wᵢₜ = Σⱼ hᵢⱼₜ rⱼ*, where *h* is con
 
 The [two-family trial](development.md#two-family-statement-trial) uses the lower median of example hourly offers for comparable work in the same region, period, occupation and grade. This is one reproducible choice for a prototype. The observations needed to price real work, treatment of thin markets and review of discriminatory differences remain research questions.
 
+### Equal standing and continuity (qazna-standing-v1)
+
+Qazna welcomes each person who accepts its common rules, irrespective of religion, skin colour, language, citizenship, or place of residence. Children and people who need assistance can participate through an authorized representative. Acceptance concerns the common rules of participation. Everyone has the same standing to receive full needs-based support for daily living, health, education, culture and creative development. Each person chooses their path and retains earned compensation for confirmed work.
+
+When someone moves between participating states, the original jurisdiction remains responsible until the destination accepts responsibility. Both decisions concern the same person. A move, loss of a key or loss of work preserves the person's standing, balance and existing claims. The right to provision obliges the responsible treasury to plan, deliver and account for shortfalls. Physical availability and actual delivery must be measured separately.
+
 ## A common treasury for participating states
 
 The proposed worldwide institution would give residents a common guarantee of basic provision and give states a shared way to coordinate obligations. Each participating national treasury would remain accountable to its residents for needs, reserves, additional work payments and remedies. States would agree on units, evidence, mutual recognition of commitments and procedures for amending or leaving the agreement. A common register would hold only the cross-border obligations and aggregate quantities required for reconciliation. Personal medical records, school assessments and identity histories belong within the responsible jurisdiction. These are proposed governance arrangements.

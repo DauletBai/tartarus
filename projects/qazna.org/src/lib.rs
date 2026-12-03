@@ -61,3 +61,5 @@ pub mod recurrence;
 pub mod portal;
 
 mod household;
+
+mod membership;
