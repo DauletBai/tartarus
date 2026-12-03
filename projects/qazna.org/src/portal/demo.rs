@@ -57,7 +57,7 @@ struct Credentials {
 
 async fn login(Extension(admin): Extension<Arc<Admin>>, Form(form): Form<Credentials>) -> Response {
     if !crate::api::constant_time_equal(
-        form.password.as_bytes(),
+        form.password.trim().as_bytes(),
         admin.password.to_string().as_bytes(),
     ) {
         return page(StatusCode::UNAUTHORIZED, Login { denied: true });
@@ -318,7 +318,13 @@ mod tests {
             StatusCode::UNAUTHORIZED
         );
         let sign_in = || async {
-            let res = visit(&app, "/sign-in", "", Some(format!("password={password}"))).await;
+            let res = visit(
+                &app,
+                "/sign-in",
+                "",
+                Some(format!("password=%20{password}%0A")),
+            )
+            .await;
             assert_eq!(res.headers()[header::LOCATION], "/demo");
             let value = res.headers()[header::SET_COOKIE].to_str().unwrap();
             assert!(value.contains("HttpOnly") && value.contains("SameSite=Strict"));

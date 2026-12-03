@@ -33,7 +33,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let listener = tokio::net::TcpListener::bind(local_address()?).await?;
         println!("Qazna preview: http://{}/", listener.local_addr()?);
         let password = uuid::Uuid::new_v4();
-        println!("Demo administrator password (this run only): {password}");
+        println!("Copy the next line into the Demo password field:");
+        println!("{password}");
         axum::serve(listener, qazna::portal::admin_preview(password)).await?;
         return Ok(());
     }
