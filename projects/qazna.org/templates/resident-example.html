@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% block navigation %}{% if demo %}{% include "demo-nav.html" %}{% endif %}{% endblock %}
 {% block title %}Sample resident statement · Qazna{% endblock %}
 {% block content %}
 <main class="sheet statement">
 <h1>Resident statement</h1>
 <p class="lead">Explore one period for four fictional residents. Everyone is entitled to 100% of their assessed needs for daily life and creative development, including people without paid work. Accepted work and school awards appear separately.</p>
-<form action="/resident-example" method="get">
+<form action="{% if demo %}/demo{% endif %}/resident-example" method="get">
 <div class="choices">
 <label>Example profile<select name="profile">
 {% for (key, name) in profiles %}<option value="{{ key }}"{% if *key == profile %} selected{% endif %}>{{ name }}</option>{% endfor %}

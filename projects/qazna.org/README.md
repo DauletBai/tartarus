@@ -83,7 +83,7 @@ The Russian-language essay *Tartar and I* explores world civilization through la
 
 ## Open the treasury interface
 
-Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Preview serves the home page, sign-in information and the Kazakhstan study without PostgreSQL or credentials. The top navigation appears when a valid observer or household key opens a protected view. Select a harvest scenario and a delivery loss to see how much additional food could reach households. All pages and results render on the server with Axum and Askama. No JavaScript or external assets are required.
+Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Choose **Sign in** and paste the demo administrator password printed in the terminal. The dashboard compares basic provision and work pay across seven scenarios. Open a resident to inspect the amounts, compare the two household statements, replay a circulation cycle, or explore the Kazakhstan food study. The preview reads published study data and runs without PostgreSQL. The password changes each time the preview starts. Signing out ends the session.
 
 Open **See a sample resident statement** from the entry page to compare four fictional profiles across seven scenarios. In the specialist scenario the operator receives 100 units of full personal provision plus 150 earned units. The 300-unit equipment and materials budget is counted separately. A resident without a work assignment keeps the same claim to basic provision. The example reads a [reproducible calculation](scripts/contribution_study.py) without collecting personal data.
 

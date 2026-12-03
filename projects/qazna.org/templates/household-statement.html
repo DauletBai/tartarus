@@ -2,6 +2,7 @@
 {% block title %}Household statement · Qazna{% endblock %}
 {% block content %}
 <main class="sheet"><h1>Household statement</h1>
+{% if demo %}<p>Opening trial statements · <a href="?family=A">Household A</a> · <a href="?family=B">Household B</a></p>{% endif %}
 <p>Study region · Period 1. Every person is entitled to 100% of their assessed needs for daily life and creative development. The amount in units varies with those needs. Work pay can exceed the entire personal entitlement. Confirmed work earns a separate supplement at the rate agreed for the shift.</p>
 {% for person in members %}
 <section><h2>{{ person.label }}</h2>
@@ -15,4 +16,4 @@
 {% else %}<p>No assigned shift this period. The full individual entitlement applies.</p>{% endif %}
 </section>{% endfor %}
 <p>These figures describe entitlements and earned amounts in the trial. Physical receipts and payments are recorded separately in the treasury model.</p>
-<a href="/sign-in">Close statement</a></main>{% endblock %}
+{% if demo %}<a href="/demo">Treasury overview</a>{% else %}<a href="/sign-in">Close statement</a>{% endif %}</main>{% endblock %}

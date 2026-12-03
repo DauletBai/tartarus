@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Demo administrator sign-in · Qazna{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>Demo administrator</h1>
+<p>Use the password printed by the local preview to explore the treasury workspace.</p>
+{% if denied %}<p role="alert">Incorrect demo password. Use the password from the current preview.</p>{% endif %}
+<form action="/sign-in" method="post"><fieldset><label for="password">Demo password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit">Open dashboard</button></fieldset></form>
+</main>{% endblock %}

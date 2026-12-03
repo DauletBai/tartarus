@@ -3,7 +3,7 @@ use crate::{api::constant_time_equal, ledger::Ledger};
 use askama::Template;
 use axum::{
     Extension, Form, Router,
-    extract::{Query, State},
+    extract::{OriginalUri, Query, State},
     http::{HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
@@ -11,6 +11,9 @@ use axum::{
 };
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
+
+mod demo;
+pub use demo::admin_preview;
 
 pub(crate) fn current_year() -> i32 {
     time::OffsetDateTime::now_utc().year()
@@ -30,6 +33,7 @@ struct Access {
 #[derive(Template)]
 #[template(path = "snapshot.html")]
 struct Snapshot {
+    demo: bool,
     observed_at: String,
     checks_passed: bool,
     unbalanced: String,
@@ -41,7 +45,7 @@ struct Snapshot {
 struct ObserverKey(Option<String>);
 
 pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
-    public_routes(observer.is_some(), false)
+    public_routes(observer.is_some(), false, false)
         .route("/sign-in", post(observe))
         .layer(Extension(ObserverKey(observer)))
         .layer(middleware::from_fn(portal_headers))
@@ -49,22 +53,29 @@ pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
 
 /// Public demonstrator without a database, credentials or ledger endpoints.
 pub fn preview() -> Router {
-    public_routes(false, false).layer(middleware::from_fn(portal_headers))
+    public_routes(false, false, false).layer(middleware::from_fn(portal_headers))
 }
 
 pub fn household_trial(pool: sqlx::PgPool) -> Router {
-    public_routes(false, true)
+    public_routes(false, true, false)
         .route("/household", post(crate::household::statement))
         .layer(Extension(pool))
         .layer(middleware::from_fn(portal_headers))
 }
 
-fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool, household: bool) -> Router<S> {
+fn public_routes<S: Clone + Send + Sync + 'static>(
+    enabled: bool,
+    household: bool,
+    admin: bool,
+) -> Router<S> {
     Router::new()
         .route("/", get(|| async { page(StatusCode::OK, Home) }))
         .route(
             "/sign-in",
             get(move || async move {
+                if admin {
+                    return page(StatusCode::OK, demo::Login { denied: false });
+                }
                 if household {
                     return page(StatusCode::OK, crate::household::Access);
                 }
@@ -85,6 +96,33 @@ fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool, household: boo
                 (
                     [(header::CONTENT_TYPE, "text/css")],
                     include_str!("../assets/portal/portal.css"),
+                )
+            }),
+        )
+        .route(
+            "/favicon.ico",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/x-icon")],
+                    include_bytes!("../assets/brand/favicon.ico").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/brand/favicon-32.png",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/png")],
+                    include_bytes!("../assets/brand/favicon-32.png").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/apple-touch-icon.png",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/png")],
+                    include_bytes!("../assets/brand/apple-touch-icon.png").as_slice(),
                 )
             }),
         )
@@ -177,6 +215,7 @@ async fn observe(
     // Read the same transaction-consistent snapshot as the authenticated API.
     let snapshot = (|| {
         Some(Snapshot {
+            demo: false,
             observed_at: status["observed_at"].as_str()?.into(),
             checks_passed: status["invariants_passed"].as_bool()?,
             unbalanced: status["invariants"]["unbalanced_transactions"]
@@ -229,6 +268,7 @@ struct Selection {
 #[derive(Template)]
 #[template(path = "study.html")]
 struct Study<'a> {
+    demo: bool,
     options: &'a [(&'a str, &'a str)],
     scenario: &'a str,
     preserved: f64,
@@ -236,7 +276,7 @@ struct Study<'a> {
     deliveries: &'a [Delivery],
 }
 
-async fn study(Query(query): Query<Selection>) -> Response {
+async fn study(OriginalUri(uri): OriginalUri, Query(query): Query<Selection>) -> Response {
     static DATA: OnceLock<StudyData> = OnceLock::new();
     let data = DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../research/kazakhstan-strategy.json"))
@@ -260,6 +300,7 @@ async fn study(Query(query): Query<Selection>) -> Response {
     page(
         StatusCode::OK,
         Study {
+            demo: uri.path().starts_with("/demo/"),
             options: &OPTIONS,
             scenario,
             preserved: case.five_year_additional_edible_t,
@@ -306,6 +347,7 @@ struct ExampleSelection {
 #[derive(Template)]
 #[template(path = "resident-example.html")]
 struct ResidentExample<'a> {
+    demo: bool,
     profiles: &'a [(&'a str, &'a str)],
     profile: &'a str,
     label: &'a str,
@@ -314,12 +356,19 @@ struct ResidentExample<'a> {
     amounts: &'a ResidentAmounts,
 }
 
-async fn resident_example(Query(query): Query<ExampleSelection>) -> Response {
+fn contribution_cases() -> &'static [ContributionCase] {
     static CASES: OnceLock<Vec<ContributionCase>> = OnceLock::new();
-    let cases = CASES.get_or_init(|| {
+    CASES.get_or_init(|| {
         serde_json::from_str(include_str!("../research/resident-examples.json"))
             .expect("published resident examples must match the portal schema")
-    });
+    })
+}
+
+async fn resident_example(
+    OriginalUri(uri): OriginalUri,
+    Query(query): Query<ExampleSelection>,
+) -> Response {
+    let cases = contribution_cases();
     let profile = query.profile.as_deref().unwrap_or("engineer");
     let Some(&(_, label)) = PROFILES.iter().find(|&&(key, _)| key == profile) else {
         return (StatusCode::BAD_REQUEST, "Choose a listed example profile.").into_response();
@@ -331,6 +380,7 @@ async fn resident_example(Query(query): Query<ExampleSelection>) -> Response {
     page(
         StatusCode::OK,
         ResidentExample {
+            demo: uri.path().starts_with("/demo/"),
             profiles: &PROFILES,
             profile,
             label,

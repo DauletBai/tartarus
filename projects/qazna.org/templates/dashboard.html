@@ -1,0 +1,19 @@
+{% extends "demo-base.html" %}
+{% block title %}Treasury overview · Qazna{% endblock %}
+{% block content %}
+<main class="desk">
+<div class="desk-title"><div><p class="byline">Local demo · Administrator</p><h1>Treasury overview</h1></div>
+<form method="get" class="filter"><label for="case">Provision scenario</label><div><select id="case" name="case">
+{% for item in cases %}<option value="{{ item.key }}"{% if item.key == selected.key %} selected{% endif %}>{{ item.label }}</option>{% endfor %}
+</select><button class="secondary">Apply</button></div></form></div>
+<section class="figures" aria-label="Scenario totals">
+<div class="metric featured"><h2>Basic needs covered</h2><strong>{{ coverage }}<small>%</small></strong><p>{{ provided }} of {{ needs }} service units allocated</p></div>
+<div class="metric"><h2>Work pay settled</h2><strong>{{ settled }}</strong><p>Measure units across four residents</p></div>
+<div class="metric"><h2>Work pay pending</h2><strong>{{ pending }}</strong><p>Measure units awaiting settlement</p></div></section>
+<div class="desk-grid"><section class="panel"><h2>Provision by resident</h2><p>Allocated share of each person’s assessed needs</p>
+{% for row in rows %}<div class="allocation"><a href="/demo/resident-example?profile={{ row.key }}&amp;case={{ selected.key }}">{{ row.label }}</a><span>{{ row.amounts.base }} / {{ row.amounts.need }}</span>
+<meter min="0" max="{{ row.amounts.need }}" value="{{ row.amounts.base }}" aria-label="{{ row.label }} provision"></meter></div>{% endfor %}</section>
+<section class="panel"><h2>Planning balance</h2><p>{{ selected.label }}</p><dl><dt>Available service capacity</dt><dd>{{ selected.capacity }} service units</dd><dt>Available treasury measure</dt><dd>{{ selected.treasury }} units</dd><dt>Full schedule requirement</dt><dd>{{ selected.required }} units¹</dd></dl>
+<p>¹ In this example one unit of measure covers one service unit.</p></section></div>
+<p class="snapshot-link"><a href="/demo/snapshot">Open observer snapshot →</a></p>
+</main>{% endblock %}

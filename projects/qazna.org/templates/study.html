@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% block navigation %}{% if demo %}{% include "demo-nav.html" %}{% endif %}{% endblock %}
 {% block title %}Kazakhstan food study · Qazna{% endblock %}
 {% block content %}
 <main class="sheet study"><h1>From harvest to household</h1>
 <p class="lead">Kazakhstan, 2027–2031. How much more of the potato and vegetable harvest could reach people if storage improved?</p>
-<form action="/study" method="get">
+<form action="{% if demo %}/demo{% endif %}/study" method="get">
 <div class="choices"><label>Production scenario<select name="scenario">
 {% for (value, label) in options %}<option value="{{ value }}"{% if *value == scenario %} selected{% endif %}>{{ label }}</option>{% endfor %}
 </select></label>
