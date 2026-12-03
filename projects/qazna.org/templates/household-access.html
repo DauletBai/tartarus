@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Household trial access · Qazna{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>Household trial</h1>
+<p>Enter the key issued for your fictional family to view its statement for period 1.</p>
+<form action="/household" method="post" autocomplete="off"><fieldset>
+<label for="key">Household key</label><input type="password" id="key" name="key" required minlength="64" maxlength="64" autocomplete="off" spellcheck="false">
+<button class="primary" type="submit">Read statement</button></fieldset></form>
+</main>{% endblock %}

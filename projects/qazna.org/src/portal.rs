@@ -37,7 +37,7 @@ struct Snapshot {
 struct ObserverKey(Option<String>);
 
 pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
-    public_routes(observer.is_some())
+    public_routes(observer.is_some(), false)
         .route("/sign-in", post(observe))
         .layer(Extension(ObserverKey(observer)))
         .layer(middleware::from_fn(portal_headers))
@@ -45,15 +45,25 @@ pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
 
 /// Public demonstrator without a database, credentials or ledger endpoints.
 pub fn preview() -> Router {
-    public_routes(false).layer(middleware::from_fn(portal_headers))
+    public_routes(false, false).layer(middleware::from_fn(portal_headers))
 }
 
-fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool) -> Router<S> {
+pub fn household_trial(pool: sqlx::PgPool) -> Router {
+    public_routes(false, true)
+        .route("/household", post(crate::household::statement))
+        .layer(Extension(pool))
+        .layer(middleware::from_fn(portal_headers))
+}
+
+fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool, household: bool) -> Router<S> {
     Router::new()
         .route("/", get(|| async { page(StatusCode::OK, Home) }))
         .route(
             "/sign-in",
             get(move || async move {
+                if household {
+                    return page(StatusCode::OK, crate::household::Access);
+                }
                 page(
                     StatusCode::OK,
                     Access {
@@ -116,7 +126,7 @@ async fn portal_headers(request: axum::extract::Request, next: Next) -> Response
     response
 }
 
-fn page(status: StatusCode, template: impl Template) -> Response {
+pub(crate) fn page(status: StatusCode, template: impl Template) -> Response {
     match template.render() {
         Ok(html) => (status, Html(html)).into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),

@@ -19,6 +19,14 @@ crisis has one cause or that Qazna prevents every crisis. Agreement with the boo
 is not required to reproduce the equations or identify a defect. Reading it aids
 interpretation; independent technical criticism strengthens the research.
 
+### Universal provision and qualified work
+
+For resident *i* in period *t*, universal provision *Bᵢₜ* covers individual daily needs and participation in education, culture and creative life. A pensioner, a child and an adult between jobs all retain this right. Needs and regional service quantities can vary. The quality criterion is the ability to live and develop fully. Calibration requires service baskets, real availability and evidence from residents.
+
+Additional earned measure is *Wᵢₜ = Σⱼ hᵢⱼₜ rⱼ*, where *h* is confirmed work and *r* is the rate accepted for assignment *j*. A change of occupation, qualification, hours or market conditions affects work terms. It cannot change the person's universal entitlement. Providers still have to protect the physical resources and existing monetary measure needed for both obligations before offering work. Educational and creative awards in the contribution study are discretionary recognition; they do not determine a child's basic provision.
+
+The [two-family trial](development.md#two-family-statement-trial) uses the lower median of example hourly offers for comparable work in the same region, period, occupation and grade. This is one reproducible choice for a prototype. The observations needed to price real work, treatment of thin markets and review of discriminatory differences remain research questions.
+
 ## A common treasury for participating states
 
 The proposed worldwide institution would give residents a common guarantee of basic provision and give states a shared way to coordinate obligations. Each participating national treasury would remain accountable to its residents for needs, reserves, additional work payments and remedies. States would agree on units, evidence, mutual recognition of commitments and procedures for amending or leaving the agreement. A common register would hold only the cross-border obligations and aggregate quantities required for reconciliation. Personal medical records, school assessments and identity histories belong within the responsible jurisdiction. These are proposed governance arrangements.
