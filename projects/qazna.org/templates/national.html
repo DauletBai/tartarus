@@ -1,0 +1,33 @@
+{% let n = data.country.national %}
+<div class="country-heading"><div><p class="byline">Kazakhstan · National indicators</p><h1>Treasury overview</h1></div>
+<nav aria-label="Dashboard sections"><a href="#population">Population</a><a href="#production">Production</a><a href="#regions">Regions</a><a href="#scenarios">Scenarios</a></nav></div>
+<section class="country-stats" aria-label="National indicators">
+<div class="metric featured"><h2>Residents</h2><strong>{{ data.number(n.people_2026_10_01) }}</strong><p>1 October 2026 · people</p></div>
+<div class="metric"><h2>Urban population</h2><strong>{{ data.number(n.urban_people_2026_10_01) }}</strong><p>{{ data.number(n.rural_people_2026_10_01) }} rural · 1 October 2026</p></div>
+<div class="metric"><h2>Grain area sown</h2><strong>{{ "{:.2}"|format(n.grain_sown_ha_2024 as f64 / 1000000.0) }} <small>Mha</small></strong><p>2024 · million hectares</p></div>
+<div class="metric"><h2>Available power capacity</h2><strong>{{ "{:.2}"|format(n.available_mw_2026_01_01 as f64 / 1000.0) }} <small>GW</small></strong><p>{{ data.number(n.installed_mw_2026_01_01) }} MW installed · 1 January 2026</p></div>
+</section>
+<div class="country-charts"><section class="panel" id="population"><h2>Population by age</h2>
+<p>1 January 2026 · {{ data.number(n.people_2026_01_01) }} residents</p>
+<table class="pyramid"><caption class="visually-hidden">Number of women and men in each age group. Both sides use the same scale.</caption>
+<thead><tr><th>Women</th><th>Age</th><th>Men</th></tr></thead><tbody>
+{% for b in data.ages.bands.iter().rev() %}<tr><td>{{ data.number(b.women) }}<svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ data.bar(b.women,data.max_band) }}" height="8"/></svg></td>
+<th scope="row">{{ b.age }}</th><td><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ data.bar(b.men,data.max_band) }}" height="8"/></svg>{{ data.number(b.men) }}</td></tr>{% endfor %}
+</tbody></table><p class="source"><a href="{{ data.ages.source }}">BNS · Women and Men of Kazakhstan, table 3.2</a></p></section>
+<section class="panel" id="production"><h2>Grain production</h2><p>Annual harvest · million tonnes</p>
+<div class="harvest">{% for (year,row) in data.country.grain_accounts %}<div><span>{{ year }}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" class="track"/><rect width="{{ data.bar(row.grain.production_t,data.max_harvest) }}" height="10"/></svg><b>{{ "{:.2}"|format(row.grain.production_t as f64 / 1000000.0) }}</b></div>{% endfor %}</div>
+<h3>Grain trade and stocks</h3><table class="stat-table"><thead><tr><th>Year</th><th>Imports, t</th><th>Exports, t</th><th>Closing stock, t</th></tr></thead><tbody>{% for (year,row) in data.country.grain_accounts %}<tr><th scope="row">{{ year }}</th><td>{{ data.number(row.grain.imports_t) }}</td><td>{{ data.number(row.grain.exports_t) }}</td><td>{{ data.number(row.grain.closing_t) }}</td></tr>{% endfor %}</tbody></table>
+<p class="source"><a href="{{ data.sources["grain_accounts"].url }}">BNS · Agricultural supply and utilization balances</a></p></section>
+<section class="panel"><h2>Food production</h2><p>National output · 2024</p>
+<table class="stat-table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit</th></tr></thead><tbody>{% for (label,value,unit) in data.food() %}<tr><th scope="row">{{ label }}</th><td>{{ data.number(value) }}</td><td>{{ unit }}</td></tr>{% endfor %}</tbody></table>
+<p class="source"><a href="{{ data.sources["ag"].url }}">BNS · Regions of Kazakhstan</a></p></section>
+<section class="panel"><h2>Industrial output</h2><p>Production volumes · mining figures are 2025 estimates</p>
+<table class="stat-table"><thead><tr><th>Product</th><th>Year</th><th>Quantity</th><th>Unit</th></tr></thead><tbody>{% for (label,value,unit,year) in data.industry() %}<tr><th scope="row">{{ label }}</th><td>{{ year }}</td><td>{{ data.number(value) }}</td><td>{{ unit }}</td></tr>{% endfor %}</tbody></table>
+<p class="source">¹ Excludes white cement. <a href="{{ data.sources["ag"].url }}">BNS</a> · USGS <a href="{{ data.sources["iron"].url }}">iron</a>, <a href="{{ data.sources["copper"].url }}">copper</a>, <a href="{{ data.sources["min"].url }}">chromium</a>.</p></section></div>
+<div class="regional-grid"><section id="regions" class="panel region-panel"><h2>Regions and cities</h2><p>{{ data.country.regions.len() }} territories · population on 1 October 2026 · output in 2024</p>
+<div class="table-scroll" role="region" aria-label="Regional comparison" tabindex="0"><table class="stat-table"><thead><tr><th>Territory</th><th>Residents</th><th>Urban residents</th><th>Grain and pulses, t</th><th>Milk, t</th><th>Electricity, kWh</th></tr></thead><tbody>
+{% for (name,r) in data.country.regions %}<tr><th scope="row">{{ name.replace("-", " ") }}</th><td>{{ data.number(r.people_2026_10_01) }}</td><td>{{ data.number(r.urban_people_2026_10_01) }}</td><td>{{ data.optional(r.grain_pulses_t_2024) }}</td><td>{{ data.optional(r.milk_t_2024) }}</td><td>{{ data.optional(r.electricity_kwh_2024) }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="source">A dash indicates an unavailable figure. January–September population change included {{ data.number(n.natural_increase_jan_sep_2026) }} from natural increase and {{ data.number(n.net_migration_jan_sep_2026) }} from net migration. Sources: <a href="{{ data.sources["pop_oct"].url }}">BNS population</a>, <a href="{{ data.sources["ag"].url }}">BNS production</a>, <a href="{{ data.sources["power"].url }}">KEGOC capacity</a>.</p></section>
+<section class="panel"><h2>Health and education</h2>
+{% for group in data.services %}<h3>{{ group.period }}</h3><dl>{% for item in group.indicators %}<dt>{{ item.label }}</dt><dd>{{ item.amount }}</dd>{% endfor %}</dl><p class="source"><a href="{{ group.source }}">{{ group.publication }}</a></p>{% endfor %}
+</section></div>

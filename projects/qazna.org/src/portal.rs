@@ -13,6 +13,7 @@ use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
 
 mod demo;
+mod national;
 pub use demo::admin_preview;
 
 pub(crate) fn current_year() -> i32 {
@@ -142,7 +143,15 @@ fn svg(body: &'static str) -> impl IntoResponse {
 
 async fn portal_headers(request: axum::extract::Request, next: Next) -> Response {
     // Only the canonical SVG needs its own embedded stylesheet.
-    let policy = match request.uri().path() {
+    let path = request.uri().path();
+    let cache = match path {
+        "/favicon.ico"
+        | "/brand/favicon-32.png"
+        | "/brand/favicon.svg"
+        | "/apple-touch-icon.png" => "public, max-age=86400",
+        _ => "no-store",
+    };
+    let policy = match path {
         "/brand/qazna.svg" | "/brand/favicon.svg" => {
             "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
         }
@@ -156,7 +165,7 @@ async fn portal_headers(request: axum::extract::Request, next: Next) -> Response
         header::CONTENT_SECURITY_POLICY,
         HeaderValue::from_static(policy),
     );
-    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
     h.insert(
         header::X_CONTENT_TYPE_OPTIONS,
         HeaderValue::from_static("nosniff"),

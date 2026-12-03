@@ -128,6 +128,7 @@ struct ResidentRow<'a> {
 #[derive(Template)]
 #[template(path = "dashboard.html")]
 struct Dashboard<'a> {
+    data: &'a super::national::Overview,
     cases: &'a [ContributionCase],
     selected: &'a ContributionCase,
     rows: Vec<ResidentRow<'a>>,
@@ -159,6 +160,7 @@ async fn dashboard(Query(query): Query<Scenario>) -> Response {
     page(
         StatusCode::OK,
         Dashboard {
+            data: super::national::overview(),
             cases,
             selected,
             rows,
@@ -290,6 +292,8 @@ mod tests {
         let app = admin_preview(password);
         let paths = [
             ("/demo?case=base-gap", "430 of 440"),
+            ("/demo", "20,633,529"),
+            ("/demo", "Age"),
             (
                 "/demo/resident-example?profile=operator&case=specialist",
                 "150 units earned",
@@ -393,6 +397,10 @@ mod tests {
             let res = visit(&app, path, "", None).await;
             assert_eq!(res.status(), StatusCode::OK);
             assert_eq!(res.headers()[header::CONTENT_TYPE], mime);
+            assert_eq!(
+                res.headers()[header::CACHE_CONTROL],
+                "public, max-age=86400"
+            );
             assert_eq!(
                 to_bytes(res.into_body(), 100000).await.unwrap().as_ref(),
                 bytes

@@ -1,0 +1,131 @@
+{
+  "ages": {
+    "date": "2026-01-01",
+    "source": "https://stat.gov.kz/upload/iblock/9f6/m4o0bh22r0os0eluaip3qqpyas9nsahj/%D0%A1-07-%D0%93%20%28%D1%80%D1%83%D1%81%29.pdf#page=13",
+    "table": "BNS, Women and Men of Kazakhstan, table 3.2, 2026 columns, persons",
+    "bands": [
+      {
+        "age": "0–4",
+        "women": 931833,
+        "men": 990179
+      },
+      {
+        "age": "5–9",
+        "women": 966758,
+        "men": 1027938
+      },
+      {
+        "age": "10–14",
+        "women": 929887,
+        "men": 980971
+      },
+      {
+        "age": "15–19",
+        "women": 829731,
+        "men": 875365
+      },
+      {
+        "age": "20–24",
+        "women": 615169,
+        "men": 644892
+      },
+      {
+        "age": "25–29",
+        "women": 558403,
+        "men": 580781
+      },
+      {
+        "age": "30–34",
+        "women": 695841,
+        "men": 717574
+      },
+      {
+        "age": "35–39",
+        "women": 782193,
+        "men": 795128
+      },
+      {
+        "age": "40–44",
+        "women": 689480,
+        "men": 682775
+      },
+      {
+        "age": "45–49",
+        "women": 618222,
+        "men": 584006
+      },
+      {
+        "age": "50–54",
+        "women": 577194,
+        "men": 521271
+      },
+      {
+        "age": "55–59",
+        "women": 524226,
+        "men": 456533
+      },
+      {
+        "age": "60–64",
+        "women": 524483,
+        "men": 423707
+      },
+      {
+        "age": "65–69",
+        "women": 464149,
+        "men": 332323
+      },
+      {
+        "age": "70–74",
+        "women": 336725,
+        "men": 207259
+      },
+      {
+        "age": "75–79",
+        "women": 223340,
+        "men": 114337
+      },
+      {
+        "age": "80–84",
+        "women": 89102,
+        "men": 38464
+      },
+      {
+        "age": "85+",
+        "women": 122403,
+        "men": 47180
+      }
+    ]
+  },
+  "services": [
+    {
+      "period": "2025",
+      "source": "https://stat.gov.kz/upload/iblock/9f6/m4o0bh22r0os0eluaip3qqpyas9nsahj/%D0%A1-07-%D0%93%20%28%D1%80%D1%83%D1%81%29.pdf#page=45",
+      "publication": "BNS · Health organizations, table 5.1",
+      "indicators": [
+        {
+          "label": "Hospital organizations",
+          "amount": "832"
+        },
+        {
+          "label": "Outpatient organizations",
+          "amount": "3,501"
+        }
+      ]
+    },
+    {
+      "period": "2025–26 academic year",
+      "source": "https://stat.gov.kz/ru/industries/socialstatistics/stat-edu-science-inno/publications/358722/",
+      "publication": "BNS · Higher education",
+      "indicators": [
+        {
+          "label": "Higher education institutions",
+          "amount": "116"
+        },
+        {
+          "label": "Enrolled students (thousands)",
+          "amount": "678.1"
+        }
+      ]
+    }
+  ]
+}
