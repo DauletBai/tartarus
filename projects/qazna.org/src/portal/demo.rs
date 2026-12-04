@@ -30,6 +30,7 @@ pub fn admin_preview(password: Uuid) -> Router {
     });
     let workspace = Router::new()
         .route("/demo", get(dashboard))
+        .route("/demo/calendar", get(super::calendar::preview))
         .route("/demo/logout", post(logout))
         .route("/demo/study", get(super::study))
         .route("/demo/resident-example", get(super::resident_example))
@@ -297,6 +298,11 @@ mod tests {
             ("/demo?case=base-gap", "430 of 440"),
             ("/demo", "20,633,529"),
             ("/demo", "Age"),
+            ("/demo/calendar", "15:00–20:00"),
+            (
+                "/demo/calendar?start=2027-01-01",
+                "No declared resource windows",
+            ),
             (
                 "/demo/resident-example?profile=operator&case=specialist",
                 "150 units earned",

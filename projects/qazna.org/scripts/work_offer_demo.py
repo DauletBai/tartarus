@@ -55,6 +55,13 @@ def cross_date_trial(client, offer, machine, statement, decision, interactive):
         return form(client,'/resident/work-offers/decision',work_ref=work,key=decision,
                     generation=generation,decision=choice)[0]
 
+    def calendar_view(start=original, role='operator', expected=200, page=1):
+        token = client.tokens[role]
+        status, html = form(client, '/operator/calendar', key=token, start=start, page=page)
+        assert status == expected, (status, html[:300])
+        assert token not in html
+        return html
+
     def trial_booking(day, expected):
         probe = dict(offer,description='Calendar availability check',work_ref=uid(),period=day,schedule=dict(start_hour=8,equipment_ref=machine))
         call('/v1/work-offers',probe,expected=expected)
@@ -82,8 +89,30 @@ def cross_date_trial(client, offer, machine, statement, decision, interactive):
         assert all(x in page for x in ('Proposed shift', original+' · 08:00', target+' · 08:00'))
         trial_booking(day,409)
     assert call('/v1/accounts/' + TREASURY) == treasury
+    if not interactive:
+        denied = calendar_view(role='observer', expected=403)
+        assert 'Pump technician' not in denied
+        calendar_view(start='2026-02-30', expected=400)
+        assert 'No declared resource windows' in calendar_view(start='2000-01-01')
+        calendar_html = calendar_view()
+        assert calendar_html.count('<strong>Accepted</strong>') == 2
+        assert calendar_html.count('<strong>Proposed</strong>') == 2
+        assert 'Calendar availability check' not in calendar_html
+        assert '14:00–20:00' in calendar_html
+        # Exercise page boundaries with identical display labels on a separate week.
+        future = (date.fromisoformat(target) + timedelta(days=14)).isoformat()
+        resource_ids = sorted(uid() for _ in range(49))
+        for resource in resource_ids:
+            call('/v1/work-capacity-days', dict(kind='equipment',resource_ref=resource,
+                 period=future,label='Storage bench',start_hour=0,end_hour=24))
+        first = calendar_view(start=future)
+        second = calendar_view(start=future,page=2)
+        assert first.count('<h3>Storage bench</h3>') == 48 and resource_ids[-1] not in first
+        assert resource_ids[-1] in second and second.count('<h3>Storage bench</h3>') == 1
+        assert '00:00–24:00' in second and 'More resource windows follow' not in second
     if interactive:
-        print(f'Open {client.base}/resident/statement\nOriginal date (UTC): {original}\nProposed date (UTC): {target}'
+        print(f'Operator calendar: {client.base}/operator/calendar\nOperator key: {client.tokens["operator"]}\n'
+              f'Open {client.base}/resident/statement\nOriginal date (UTC): {original}\nProposed date (UTC): {target}'
               f'\nStatement key: {statement}\nPersonal work decision key: {decision}',flush=True)
         input('Compare the dated bookings, accept or keep your shift, then press Enter: ')
         if 'Proposed shift' in view(original):
@@ -96,9 +125,19 @@ def cross_date_trial(client, offer, machine, statement, decision, interactive):
                         start_hour=8,end_hour=10,reason='Inspection overlap'))
         assert affected['affected_at_report'] == [work] and decide(generation,'accept') == 409
         assert view(original).count('Equipment unavailable') == 1
+        second_outage = '/v1/equipment-outages/' + uid()
+        call(second_outage,dict(action='report',equipment_ref=machine,period=target,
+             start_hour=9,end_hour=16,reason='Calibration check'))
+        html = calendar_view(start=target)
+        assert html.count('<strong>Outage</strong>') == 2 and '16:00–20:00' in html
+        call(second_outage,dict(action='restore',reason='Calibration complete'))
         call(outage,dict(action='restore',reason='Inspection finished'))
         assert decide(generation,'accept') == decide(generation,'accept') == 200
         chosen = target
+        html = calendar_view(start=target)
+        assert '<strong>Outage</strong>' not in html and '<strong>Proposed</strong>' not in html
+        assert '14:00–20:00' in html and html.count('<strong>Accepted</strong>') == 2
+        assert '07:00–22:00' in calendar_view()
         trial_booking(original,200)
         trial_booking(target,409)
         # Omitted target on the next proposal uses the newly accepted date.

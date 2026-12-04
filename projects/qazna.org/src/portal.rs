@@ -12,6 +12,7 @@ use axum::{
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
 
+mod calendar;
 mod demo;
 mod national;
 pub use demo::admin_preview;
@@ -46,9 +47,17 @@ struct Snapshot {
 #[derive(Clone)]
 struct ObserverKey(Option<String>);
 
-pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
+#[derive(Clone)]
+struct OperatorKey(String);
+
+pub(crate) fn routes(observer: Option<String>, operator: String) -> Router<Ledger> {
     let enabled = observer.is_some();
     public_routes()
+        .route(
+            "/operator/calendar",
+            get(calendar::entry).post(calendar::read),
+        )
+        .layer(Extension(OperatorKey(operator)))
         .route(
             "/sign-in",
             get(move || async move { access(enabled, true) }).post(observe),

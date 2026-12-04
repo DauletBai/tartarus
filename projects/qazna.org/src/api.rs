@@ -108,7 +108,7 @@ impl AccessTokens {
 }
 
 pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
-    let portal = crate::portal::routes(tokens.observer.clone());
+    let portal = crate::portal::routes(tokens.observer.clone(), tokens.operator.clone());
     let private = Router::new()
         .route(
             "/v1/work-accruals",

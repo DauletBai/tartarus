@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Operator work calendar — 4 December 2026
+
+- Compare specialist and equipment windows across seven UTC dates in the live portal and the administrator preview.
+- See proposed shifts alongside agreed shifts, open equipment outages and the free intervals between them. The calendar reads a single snapshot when the operator submits the form.
+
 ## Resident-approved moves across UTC dates — 4 December 2026
 
 - Compare both dates on either daily statement before deciding. Each date holds its own specialist and machine slots until consent.

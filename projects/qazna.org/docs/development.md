@@ -1390,3 +1390,20 @@ Use the operator bearer credential. POST commands require an `Idempotency-Key`. 
 The receipt lists the distinct open assignments affected at reporting time, including proposed replacements. A slot ending at 09:00 or beginning at 11:00 remains available if other bookings and outages permit. The resident sees the affected interval and reason beside the corresponding shift. They can decline an affected offer, keep their current booking, or accept an available replacement. An accepted assignment needs a separate rescheduling proposal and resident consent. The operator can confirm hours actually worked.
 
 After the equipment returns to service, POST `{"action":"restore","reason":"Passed pressure test"}` to the same URL with a fresh command key. Restoration lifts that outage's entire hold. Another overlapping report still applies. To inspect reports and restoration reasons, GET `/v1/work-capacity-days/{equipment_uuid}/{YYYY-MM-DD}/outages` with the operator credential. A null `restoration_reason` identifies an open report. Each report covers a window within one declared UTC day. Record another day separately for a longer interruption.
+
+
+### Operator work calendar
+
+For a quick look, run `cargo run --locked -- preview`, sign in with the printed demo password and choose **Work calendar**. Compare the technician and the test bench on 4–5 December 2026. On the second day the technician is free at 14:00 UTC, while an inspection keeps the machine unavailable until 15:00.
+
+For live data, open **Sign in → Open the work calendar** on the loopback service, or visit `/operator/calendar`. Enter the starting date and the installation operator key. The seven-day view lists up to 48 resource-days per page. Adjust the page field for more results. Free intervals include only declared hours. Refresh the calendar after booking, consent or restoration to see the resulting windows.
+
+To exercise both roles on a disposable database, run:
+
+```sh
+cargo build --locked
+export PG_BIN=/opt/homebrew/opt/postgresql@16/bin
+python3 scripts/work_offer_demo.py --serve --next-day
+```
+
+Open the printed operator and resident addresses in separate tabs. Use the operator key for the calendar and the resident keys for the statement and decision. Compare both dates before and after the decision. Press Enter in the terminal to continue settlement. Run `python3 scripts/work_offer_demo.py --check` to verify the workflow automatically.
