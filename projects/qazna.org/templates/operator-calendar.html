@@ -13,7 +13,7 @@
 {% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
 {% if loaded %}
 {% if days.is_empty() %}<p>No declared resource windows on this page for the selected dates.</p>{% endif %}
-{% if !days.is_empty() %}<div class="cal-key" aria-label="Timeline legend"><span class="k-off">Outside window</span><span class="k-free">Free</span><span class="k-held">Booked or proposed</span><span class="k-outage">Outage</span></div>{% endif %}
+{% if !days.is_empty() %}<div class="cal-key" aria-label="Timeline legend"><span class="k-off">Outside window</span><span class="k-free">Available time</span><span class="k-held">Booked or proposed</span><span class="k-outage">Outage</span></div>{% endif %}
 {% if !demo %}<datalist id="calendar-machines">{% for (id, label) in machines %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</datalist>{% endif %}
 {% for day in days %}<section><h2><time datetime="{{ day.date }}">{{ day.date }}</time></h2>
 <div class="calendar-grid">{% for r in day.resources %}<article class="panel">
@@ -21,6 +21,7 @@
 <div class="cal-track" aria-hidden="true">
 <svg viewBox="0 0 24 2" preserveAspectRatio="none" focusable="false"><rect width="24" height="2" class="cal-off"/>
 <rect x="{{ r.opens }}" width="{{ r.closes - r.opens }}" height="2" class="cal-window"/>
+{% for item in r.events.0 %}{% if item.status == "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" height="2" class="cal-outage"/>{% endif %}{% endfor %}
 {% for item in r.events.0 %}{% if item.status != "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" height="2" class="cal-booked"/>{% endif %}{% endfor %}
 {% for item in r.events.0 %}{% if item.status == "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" y="1" height="1" class="cal-outage"/>{% endif %}{% endfor %}
 </svg><div><span>00:00</span><span>12:00</span><span>24:00</span></div></div>
@@ -36,7 +37,7 @@
 <button class="secondary">Find available starts</button></fieldset></form></details>
 {% endif %}{% endif %}</li>
 {% endfor %}</ul>{% endif %}
-{% let free = r.free() %}<p class="cal-free"><strong>Free</strong> · {% if free.is_empty() %}No free time{% else %}{{ free|join(", ") }}{% endif %}</p>
+{% let free = r.free() %}<p class="cal-free"><strong>Available time</strong> · {% if free.is_empty() %}No free time{% else %}{{ free|join(", ") }}{% endif %}</p>
 <details><summary>Resource ID</summary><code>{{ r.resource_ref }}</code></details>
 </article>{% endfor %}</div></section>{% endfor %}
 {% if more %}<p>More resource windows follow. Select page {{ selection.page + 1 }} above.</p>{% endif %}

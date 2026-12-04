@@ -1394,7 +1394,7 @@ After the equipment returns to service, POST `{"action":"restore","reason":"Pass
 
 ### Operator work calendar
 
-For a quick look, run `cargo run --locked -- preview`, sign in with the printed demo password and choose **Work calendar**. Compare the technician and the test bench on 4–5 December 2026. On the second day the technician is free at 14:00 UTC, while an inspection keeps the machine unavailable until 15:00.
+For a quick look, run `cargo run --locked -- preview`, sign in with the printed demo password and choose **Work calendar**. Compare the technician and the test bench on 4–5 December 2026. On the second day the technician is free at 14:00 UTC, while an inspection keeps the machine unavailable until 15:00. Bookings appear in dark green and outages in red. On the bench timeline, 12:00–14:00 shows both bands where the booking and inspection overlap; 14:00–15:00 is solid red.
 
 For live data, open **Sign in → Open the work calendar** on the loopback service, or visit `/operator/calendar`. Enter the starting date and the installation operator key. The seven-day view lists up to 48 resource-days per page. Adjust the page field for more results. Free intervals include only declared hours. Refresh the calendar after booking, consent or restoration to see the resulting windows.
 
