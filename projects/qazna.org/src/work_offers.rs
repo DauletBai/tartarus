@@ -317,6 +317,8 @@ fn calendar_error(error: sqlx::Error) -> LedgerError {
 pub(crate) enum ShiftChange {
     Propose {
         expected_generation: i64,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        target_period: Option<String>,
         start_hour: i32,
         equipment_ref: Option<Uuid>,
         reason: String,
@@ -342,11 +344,15 @@ pub(crate) async fn change_shift(
     let (generation, state) = match change {
         ShiftChange::Propose {
             expected_generation,
+            target_period,
             start_hour,
             equipment_ref,
             reason,
         } => {
-            if expected_generation < 0
+            if target_period
+                .as_deref()
+                .is_some_and(|day| !valid_period(day))
+                || expected_generation < 0
                 || !(0..24).contains(&start_hour)
                 || !valid_text(&reason, 500)
                 || equipment_ref.is_some_and(|id| id.is_nil())
@@ -358,14 +364,15 @@ pub(crate) async fn change_shift(
                 .ok_or(LedgerError::Overflow)?;
             // Only an existing scheduled assignment can be moved.
             let written = sqlx::query(
-                "INSERT INTO shift_changes(work_ref,generation,start_hour,equipment_ref,reason)
-                 SELECT work_ref,$2,$3,$4,$5 FROM work_offer_schedules WHERE work_ref=$1",
+                "INSERT INTO shift_changes(work_ref,generation,start_hour,equipment_ref,reason,target_period)
+                 SELECT work_ref,$2,$3,$4,$5,$6::text::date FROM work_offer_schedules WHERE work_ref=$1",
             )
             .bind(id)
             .bind(generation)
             .bind(start_hour)
             .bind(equipment_ref)
             .bind(reason)
+            .bind(target_period)
             .execute(&mut *tx)
             .await
             .map_err(calendar_error)?

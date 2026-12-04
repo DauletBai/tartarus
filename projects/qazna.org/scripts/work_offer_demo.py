@@ -1,7 +1,7 @@
 """Exercise the funded work offer through the local Rust service and a disposable database."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import os
 from pathlib import Path
@@ -35,7 +35,99 @@ def grant(client, resident, scope, expires_on=None):
     return key
 
 
-def run(url, interactive, reschedule=False):
+def cross_date_trial(client, offer, machine, statement, decision, interactive):
+    call = client.request
+    original = offer['period']
+    target = (date.fromisoformat(original) + timedelta(days=1)).isoformat()
+    work = offer['work_ref']
+    path = f'/v1/work-offers/{work}/shift-changes'
+    change = dict(action='propose', expected_generation=0, start_hour=8, equipment_ref=machine,
+                  target_period=target, reason='Move inspection to the following day')
+    treasury = call('/v1/accounts/' + TREASURY)
+    assert treasury['reserved'] == '150'
+
+    def view(day):
+        status, html = form(client,'/resident/statement',period=day,key=statement)
+        assert status == 200
+        return html
+
+    def decide(generation, choice):
+        return form(client,'/resident/work-offers/decision',work_ref=work,key=decision,
+                    generation=generation,decision=choice)[0]
+
+    def trial_booking(day, expected):
+        probe = dict(offer,description='Calendar availability check',work_ref=uid(),period=day,schedule=dict(start_hour=8,equipment_ref=machine))
+        call('/v1/work-offers',probe,expected=expected)
+        if expected == 200:
+            call(f"/v1/work-offers/{probe['work_ref']}/resolve",dict(action='withdraw'))
+
+    for kind, resource in [('equipment',machine),('specialist',offer['resident'])]:
+        if not interactive:
+            call(path,change,expected=409)
+        call('/v1/work-capacity-days',dict(kind=kind,resource_ref=resource,period=target,
+             label='Inspection bench' if kind=='equipment' else 'Pump technician',start_hour=8,end_hour=20))
+    if not interactive:
+        call(path,dict(change,target_period='2026-02-30'),expected=400)
+        call(path,dict(change,start_hour=21),expected=409)
+        call(path,change)
+        assert decide(1,'decline') == 200
+        trial_booking(target,200)
+        trial_booking(original,409)
+        change['expected_generation'] = 1
+    receipt = call(path,change,key='next-day-offer')
+    generation = receipt['generation']
+    assert call(path,change,key='next-day-offer') == receipt
+    for day in (original,target):
+        page = view(day)
+        assert all(x in page for x in ('Proposed shift', original+' · 08:00', target+' · 08:00'))
+        trial_booking(day,409)
+    assert call('/v1/accounts/' + TREASURY) == treasury
+    if interactive:
+        print(f'Open {client.base}/resident/statement\nOriginal date (UTC): {original}\nProposed date (UTC): {target}'
+              f'\nStatement key: {statement}\nPersonal work decision key: {decision}',flush=True)
+        input('Compare the dated bookings, accept or keep your shift, then press Enter: ')
+        if 'Proposed shift' in view(original):
+            print('No decision recorded. Both calendar holds remain in this trial.')
+            return
+        chosen = target if offer['description'] in view(target) else original
+    else:
+        outage = '/v1/equipment-outages/' + uid()
+        affected = call(outage,dict(action='report',equipment_ref=machine,period=target,
+                        start_hour=8,end_hour=10,reason='Inspection overlap'))
+        assert affected['affected_at_report'] == [work] and decide(generation,'accept') == 409
+        assert view(original).count('Equipment unavailable') == 1
+        call(outage,dict(action='restore',reason='Inspection finished'))
+        assert decide(generation,'accept') == decide(generation,'accept') == 200
+        chosen = target
+        trial_booking(original,200)
+        trial_booking(target,409)
+        # Omitted target on the next proposal uses the newly accepted date.
+        followup = dict(change,expected_generation=generation,start_hour=12)
+        del followup['target_period']
+        call(path,followup)
+        assert target+' · 12:00' in view(target)
+        call(path,dict(action='withdraw', generation=generation+1))
+    other = original if chosen == target else target
+    if chosen == target:
+        assert 'Moved to another date' in view(original) and offer['description']+' · '+target in view(original)
+    else:
+        assert offer['description'] not in view(target)
+    assert call('/v1/accounts/' + TREASURY) == treasury
+    confirmation = dict(work_ref=work,resident=offer['resident'],units_per_hour='25',hours=6,
+                        expected_revision=0,confirmation_ref=uid())
+    call('/v1/work-accruals',dict(confirmation,period=other),expected=409)
+    call('/v1/work-accruals',dict(confirmation,period=chosen))
+    assert call('/v1/work-payments',dict(work_ref=work,revision=1))['paid'] == '150'
+    call(f'/v1/work-offers/{work}/resolve',dict(action='close'))
+    assert 'Earned 150 · Paid 150' in view(chosen) and 'Earned 150 · Paid 150' not in view(other)
+    assert '<strong>100</strong> units' in view(original) and '<strong>100</strong> units' not in view(target)
+    assert call('/v1/accounts/' + TREASURY)['reserved'] == '0'
+    print(f'Work recorded on {chosen}: 150 paid once. Original daily provision: 100.',flush=True)
+    if interactive:
+        input('Reopen the chosen date to see the payment. Press Enter to stop: ')
+
+
+def run(url, interactive, reschedule=False, next_day=False):
     registrar = 'qr_' + secrets.token_hex(32)
     fingerprint = hashlib.sha256(registrar.encode()).hexdigest()
     pg_bin = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@16/bin'))
@@ -97,7 +189,7 @@ def run(url, interactive, reschedule=False):
         assert '08:00–14:00 UTC' in view() and 'Mobile pump test bench' in view()
         confirm(4, 0, expected=409)
         assert choose(statement, 'accept') == 403
-        if not interactive:
+        if not interactive and not next_day:
             outage = uid()
             history = f'/v1/work-capacity-days/{machine}/{day}/outages'
             report(outage, machine, 9, 11, role='observer', expected=403)
@@ -128,7 +220,7 @@ def run(url, interactive, reschedule=False):
                                         acceptance_ref=uid()), role='registrar')
             other_key = grant(client, other, 'work_decision')
             assert choose(other_key, 'accept') == 403
-        if interactive and not reschedule:
+        if interactive and not (reschedule or next_day):
             print(f'Open {client.base}/resident/statement\nDate (UTC): {day}\nStatement key: {statement}\n'
                   f'Personal work decision key: {decision}', flush=True)
             input('View the offer and accept or decline in the browser, then press Enter here: ')
@@ -144,6 +236,9 @@ def run(url, interactive, reschedule=False):
         assert choose(decision, 'accept') == 200
         assert choose(decision, 'decline') == 409
         call(f'/v1/work-offers/{assignment}/resolve', dict(action='withdraw'), expected=409)
+        if next_day:
+            cross_date_trial(client, offer, machine, statement, decision, interactive)
+            return
         if not interactive or reschedule:
             alternate = uid()
             calendar('equipment', alternate, 'Reserve pump test bench', 8, 22)
@@ -352,16 +447,21 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true', help='run the HTTP and accounting checks')
     mode.add_argument('--serve', action='store_true', help='inspect and decide an offer in your browser')
-    parser.add_argument('--reschedule', action='store_true', help='start the browser demo with a proposed replacement shift')
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument('--next-day', action='store_true', help='compare shifts on two UTC dates')
+    scenario.add_argument('--reschedule', action='store_true', help='start the browser demo with a proposed replacement shift')
     args = parser.parse_args()
-    if args.reschedule and not args.serve:
-        parser.error('--reschedule is an interactive --serve option')
+    if (args.reschedule or args.next_day) and not args.serve:
+        parser.error('select --serve to use an interactive scenario')
     if not __debug__:
         parser.error('run with Python assertions enabled')
     if not (ROOT / 'target/debug/qazna').is_file():
         parser.error('build the service with cargo build --locked first')
     with isolated_database() as url:
-        run(url, args.serve, args.reschedule)
+        run(url, args.serve, args.reschedule, args.next_day)
+    if args.check:
+        with isolated_database() as url:
+            run(url, False, next_day=True)
 
 
 if __name__ == '__main__':

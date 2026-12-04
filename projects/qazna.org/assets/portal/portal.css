@@ -195,7 +195,7 @@ dd { margin: 0; padding-left: .5rem; text-align: right; font-weight: 650; font-v
 .pyramid th { text-align:center; }
 .pyramid tbody th { font-size:.74rem; font-weight:600; white-space:nowrap; }
 .pyramid td { width:44%; text-align:center; white-space:nowrap; font-size:.77rem; }
-.pyramid svg { width:clamp(.5rem,48%,13rem); height:.62rem; margin:0 .4rem; vertical-align:middle; fill:#cc6666; }
+.pyramid svg { width:clamp(.5rem,48%,13rem); height:.62rem; margin:0 .4rem; vertical-align:middle; fill:#ff4040bb; }
 .pyramid td:first-child svg { transform:scaleX(-1); fill:var(--red); }
 .pyramid th, .pyramid td { padding:.12rem 0; }
 .pyramid td:first-child { text-align:right; }

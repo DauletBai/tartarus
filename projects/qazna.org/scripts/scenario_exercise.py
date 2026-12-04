@@ -79,8 +79,9 @@ def prepare_work_payment(url):
         offer = dict(terms, work_ref=uid(), units_per_hour='10', max_hours=2, description='Inspect the pump')
         machine = uid()
         for kind, resource in [('specialist', resident), ('equipment', machine)]:
-            call('/v1/work-capacity-days', dict(kind=kind, resource_ref=resource, label='Inspection shift',
-                 period=offer['period'], start_hour=8, end_hour=16))
+            for day in (offer['period'],'2026-12-04'):
+                call('/v1/work-capacity-days', dict(kind=kind, resource_ref=resource, label='Inspection shift',
+                     period=day, start_hour=8, end_hour=16))
         offer['schedule'] = dict(start_hour=9, equipment_ref=machine)
         assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
         movable = dict(offer, work_ref=uid(), schedule=dict(start_hour=11, equipment_ref=machine))
@@ -89,10 +90,10 @@ def prepare_work_payment(url):
         assert form(client, '/resident/work-offers/decision', key=decision,
                     work_ref=movable['work_ref'], decision='accept')[0] == 200
         call(f"/v1/work-offers/{movable['work_ref']}/shift-changes", dict(action='propose',
-             expected_generation=0, start_hour=14, equipment_ref=machine, reason='Bench changeover'))
+             expected_generation=0,target_period='2026-12-04',start_hour=14,equipment_ref=machine,reason='Bench changeover'))
         outage = uid()
         affected = call('/v1/equipment-outages/' + outage, dict(action='report',equipment_ref=machine,
-                        period=offer['period'],start_hour=15,end_hour=16,reason='Pressure test due'))
+                        period='2026-12-04',start_hour=15,end_hour=16,reason='Pressure test due'))
         assert affected['affected_at_report'] == [movable['work_ref']]
     return dict(outage=outage,resident=resident, first=first, second=second, receipt=receipt, offer=offer,
                 movable=movable, decision=decision)
@@ -191,7 +192,7 @@ def resume_restored(url, reference):
         call(f"/v1/work-offers/{competing['work_ref']}/resolve", dict(action='withdraw'))
         movable = wage['movable']
         before_choice = call(treasury_path)
-        competing = dict(movable, work_ref=uid(), schedule=dict(start_hour=14))
+        competing = dict(movable, work_ref=uid(), period='2026-12-04', schedule=dict(start_hour=14))
         assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
         assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
                     work_ref=movable['work_ref'], decision='accept')[0] == 409
@@ -200,10 +201,10 @@ def resume_restored(url, reference):
                     work_ref=movable['work_ref'], decision='accept')[0] == 200
         assert call(treasury_path) == before_choice
         # The original hours can be booked after the restored change is accepted.
-        freed = dict(competing, schedule=movable['schedule'])
+        freed = dict(competing, period=movable['period'], schedule=movable['schedule'])
         assert call('/v1/work-offers', freed)['reserved'] == '20'
         call(f"/v1/work-offers/{freed['work_ref']}/resolve", dict(action='withdraw'))
-        print('Restored shift proposal accepted with one pay reserve', flush=True)
+        print('Restored next-day shift accepted with one pay reserve', flush=True)
         print('Restored outstanding offer replayed and withdrawn under runtime role', flush=True)
         print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']

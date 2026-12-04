@@ -1257,7 +1257,7 @@ Two participating desks share a PostgreSQL transaction boundary here. The instal
 
 ## Private daily statement
 
-Apply migrations through 0024 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+Apply migrations through 0025 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
 
 GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All sections and the authorization check share one read-only database snapshot.
 
@@ -1356,7 +1356,7 @@ The operator calls `POST /v1/work-offers/{work_ref}/shift-changes` with an opera
 {"action":"propose","expected_generation":0,"start_hour":12,"equipment_ref":"73ec1500-3cc4-4249-91ac-05e14ac1c825","reason":"Maintenance on the original bench"}
 ```
 
-The response identifies the proposal generation, starting at 1. Use the last issued generation when proposing a subsequent change. Specify the complete equipment requirement, including the existing machine if retaining it. Omission or null means a person-only shift. A changed slot can overlap the same assignment. Other assignments must fit around both alternatives until a decision is recorded. The date (UTC), specialist, duration, rate and funded amount stay fixed.
+The response identifies the proposal generation, starting at 1. Use the last issued generation when proposing a subsequent change. Specify the complete equipment requirement, including the existing machine if retaining it. Omission or null means a person-only shift. A changed slot can overlap the same assignment. Other assignments must fit around both alternatives until a decision is recorded. An optional `target_period` sets the new UTC date. When omitted the proposal uses the currently agreed date, including after an earlier move. The specialist, duration, rate and funded amount stay fixed.
 
 | Event | Calendar result | Financial result |
 | --- | --- | --- |
@@ -1366,6 +1366,18 @@ The response identifies the proposal generation, starting at 1. Use the last iss
 | First hours recorded before a decision | Pending proposal expires, current slot kept | Confirmed earnings use the original reserve |
 
 The personal decision form sends the work reference, proposal generation, choice and current decision key. A statement key permits reading both schedules. To withdraw an unanswered change, the operator uses the same API route with `{"action":"withdraw","generation":1}`. Stale decisions return HTTP 409. Retries of a completed command return its original receipt. No further change is permitted after any hours confirmation. Calendar holds represent commitments; a maintenance reason alone does not mark a machine unavailable to unrelated work.
+
+### Moving work to another date
+
+From the project directory, run `cargo build --locked` and `python3 scripts/work_offer_demo.py --serve --next-day` with PostgreSQL 16 available. Open the printed resident statement address. Enter either printed date and the statement key. Compare the two dates, use the personal decision key for your choice, then press Enter in the terminal to simulate six confirmed hours and their payment. Reopen the agreed date to see the 150 units of earnings. The original day's 100-unit living provision remains on its own statement.
+
+Use the [shift change endpoint](#changing-an-accepted-shift) with the destination date. For example, to move a six-hour shift to 08:00 on 5 December:
+
+```json
+{"action":"propose","expected_generation":0,"target_period":"2026-12-05","start_hour":8,"equipment_ref":"73ec1500-3cc4-4249-91ac-05e14ac1c825","reason":"Inspection moved to the following day"}
+```
+
+Declare the specialist and any required equipment for the destination day first. Outages on that day also apply when the resident accepts. Both dates show the pending choice and protect their slots. After acceptance, a previous date points to the current date. Submit `period` on `POST /v1/work-accruals` using the agreed work date. Earnings and settlement appear once on that date. A declined or withdrawn proposal releases only its alternative. Each proposed shift must fit within one UTC day; multi-day work remains outside this workflow.
 
 ### Reporting an equipment outage
 

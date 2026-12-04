@@ -131,7 +131,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT outage_ref FROM open_equipment_outages LIMIT 0")
+        sqlx::query("SELECT target_period FROM shift_changes LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

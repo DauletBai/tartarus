@@ -113,6 +113,8 @@ python3 scripts/work_offer_demo.py --serve --reschedule
 
 Open the address printed after **Open** and enter the printed date and statement key. The technician's current bench needs inspection from 09:00 to 11:00 UTC. Compare the current shift with the replacement on a reserve bench. Enter the separate work decision key to choose a shift. Press Enter in the terminal to simulate release after inspection and payment. The treasury holds 150 units once across both options. To repeat the scenario automatically, use `python3 scripts/work_offer_demo.py --check`. [Outage reporting and recovery](docs/development.md#reporting-an-equipment-outage).
 
+To compare the same job on two different days, run `python3 scripts/work_offer_demo.py --serve --next-day`. The resident can review the offer from either day's statement. Accepting moves the calendar booking and the work payment to the agreed work date. Daily living provision stays on its original date. [Try a next-day shift](docs/development.md#moving-work-to-another-date).
+
 The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks

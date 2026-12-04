@@ -100,7 +100,7 @@ pub(crate) async fn confirm_hours(
     // One atomic insert. Concurrent corrections based on the same revision contend on the PK.
     let inserted = sqlx::query(
         "INSERT INTO resident_work_hours(work_ref,revision,hours,confirmation_ref)
-        SELECT work_ref,$2,$3,$4 FROM resident_work_terms t
+        SELECT work_ref,$2,$3,$4 FROM effective_work_terms t
         WHERE work_ref=$1 AND resident=$5 AND period=$6::text::date AND units_per_hour=$7
           AND coalesce((SELECT max(revision) FROM resident_work_hours WHERE work_ref=t.work_ref),0)=$8
         ON CONFLICT DO NOTHING")
@@ -160,6 +160,7 @@ struct Statement {
     needs: Vec<(String, String, i64)>,
     allocations: Vec<(String, i64)>,
     offers: Vec<crate::work_offers::OfferLine>,
+    moved: Vec<(String, String)>,
     work: Vec<WorkPosition>,
     earnings: i128,
     provision: i128,
@@ -230,25 +231,38 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     .fetch_all(&mut *tx)
     .await?;
     let offers = sqlx::query_as(
-        "SELECT o.*, s.start_hour, s.equipment_label, lpad(s.start_hour::text,2,'0') || ':00–'
+        "SELECT o.*, s.start_hour, s.equipment_label, s.period::text || ' · ' || lpad(s.start_hour::text,2,'0') || ':00–'
          || lpad(s.end_hour::text,2,'0') || ':00 UTC' AS shift,
          (SELECT string_agg(lpad(x.start_hour::text,2,'0') || ':00–' || lpad(x.end_hour::text,2,'0') || ':00 UTC · ' || x.reason, '; ' ORDER BY x.start_hour,x.outage_ref)
-          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=s.equipment_ref AND x.period=o.period
+          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=s.equipment_ref AND x.period=s.period
           AND x.start_hour<s.end_hour AND x.end_hour>s.start_hour) AS current_outage,
          (SELECT string_agg(lpad(x.start_hour::text,2,'0') || ':00–' || lpad(x.end_hour::text,2,'0') || ':00 UTC · ' || x.reason, '; ' ORDER BY x.start_hour,x.outage_ref)
-          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=c.equipment_ref AND x.period=o.period
+          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=c.equipment_ref AND x.period=c.period
           AND x.start_hour<c.end_hour AND x.end_hour>c.start_hour) AS proposed_outage,
          c.generation AS proposal_generation,c.start_hour AS proposal_start,
          CASE WHEN c.generation IS NULL AND latest.generation IS NOT NULL
               THEN coalesce(latest.decision,'expired when work hours were recorded') END AS last_change,
          c.equipment_label AS proposal_equipment,c.reason AS proposal_reason,
-         lpad(c.start_hour::text,2,'0') || ':00–' || lpad(c.end_hour::text,2,'0') || ':00 UTC' AS proposal_shift
+         c.period::text || ' · ' || lpad(c.start_hour::text,2,'0') || ':00–' || lpad(c.end_hour::text,2,'0') || ':00 UTC' AS proposal_shift
          FROM work_offer_positions o LEFT JOIN pending_shift_changes c USING(work_ref)
          LEFT JOIN scheduled_work s USING(work_ref)
          LEFT JOIN LATERAL (SELECT sc.generation,d.decision FROM shift_changes sc
              LEFT JOIN shift_change_decisions d USING(work_ref,generation)
              WHERE sc.work_ref=o.work_ref ORDER BY sc.generation DESC LIMIT 1) latest ON true
-         WHERE o.resident=$1 AND o.period=$2::text::date ORDER BY s.start_hour, o.work_ref",
+         WHERE o.resident=$1 AND (coalesce(s.period,o.period)=$2::text::date OR c.period=$2::text::date) ORDER BY s.start_hour, o.work_ref",
+    )
+    .bind(resident)
+    .bind(period)
+    .fetch_all(&mut *tx)
+    .await?;
+    let moved: Vec<(String, String)> = sqlx::query_as(
+        "SELECT o.description,s.period::text FROM scheduled_work s JOIN work_offers o USING(work_ref)
+         JOIN resident_work_terms t USING(work_ref)
+         WHERE t.resident=$1 AND s.period<>$2::text::date
+           AND (t.period=$2::text::date OR EXISTS (SELECT 1 FROM shift_changes c
+             JOIN shift_change_decisions d USING(work_ref,generation) WHERE c.work_ref=s.work_ref
+             AND d.decision='accepted' AND c.target_period=$2::text::date))
+         ORDER BY s.period,o.description,s.work_ref",
     )
     .bind(resident)
     .bind(period)
@@ -285,6 +299,7 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
         allocations,
         work,
         offers,
+        moved,
         earnings,
         receipts,
     })

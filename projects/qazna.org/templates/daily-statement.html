@@ -38,6 +38,9 @@
 <div class="offer-actions"><button class="primary" type="submit" name="decision" value="accept"{% if offer.proposed_outage.is_some() || (offer.proposal_generation.is_none() && offer.current_outage.is_some()) %} disabled{% endif %}>{% if offer.proposal_generation.is_some() %}Accept new shift{% else %}Accept offer{% endif %}</button>
 <button class="secondary" type="submit" name="decision" value="decline">{% if offer.proposal_generation.is_some() %}Keep current shift{% else %}Decline offer{% endif %}</button></div></form>{% endif %}
 </article>{% endfor %}</section>{% endif %}
+{% if !moved.is_empty() %}<section class="panel"><h2>Moved to another date</h2><ul>
+{% for (description,day) in moved %}<li>{{ description }} · {{ day }} UTC</li>{% endfor %}
+</ul></section>{% endif %}
 <section class="panel"><h2>Earned for confirmed work</h2>
 {% if work.is_empty() %}<p>No confirmed hours recorded for this date.</p>{% else %}
 <ul>{% for w in work %}<li>{{ w.hours }} h × {{ w.units_per_hour }} units per hour · Assignment {{ w.work_ref }} · Revision {{ w.revision }}

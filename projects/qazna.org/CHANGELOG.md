@@ -1,5 +1,11 @@
 # Qazna changelog
 
+## Resident-approved moves across UTC dates — 4 December 2026
+
+- Compare both dates on either daily statement before deciding. Each date holds its own specialist and machine slots until consent.
+- Confirm hours and see earnings on the agreed work date. Preserve the original living allocation and a single treasury pay reserve.
+- Try the next-day browser scenario with `python3 scripts/work_offer_demo.py --serve --next-day`.
+
 ## Equipment outages — 4 December 2026
 
 - Record a machine inspection or failure against its declared working day. The operator receives affected assignment references and can inspect report and restoration history.
