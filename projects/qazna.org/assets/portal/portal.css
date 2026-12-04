@@ -282,3 +282,8 @@ dd { margin: 0; padding-left: .5rem; text-align: right; font-weight: 650; font-v
 .cal-window, .k-free { fill:var(--available); --swatch:var(--available); }
 .cal-booked, .k-held { fill:var(--held); --swatch:var(--held); }
 .cal-outage, .k-outage { fill:var(--outage); --swatch:var(--outage); }
+
+.slot-action { flex-basis:100%; }
+.slot-action summary { color:var(--red); cursor:pointer; }
+.slot-action fieldset { margin:.6rem 0; }
+.slot-action input[type=text], .calendar-filter input[type=text] { width:100%; min-width:0; min-height:var(--control-height); padding:.65rem .75rem; border:1px solid #959595; border-radius:var(--control-radius); font:inherit; }

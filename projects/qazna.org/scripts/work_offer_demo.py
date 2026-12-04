@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import os
+from html.parser import HTMLParser
 from pathlib import Path
 import secrets
 import subprocess
@@ -166,7 +167,121 @@ def cross_date_trial(client, offer, machine, statement, decision, interactive):
         input('Reopen the chosen date to see the payment. Press Enter to stop: ')
 
 
-def run(url, interactive, reschedule=False, next_day=False):
+class SlotForm(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.hidden = {}
+        self.starts = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == 'input' and fields.get('type') == 'hidden':
+            self.hidden[fields['name']] = fields['value']
+        if tag == 'option':
+            self.starts.append(int(fields['value']))
+
+
+def planner_trial(client, offer, machine, statement, decision, interactive):
+    day = offer['period']
+    target = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    call = client.request
+    key = client.tokens['operator']
+    alternate = uid()
+    for kind, ref, label, opening, closing in (
+        ('specialist', offer['resident'], 'Pump technician', 7, 22),
+        ('equipment', machine, 'Mobile pump test bench', 8, 21),
+        ('equipment', alternate, 'Reserve pump test bench', 10, 20),
+    ):
+        call('/v1/work-capacity-days',dict(kind=kind,resource_ref=ref,period=target,
+             label=label,start_hour=opening,end_hour=closing))
+    def outage(start, end):
+        route = '/v1/equipment-outages/' + uid()
+        call(route,dict(action='report',equipment_ref=machine,period=target,
+                        start_hour=start,end_hour=end,reason='Scheduled inspection'))
+        return route
+    outage(8,15)
+    if interactive:
+        print(f'Operator calendar: {client.base}/operator/calendar\nOriginal date: {day}\n'
+              f'Proposed date: {target}\nOperator key: {key}\n'
+              f'Resident statement: {client.base}/resident/statement\nStatement key: {statement}\n'
+              f'Personal decision key: {decision}', flush=True)
+        input('Find a start from the accepted specialist shift and propose it. Review it as the resident. Press Enter to stop: ')
+        return
+
+    def calendar():
+        status, html = form(client,'/operator/calendar',key=key,start=day,page=1)
+        assert status == 200 and key not in html
+        return html
+
+    def search(selected_day=target, selected_machine='', credential=key, expected=200):
+        status, html = form(client,'/operator/calendar/slots',key=credential,work_ref=offer['work_ref'],
+                            day=selected_day,machine=selected_machine)
+        assert status == expected and credential not in html
+        return SlotForm(html)
+
+    def submit(fields, credential=key, expected=200):
+        status, html = form(client,'/operator/calendar/proposals',key=credential,**fields)
+        assert status == expected and credential not in html
+        return html
+
+    balance = call('/v1/accounts/' + TREASURY)
+    assert 'Plan a shift change' in calendar()
+    search(credential=client.tokens['observer'],expected=403)
+    search(selected_machine='invalid',expected=400)
+    assert not search(selected_machine=uid()).starts
+    assert not search(selected_day='2000-01-01').starts
+    assert search(selected_day=day).starts == list(range(9,17))
+    assert search(selected_machine=alternate).starts == list(range(10,15))
+    # An unrelated specialist commitment leaves too little continuous time on the alternate machine.
+    probe = dict(offer,work_ref=uid(),period=target,max_hours=2,schedule=dict(start_hour=14))
+    call('/v1/work-offers',probe)
+    assert not search(selected_machine=alternate).starts
+    call('/v1/work-offers/'+probe['work_ref']+'/resolve',dict(action='withdraw'))
+    options = search()
+    assert options.starts == [15] and options.hidden['machine'] == machine
+    proposal = dict(options.hidden,start=15,reason='Use the test bench after inspection')
+    submit(proposal,credential=client.tokens['observer'],expected=403)
+    stale = outage(16,17)
+    assert 'Time no longer available' in submit(proposal,expected=409)
+    assert not search().starts
+    call(stale,dict(action='restore',reason='Inspection completed'))
+    assert search().starts == [15]
+    assert 'Proposal recorded' in submit(proposal)
+    assert submit(proposal) == submit(proposal)
+    assert 'Plan a shift change' not in calendar()
+    search(expected=409)
+    assert call('/v1/accounts/' + TREASURY) == balance
+    status, html = form(client,'/resident/statement',key=statement,period=target)
+    assert status == 200 and target+' · 15:00–21:00 UTC' in html and proposal['reason'] in html
+    choice = dict(work_ref=offer['work_ref'],generation=1,decision='accept')
+    assert form(client,'/resident/work-offers/decision',key=decision,**choice)[0] == 200
+    submit(dict(proposal,request_id=uid()),expected=409)
+    call('/v1/work-accruals',dict(work_ref=offer['work_ref'],resident=offer['resident'],
+         period=target,hours=6,units_per_hour='25',expected_revision=0,confirmation_ref=uid()))
+    assert call('/v1/work-payments',dict(work_ref=offer['work_ref'],revision=1))['paid'] == '150'
+    search(expected=409)
+    # A shift without a machine can keep that arrangement or propose a specific replacement.
+    solo = dict(offer,work_ref=uid(),max_hours=1,schedule=dict(start_hour=7))
+    call('/v1/work-offers',solo)
+    assert form(client,'/resident/work-offers/decision',key=decision,work_ref=solo['work_ref'],decision='accept')[0] == 200
+    def solo_options(machine_id):
+        status, html = form(client,'/operator/calendar/slots',key=key,work_ref=solo['work_ref'],
+                            day=target,machine=machine_id)
+        assert status == 200
+        return SlotForm(html)
+    alone = solo_options('')
+    assert 7 in alone.starts and 'machine' not in alone.hidden
+    alternative = solo_options(alternate)
+    assert alternative.hidden['machine'] == alternate and alternative.starts == list(range(10,15))
+    submit(dict(alternative.hidden,start=10,reason='Use the reserve bench'))
+    assert form(client,'/resident/work-offers/decision',key=decision,work_ref=solo['work_ref'],
+                generation=1,decision='decline')[0] == 200
+    assert solo_options('').starts == alone.starts
+    print('PASS: calendar slot selection, stale availability, consent and single funded payment.')
+
+
+def run(url, interactive, reschedule=False, next_day=False, plan_shift=False):
     registrar = 'qr_' + secrets.token_hex(32)
     fingerprint = hashlib.sha256(registrar.encode()).hexdigest()
     pg_bin = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@16/bin'))
@@ -228,7 +343,7 @@ def run(url, interactive, reschedule=False, next_day=False):
         assert '08:00–14:00 UTC' in view() and 'Mobile pump test bench' in view()
         confirm(4, 0, expected=409)
         assert choose(statement, 'accept') == 403
-        if not interactive and not next_day:
+        if not interactive and not (next_day or plan_shift):
             outage = uid()
             history = f'/v1/work-capacity-days/{machine}/{day}/outages'
             report(outage, machine, 9, 11, role='observer', expected=403)
@@ -259,7 +374,7 @@ def run(url, interactive, reschedule=False, next_day=False):
                                         acceptance_ref=uid()), role='registrar')
             other_key = grant(client, other, 'work_decision')
             assert choose(other_key, 'accept') == 403
-        if interactive and not (reschedule or next_day):
+        if interactive and not (reschedule or next_day or plan_shift):
             print(f'Open {client.base}/resident/statement\nDate (UTC): {day}\nStatement key: {statement}\n'
                   f'Personal work decision key: {decision}', flush=True)
             input('View the offer and accept or decline in the browser, then press Enter here: ')
@@ -275,6 +390,9 @@ def run(url, interactive, reschedule=False, next_day=False):
         assert choose(decision, 'accept') == 200
         assert choose(decision, 'decline') == 409
         call(f'/v1/work-offers/{assignment}/resolve', dict(action='withdraw'), expected=409)
+        if plan_shift:
+            planner_trial(client, offer, machine, statement, decision, interactive)
+            return
         if next_day:
             cross_date_trial(client, offer, machine, statement, decision, interactive)
             return
@@ -487,20 +605,23 @@ def main():
     mode.add_argument('--check', action='store_true', help='run the HTTP and accounting checks')
     mode.add_argument('--serve', action='store_true', help='inspect and decide an offer in your browser')
     scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument('--plan-shift', action='store_true', help='prepare a proposal from the operator calendar')
     scenario.add_argument('--next-day', action='store_true', help='compare shifts on two UTC dates')
     scenario.add_argument('--reschedule', action='store_true', help='start the browser demo with a proposed replacement shift')
     args = parser.parse_args()
-    if (args.reschedule or args.next_day) and not args.serve:
+    if (args.reschedule or args.next_day or args.plan_shift) and not args.serve:
         parser.error('select --serve to use an interactive scenario')
     if not __debug__:
         parser.error('run with Python assertions enabled')
     if not (ROOT / 'target/debug/qazna').is_file():
         parser.error('build the service with cargo build --locked first')
     with isolated_database() as url:
-        run(url, args.serve, args.reschedule, args.next_day)
+        run(url, args.serve, args.reschedule, args.next_day, args.plan_shift)
     if args.check:
         with isolated_database() as url:
             run(url, False, next_day=True)
+        with isolated_database() as url:
+            run(url, False, plan_shift=True)
 
 
 if __name__ == '__main__':

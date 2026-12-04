@@ -13,6 +13,7 @@
 {% if loaded %}
 {% if days.is_empty() %}<p>No declared resource windows on this page for the selected dates.</p>{% endif %}
 {% if !days.is_empty() %}<div class="cal-key" aria-label="Timeline legend"><span class="k-off">Outside window</span><span class="k-free">Free</span><span class="k-held">Booked or proposed</span><span class="k-outage">Outage</span></div>{% endif %}
+{% if !demo %}<datalist id="calendar-machines">{% for (id, label) in machines %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</datalist>{% endif %}
 {% for day in days %}<section><h2><time datetime="{{ day.date }}">{{ day.date }}</time></h2>
 <div class="calendar-grid">{% for r in day.resources %}<article class="panel">
 <p class="byline">{{ r.kind }}</p><h3>{{ r.label }}</h3><p>Declared window · {{ r.window() }} UTC</p>
@@ -23,7 +24,16 @@
 {% for item in r.events.0 %}{% if item.status == "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" y="1" height="1" class="cal-outage"/>{% endif %}{% endfor %}
 </svg><div><span>00:00</span><span>12:00</span><span>24:00</span></div></div>
 {% if !r.events.0.is_empty() %}<ul class="calendar-events">{% for item in r.events.0 %}
-<li><time>{{ item.interval() }}</time><span><strong>{{ item.status }}</strong> · {{ item.detail }}</span></li>
+<li><time>{{ item.interval() }}</time><span><strong>{{ item.status }}</strong> · {{ item.detail }}</span>
+{% if r.kind == "specialist" %}{% if let Some(work) = item.movable %}
+<details class="slot-action"><summary>Plan a shift change</summary>
+<form method="post" action="/operator/calendar/slots" autocomplete="off"><fieldset>
+<input type="hidden" name="work_ref" value="{{ work }}">
+<label>Proposed UTC date <input type="date" name="day" value="{{ r.day }}" required></label>
+<label>Alternative equipment ID (optional) <input type="text" list="calendar-machines" name="machine" placeholder="Use assigned equipment" spellcheck="false"></label>
+<label>Operator key <input type="password" name="key" required autocomplete="off"></label>
+<button class="secondary">Find available starts</button></fieldset></form></details>
+{% endif %}{% endif %}</li>
 {% endfor %}</ul>{% endif %}
 {% let free = r.free() %}<p class="cal-free"><strong>Free</strong> · {% if free.is_empty() %}No free time{% else %}{{ free|join(", ") }}{% endif %}</p>
 <details><summary>Resource ID</summary><code>{{ r.resource_ref }}</code></details>

@@ -334,11 +334,21 @@ pub(crate) async fn change_shift(
     headers: HeaderMap,
     Json(change): Json<ShiftChange>,
 ) -> Result<Json<Value>, LedgerError> {
-    let key = command_key(&headers)?;
+    Ok(Json(
+        record_shift_change(&ledger, id, command_key(&headers)?, change).await?,
+    ))
+}
+
+pub(crate) async fn record_shift_change(
+    ledger: &Ledger,
+    id: Uuid,
+    key: &str,
+    change: ShiftChange,
+) -> Result<Value, LedgerError> {
     let payload = json!({"shift_change":change,"work_ref":id});
     let (mut tx, replay) = ledger.start(key, &payload).await?;
     if let Some(result) = replay {
-        return Ok(Json(result));
+        return Ok(result);
     }
     lock_offer(&mut tx, id).await?;
     let (generation, state) = match change {
@@ -387,15 +397,13 @@ pub(crate) async fn change_shift(
             (generation, "withdrawn")
         }
     };
-    Ok(Json(
-        finish(
-            tx,
-            key,
-            &payload,
-            json!({"work_ref":id,"generation":generation,"state":state}),
-        )
-        .await?,
-    ))
+    finish(
+        tx,
+        key,
+        &payload,
+        json!({"work_ref":id,"generation":generation,"state":state}),
+    )
+    .await
 }
 
 async fn decide_shift(

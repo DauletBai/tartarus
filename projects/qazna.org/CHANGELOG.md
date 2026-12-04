@@ -1,5 +1,11 @@
 # Qazna changelog
 
+## Preparing shift proposals in the work calendar — 4 December 2026
+
+- Select an accepted specialist shift, a UTC date and an optional replacement machine. The planner lists starts that fit the full shift within both resource windows.
+- Send the reason and chosen time to the resident's statement. Submission checks current bookings and outages again and reuses the funded assignment.
+- Run the two-role browser exercise with `python3 scripts/work_offer_demo.py --serve --plan-shift`.
+
 ## Operator work calendar — 4 December 2026
 
 - Compare specialist and equipment windows across seven UTC dates in the live portal and the administrator preview.

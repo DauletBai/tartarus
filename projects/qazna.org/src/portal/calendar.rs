@@ -55,6 +55,7 @@ struct Event {
     ends: i32,
     status: String,
     detail: String,
+    movable: Option<Uuid>,
 }
 
 impl Event {
@@ -63,7 +64,7 @@ impl Event {
     }
 }
 
-fn interval(start: i32, end: i32) -> String {
+pub(super) fn interval(start: i32, end: i32) -> String {
     format!("{start:02}:00–{end:02}:00")
 }
 
@@ -100,6 +101,7 @@ struct Calendar {
     selection: Selection,
     loaded: bool,
     days: Vec<Day>,
+    machines: std::collections::BTreeMap<Uuid, String>,
     more: bool,
     message: &'static str,
 }
@@ -114,6 +116,12 @@ fn render(
     let loaded = resources.is_some();
     let rows = resources.unwrap_or_default();
     let more = rows.len() > PAGE_SIZE;
+    let machines = rows
+        .iter()
+        .take(PAGE_SIZE)
+        .filter(|r| r.kind == "equipment")
+        .map(|r| (r.resource_ref, r.label.clone()))
+        .collect();
     let mut days: Vec<Day> = Vec::new();
     for resource in rows.into_iter().take(PAGE_SIZE) {
         if let Some(day) = days.last_mut().filter(|d| d.date == resource.day) {
@@ -131,6 +139,7 @@ fn render(
             demo,
             selection,
             loaded,
+            machines,
             days,
             more,
             message,
@@ -236,6 +245,7 @@ pub(super) async fn preview(Query(query): Query<DemoQuery>) -> Response {
                 ends: 14,
                 status: status.into(),
                 detail: "Service the irrigation pump".into(),
+                movable: None,
             }];
             if kind == "equipment" && status == "Proposed" {
                 events.push(Event {
@@ -243,6 +253,7 @@ pub(super) async fn preview(Query(query): Query<DemoQuery>) -> Response {
                     ends: 15,
                     status: "Outage".into(),
                     detail: "Pressure gauge inspection".into(),
+                    movable: None,
                 });
             }
             rows.push(Resource {

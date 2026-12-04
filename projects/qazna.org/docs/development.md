@@ -1407,3 +1407,12 @@ python3 scripts/work_offer_demo.py --serve --next-day
 ```
 
 Open the printed operator and resident addresses in separate tabs. Use the operator key for the calendar and the resident keys for the statement and decision. Compare both dates before and after the decision. Press Enter in the terminal to continue settlement. Run `python3 scripts/work_offer_demo.py --check` to verify the workflow automatically.
+
+
+#### Preparing a shift change in the live calendar
+
+Run `python3 scripts/work_offer_demo.py --serve --plan-shift` after the build above. The terminal prints the calendar address, dates and temporary keys. Open the calendar with the operator key and the original date. In the specialist card, expand **Plan a shift change** and choose the proposed date. Keep the equipment field empty to retain the assigned machine, or choose a replacement by ID. The suggestions list machines on the displayed calendar page. A known ID from another page also works.
+
+Choose **Find available starts**. In this exercise the technician is available from 07:00 to 22:00 UTC, the assigned bench from 08:00 to 21:00, and its inspection lasts until 15:00. The only six-hour option on that bench is 15:00–21:00. Choose it, enter a reason and confirm with the operator key. The search itself makes no reservation. If another booking or outage intervenes, refresh the calendar and search again.
+
+In the resident statement, enter either affected date and the statement key. The resident sees the reason and both shifts, and uses the personal decision key to accept or keep the current shift. The original pay reserve covers either outcome. The standalone administrator preview shows the fixed example; the interactive exercise uses live records in a disposable database.
