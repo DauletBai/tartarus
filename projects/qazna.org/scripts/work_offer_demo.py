@@ -35,7 +35,7 @@ def grant(client, resident, scope, expires_on=None):
     return key
 
 
-def run(url, interactive):
+def run(url, interactive, reschedule=False):
     registrar = 'qr_' + secrets.token_hex(32)
     fingerprint = hashlib.sha256(registrar.encode()).hexdigest()
     pg_bin = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@16/bin'))
@@ -99,8 +99,9 @@ def run(url, interactive):
             other = uid()
             call('/v1/membership', dict(action='enroll', resident=other, accepted_rules='qazna-standing-v1',
                                         acceptance_ref=uid()), role='registrar')
-            assert choose(grant(client, other, 'work_decision'), 'accept') == 403
-        if interactive:
+            other_key = grant(client, other, 'work_decision')
+            assert choose(other_key, 'accept') == 403
+        if interactive and not reschedule:
             print(f'Open {client.base}/resident/statement\nDate (UTC): {day}\nStatement key: {statement}\n'
                   f'Personal work decision key: {decision}', flush=True)
             input('View the offer and accept or decline in the browser, then press Enter here: ')
@@ -116,8 +117,81 @@ def run(url, interactive):
         assert choose(decision, 'accept') == 200
         assert choose(decision, 'decline') == 409
         call(f'/v1/work-offers/{assignment}/resolve', dict(action='withdraw'), expected=409)
+        if not interactive or reschedule:
+            alternate = uid()
+            calendar('equipment', alternate, 'Reserve pump test bench', 8, 22)
+            path = f'/v1/work-offers/{assignment}/shift-changes'
+            def propose(generation, start=12, equipment=alternate, expected=200, key=None):
+                return call(path, dict(action='propose', expected_generation=generation, start_hour=start,
+                            equipment_ref=equipment, reason='Maintenance on the original bench'), key=key, expected=expected)
+
+            def respond(generation, choice, credential=decision):
+                return form(client, '/resident/work-offers/decision', work_ref=assignment,
+                            key=credential, decision=choice, generation=generation)[0]
+
+            def probe(start, expected, who=resident, equipment=None):
+                slot = dict(start_hour=start, equipment_ref=equipment)
+                offer_ref = uid()
+                result = call('/v1/work-offers', dict(offer, work_ref=offer_ref, resident=who,
+                              max_hours=1, schedule=slot), expected=expected)
+                if expected == 200:
+                    call(f'/v1/work-offers/{offer_ref}/resolve', dict(action='withdraw'))
+                return result
+
+            receipt = propose(0,key='move-shift')
+            assert propose(0,key='move-shift') == receipt and receipt['generation'] == 1
+            assert all(item in view() for item in ('08:00–14:00 UTC','12:00–18:00 UTC','Reserve pump test bench',
+                                                   'Accept new shift','Keep current shift'))
+            accounts(900,150,100)
+            if interactive:
+                print(f'Open {client.base}/resident/statement\nDate (UTC): {day}\nStatement key: {statement}\n'
+                      f'Personal work decision key: {decision}', flush=True)
+                input('Review both schedules and accept or keep the current shift. Then press Enter: ')
+                if 'Accept new shift' in view():
+                    print('The proposal is still pending. Ending this disposable session.')
+                    return
+                print('Current booking: ' + ('12:00–18:00' if '12:00–18:00 UTC' in view() else '08:00–14:00') + ' UTC.')
+            else:
+                assert respond(1,'accept',statement) == 403
+                assert respond(1,'accept',representative) == 403
+                assert respond(1,'accept',other_key) == 403
+                assert 'specialist_unavailable' in probe(16,409)
+                assert 'equipment_unavailable' in probe(16,409,other,alternate)
+                assert respond(1,'decline') == respond(1,'decline') == 200
+                assert respond(1,'accept') == 409 and 'Last shift change · declined' in view()
+                probe(16,200)
+                assert 'specialist_unavailable' in probe(9,409)
+                assert 'shift_change_conflict' in propose(0,expected=409)
+                propose(1)
+                call(path,dict(action='withdraw',generation=2))
+                assert respond(2,'accept') == 409 and 'Last shift change · withdrawn' in view()
+                assert 'equipment_unavailable' in propose(2,equipment=uid(),expected=409)
+                propose(2)
+                assert respond(3,'accept') == respond(3,'accept') == 200
+                assert '08:00–14:00 UTC' not in view() and '12:00–18:00 UTC' in view()
+                probe(9,200)
+                assert 'equipment_unavailable' in probe(16,409,other,alternate)
+                accounts(900,150,100)
+                propose(3,8,machine)
+                assert respond(4,'accept') == 200
+                # Two simultaneous proposals based on the same generation have one winner.
+                def race(start):
+                    try:
+                        return propose(4,start=start)['generation']
+                    except AssertionError as error:
+                        route,status,_,body = error.args[0]
+                        assert route == path and status == 409 and 'shift_change_conflict' in body
+                        return None
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    assert [g for g in pool.map(race,(12,13)) if g] == [5]
+            accounts(900,150,100)
         confirm(7, 0, expected=409)
         confirm(4, 0)
+        if not interactive:
+            assert respond(5,'accept') == 409 and 'Proposed shift' not in view()
+            probe(16,200)
+            assert 'shift_change_conflict' in propose(5,expected=409)
+            print('PASS: resident consent, stale decisions, concurrent proposals and single funded reserve.')
         accounts(900, 150, 100)
         call('/v1/work-reserves', dict(work_ref=assignment, revision=1), expected=409)
         call(f'/v1/work-offers/{assignment}/resolve', dict(action='close'), expected=409)
@@ -215,13 +289,16 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true', help='run the HTTP and accounting checks')
     mode.add_argument('--serve', action='store_true', help='inspect and decide an offer in your browser')
+    parser.add_argument('--reschedule', action='store_true', help='start the browser demo with a proposed replacement shift')
     args = parser.parse_args()
+    if args.reschedule and not args.serve:
+        parser.error('--reschedule is an interactive --serve option')
     if not __debug__:
         parser.error('run with Python assertions enabled')
     if not (ROOT / 'target/debug/qazna').is_file():
         parser.error('build the service with cargo build --locked first')
     with isolated_database() as url:
-        run(url, args.serve)
+        run(url, args.serve, args.reschedule)
 
 
 if __name__ == '__main__':

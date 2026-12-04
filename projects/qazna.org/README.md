@@ -103,6 +103,8 @@ A daily statement keeps quantities in their original units. Correcting four work
 
 To try a funded job offer, run `cargo build --locked` and `python3 scripts/work_offer_demo.py --serve` with PostgreSQL 16 available. The terminal prints a local statement address and two temporary keys. The daily statement groups provision, earnings and payments in a summary above two columns. The work card shows the shift on a 24-hour UTC timeline, the booked equipment and the protected pay. The service exercises a six-hour pump inspection with one technician and one shared test bench. [Instructions and accounting example](docs/development.md#funding-a-work-offer).
 
+To try a change to an accepted shift, run `python3 scripts/work_offer_demo.py --serve --reschedule`. The statement compares the current hours and machine with the proposed replacement. The resident chooses which booking applies. Both options share one pay reserve. [Shift changes](docs/development.md#changing-an-accepted-shift).
+
 The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks

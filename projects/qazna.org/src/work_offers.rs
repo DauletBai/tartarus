@@ -186,14 +186,7 @@ pub(crate) async fn create(
         .bind(schedule.equipment_ref)
         .execute(&mut *tx)
         .await
-        .map_err(|error| {
-            match error.as_database_error().and_then(|e| e.code()).as_deref() {
-                Some("QW001") => LedgerError::SpecialistUnavailable,
-                Some("QW002") => LedgerError::EquipmentUnavailable,
-                Some("QW003") => LedgerError::WorkConflict,
-                _ => LedgerError::Database(error),
-            }
-        })?;
+        .map_err(calendar_error)?;
     }
     Ok(Json(
         finish(
@@ -204,6 +197,113 @@ pub(crate) async fn create(
         )
         .await?,
     ))
+}
+
+fn calendar_error(error: sqlx::Error) -> LedgerError {
+    match error.as_database_error().and_then(|e| e.code()).as_deref() {
+        Some("QW001") => LedgerError::SpecialistUnavailable,
+        Some("QW002") => LedgerError::EquipmentUnavailable,
+        Some("QW003") => LedgerError::WorkConflict,
+        Some("QW004") => LedgerError::ShiftChangeConflict,
+        _ => LedgerError::Database(error),
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum ShiftChange {
+    Propose {
+        expected_generation: i64,
+        start_hour: i32,
+        equipment_ref: Option<Uuid>,
+        reason: String,
+    },
+    Withdraw {
+        generation: i64,
+    },
+}
+
+pub(crate) async fn change_shift(
+    State(ledger): State<Ledger>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(change): Json<ShiftChange>,
+) -> Result<Json<Value>, LedgerError> {
+    let key = command_key(&headers)?;
+    let payload = json!({"shift_change":change,"work_ref":id});
+    let (mut tx, replay) = ledger.start(key, &payload).await?;
+    if let Some(result) = replay {
+        return Ok(Json(result));
+    }
+    lock_offer(&mut tx, id).await?;
+    let (generation, state) = match change {
+        ShiftChange::Propose {
+            expected_generation,
+            start_hour,
+            equipment_ref,
+            reason,
+        } => {
+            if expected_generation < 0
+                || !(0..24).contains(&start_hour)
+                || !valid_text(&reason, 500)
+                || equipment_ref.is_some_and(|id| id.is_nil())
+            {
+                return Err(LedgerError::Invalid("invalid shift change terms"));
+            }
+            let generation = expected_generation
+                .checked_add(1)
+                .ok_or(LedgerError::Overflow)?;
+            // Only an existing scheduled assignment can be moved.
+            let written = sqlx::query(
+                "INSERT INTO shift_changes(work_ref,generation,start_hour,equipment_ref,reason)
+                 SELECT work_ref,$2,$3,$4,$5 FROM work_offer_schedules WHERE work_ref=$1",
+            )
+            .bind(id)
+            .bind(generation)
+            .bind(start_hour)
+            .bind(equipment_ref)
+            .bind(reason)
+            .execute(&mut *tx)
+            .await
+            .map_err(calendar_error)?
+            .rows_affected();
+            if written == 0 {
+                return Err(LedgerError::ShiftChangeConflict);
+            }
+            (generation, "pending")
+        }
+        ShiftChange::Withdraw { generation } => {
+            decide_shift(&mut tx, id, generation, "withdrawn").await?;
+            (generation, "withdrawn")
+        }
+    };
+    Ok(Json(
+        finish(
+            tx,
+            key,
+            &payload,
+            json!({"work_ref":id,"generation":generation,"state":state}),
+        )
+        .await?,
+    ))
+}
+
+async fn decide_shift(
+    tx: &mut Tx<'_>,
+    id: Uuid,
+    generation: i64,
+    decision: &str,
+) -> Result<(), LedgerError> {
+    sqlx::query(
+        "INSERT INTO shift_change_decisions(work_ref,generation,decision) VALUES ($1,$2,$3)",
+    )
+    .bind(id)
+    .bind(generation)
+    .bind(decision)
+    .execute(&mut **tx)
+    .await
+    .map_err(calendar_error)?;
+    Ok(())
 }
 
 async fn lock_offer(tx: &mut Tx<'_>, id: Uuid) -> Result<(), LedgerError> {
@@ -279,6 +379,7 @@ pub(crate) struct Decision {
     work_ref: Uuid,
     key: String,
     decision: Choice,
+    generation: Option<i64>,
 }
 
 #[derive(Template)]
@@ -292,6 +393,18 @@ pub(crate) async fn decide(
     Form(request): Form<Decision>,
 ) -> Response {
     let (status, message) = match record_choice(&ledger, request).await {
+        Ok("shift_accepted") => (
+            StatusCode::OK,
+            "Your shift has moved. The new time and equipment are booked. Your agreed pay is unchanged.",
+        ),
+        Ok("shift_declined") => (
+            StatusCode::OK,
+            "You kept your current shift. The proposed time and equipment have been released.",
+        ),
+        Err(LedgerError::ShiftChangeConflict) => (
+            StatusCode::CONFLICT,
+            "This proposal is no longer open. Reopen your daily statement for the current schedule.",
+        ),
         Ok("accepted") => (StatusCode::OK, "You accepted the funded offer."),
         Ok(_) => (
             StatusCode::OK,
@@ -325,9 +438,23 @@ async fn record_choice(ledger: &Ledger, request: Decision) -> Result<&'static st
         Choice::Accept => "accepted",
         Choice::Decline => "declined",
     };
-    let key = format!("offer:{resident}:{}:{state}", request.work_ref);
-    let payload =
-        json!({"resident_offer_choice":state,"resident":resident,"work_ref":request.work_ref});
+    let (key, payload, response) = if let Some(generation) = request.generation {
+        (
+            format!("shift:{resident}:{}:{generation}:{state}", request.work_ref),
+            json!({"shift_choice":state,"generation":generation,"work_ref":request.work_ref,"resident":resident}),
+            if state == "accepted" {
+                "shift_accepted"
+            } else {
+                "shift_declined"
+            },
+        )
+    } else {
+        (
+            format!("offer:{resident}:{}:{state}", request.work_ref),
+            json!({"resident_offer_choice":state,"resident":resident,"work_ref":request.work_ref}),
+            state,
+        )
+    };
     let (mut tx, replay) = ledger.start(&key, &payload).await?;
     // Serialize with registrar key replacement, then recheck even on retries.
     sqlx::query("SELECT resident FROM resident_enrollments WHERE resident=$1 FOR UPDATE")
@@ -343,7 +470,7 @@ async fn record_choice(ledger: &Ledger, request: Decision) -> Result<&'static st
         return Err(LedgerError::AccessDenied);
     }
     if replay.is_some() {
-        return Ok(state);
+        return Ok(response);
     }
     let owns: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM resident_work_terms WHERE work_ref=$1 AND resident=$2)",
@@ -356,20 +483,24 @@ async fn record_choice(ledger: &Ledger, request: Decision) -> Result<&'static st
         return Err(LedgerError::AccessDenied);
     }
     lock_offer(&mut tx, request.work_ref).await?;
-    let inserted = sqlx::query(
-        "INSERT INTO work_offer_decisions SELECT work_ref,$2 FROM work_offer_positions
+    if let Some(generation) = request.generation {
+        decide_shift(&mut tx, request.work_ref, generation, state).await?;
+    } else {
+        let inserted = sqlx::query(
+            "INSERT INTO work_offer_decisions SELECT work_ref,$2 FROM work_offer_positions
          WHERE work_ref=$1 AND state='offered'",
-    )
-    .bind(request.work_ref)
-    .bind(state)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
-    if inserted != 1 {
-        return Err(LedgerError::WorkConflict);
+        )
+        .bind(request.work_ref)
+        .bind(state)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+        if inserted != 1 {
+            return Err(LedgerError::WorkConflict);
+        }
     }
     finish(tx, &key, &payload, json!({"state":state})).await?;
-    Ok(state)
+    Ok(response)
 }
 
 #[derive(sqlx::FromRow)]
@@ -383,5 +514,11 @@ pub(crate) struct OfferLine {
     pub shift: Option<String>,
     pub start_hour: Option<i32>,
     pub equipment_label: Option<String>,
+    pub proposal_generation: Option<i64>,
+    pub last_change: Option<String>,
+    pub proposal_start: Option<i32>,
+    pub proposal_shift: Option<String>,
+    pub proposal_equipment: Option<String>,
+    pub proposal_reason: Option<String>,
     pub state: String,
 }

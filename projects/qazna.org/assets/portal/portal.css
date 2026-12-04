@@ -29,7 +29,7 @@ a:hover { text-decoration-thickness: 2px; }
 nav a { padding-block: .75rem; font-size: .94rem; font-weight: 600; }
 .home { margin-block: auto; text-align: center; padding: 1.5rem 1rem 2.8rem; }
 .instrument { position: relative; display: grid; place-items: center; isolation: isolate; width: min(100%, 64rem); margin: 0 auto 1.8rem; padding-block: 1.85rem; }
-.emblem { display: grid; place-items: center; width: clamp(10rem, 23vw, 14.5rem); aspect-ratio: 1; background: #fbfbfc; position: relative; }
+.emblem { display: grid; place-items: center; width: clamp(10rem, 23vw, 14.5rem); aspect-ratio: 1; background: #f5f5f5; position: relative; }
 .emblem img { width: 79%; }
 .trace { position: absolute; z-index: -1; width: 100%; height: 4.4rem; overflow: hidden; fill: none; }
 .trace-pulse { stroke: #db0000; stroke-width: 2.5; }
@@ -53,9 +53,9 @@ h1 { font-size: clamp(2.8rem, 7vw, 5.8rem); line-height: 1.03; letter-spacing: -
 .actions { justify-content: center; gap: .8rem; margin-top: 1.6rem; flex-wrap: wrap; }
 .primary, .secondary { display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; border: 1px solid var(--red); border-radius: .4rem; padding: .7rem 1.35rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .primary { background: var(--red); color: white; }
-.primary:hover { background: #db0000; }
+.primary:hover { background: #cc0000; box-shadow: 0 3px 9px rgba(45, 45, 45, 0.1); }
 .secondary { background: white; color: var(--red); border-color: #d5b7bd; }
-.secondary:hover { background: #fff4f5; }
+.secondary:hover { background: #fff4f5; border-color: #cc0000; box-shadow: 0 3px 9px rgba(45, 45, 45, 0.1); }
 footer { margin-top: auto; border-top: 1px solid var(--rule); min-height: 3.8rem; padding-block: .85rem; background: #ffffff; color: #5f5f5f; font-size: .875rem; flex-wrap: wrap; }
 .sheet { width: min(100%, 48rem); margin: auto; padding: 2.5rem 1.25rem 3rem; }
 .compact { max-width: 31rem; }
@@ -239,3 +239,6 @@ dd { margin: 0; padding-left: .5rem; text-align: right; font-weight: 650; font-v
   .day-totals { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
   .day-totals section:first-child { grid-column:1/-1; }
 }
+
+.shift-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.7rem; }
+.shift-comparison h4 { margin:0 0 .4rem; color:#56555e; }

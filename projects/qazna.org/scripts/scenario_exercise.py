@@ -61,7 +61,9 @@ def prepare_work_payment(url):
                     f"INSERT INTO membership_registrars VALUES ('AA',decode('{fingerprint}','hex'))"],
                    check=True, stdout=subprocess.DEVNULL)
     resident, assignment = uid(), uid()
-    with server(url, registrar) as call:
+    from work_offer_demo import form, grant
+    with server_client(url, registrar) as client:
+        call = client.request
         call('/v1/membership', dict(action='enroll', resident=resident, accepted_rules='qazna-standing-v1',
                                     acceptance_ref=uid()), role='registrar')
         terms = dict(work_ref=assignment, resident=resident, period='2026-12-03', units_per_hour='25')
@@ -79,7 +81,15 @@ def prepare_work_payment(url):
                  period=offer['period'], start_hour=8, end_hour=16))
         offer['schedule'] = dict(start_hour=9, equipment_ref=machine)
         assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
-    return dict(resident=resident, first=first, second=second, receipt=receipt, offer=offer)
+        movable = dict(offer, work_ref=uid(), schedule=dict(start_hour=11, equipment_ref=machine))
+        call('/v1/work-offers', movable)
+        decision = grant(client, resident, 'work_decision')
+        assert form(client, '/resident/work-offers/decision', key=decision,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 200
+        call(f"/v1/work-offers/{movable['work_ref']}/shift-changes", dict(action='propose',
+             expected_generation=0, start_hour=14, equipment_ref=machine, reason='Bench changeover'))
+    return dict(resident=resident, first=first, second=second, receipt=receipt, offer=offer,
+                movable=movable, decision=decision)
 
 
 def populate_and_restart(url):
@@ -153,7 +163,9 @@ def populate_and_restart(url):
 
 def resume_restored(url, reference):
     path, expected = reference['path'], reference['pending']
-    with server(url) as call:
+    from work_offer_demo import form
+    with server_client(url) as client:
+        call = client.request
         wage = reference['wage']
         assert call('/v1/work-payments', wage['first'], key='recovery-first-wage') == wage['receipt']
         assert call('/v1/accounts/' + wage['resident'])['balance'] == '100'
@@ -171,6 +183,18 @@ def resume_restored(url, reference):
         assert int(before['reserved']) - int(after['reserved']) == 20 and after['balance'] == before['balance']
         assert call('/v1/work-offers', competing)['reserved'] == '20'
         call(f"/v1/work-offers/{competing['work_ref']}/resolve", dict(action='withdraw'))
+        movable = wage['movable']
+        before_choice = call(treasury_path)
+        competing = dict(movable, work_ref=uid(), schedule=dict(start_hour=14))
+        assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
+        assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 200
+        assert call(treasury_path) == before_choice
+        # The original hours can be booked after the restored change is accepted.
+        freed = dict(competing, schedule=movable['schedule'])
+        assert call('/v1/work-offers', freed)['reserved'] == '20'
+        call(f"/v1/work-offers/{freed['work_ref']}/resolve", dict(action='withdraw'))
+        print('Restored shift proposal accepted with one pay reserve', flush=True)
         print('Restored outstanding offer replayed and withdrawn under runtime role', flush=True)
         print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']

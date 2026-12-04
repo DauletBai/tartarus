@@ -18,6 +18,8 @@ pub enum LedgerError {
     MembershipConflict,
     #[error("work terms, revision or confirmation reference conflict")]
     WorkConflict,
+    #[error("shift proposal is stale or work has already started")]
+    ShiftChangeConflict,
     #[error("reserve the outstanding earnings for this work revision first")]
     WorkReserveRequired,
     #[error("account already exists")]
@@ -125,7 +127,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT resident FROM scheduled_work LIMIT 0")
+        sqlx::query("SELECT resident FROM pending_shift_changes LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

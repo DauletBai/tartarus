@@ -1,5 +1,11 @@
 # Qazna changelog
 
+## Resident-approved shift changes — 4 December 2026
+
+- Compare a replacement shift with the current booking and choose a time and machine with a personal decision key. The treasury holds pay once throughout.
+- Preserve proposed, accepted, declined and withdrawn generations across restart. Recording hours ends an unanswered proposal.
+- Keep the portal emblem background and button hover styles selected by the author.
+
 ## Dated work shifts — 4 December 2026
 
 - Book a specialist and optional individual machine in the same transaction as the offer budget. Detect overlapping shifts and preserve completed work in the calendar.

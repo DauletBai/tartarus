@@ -1257,7 +1257,7 @@ Two participating desks share a PostgreSQL transaction boundary here. The instal
 
 ## Private daily statement
 
-Apply migrations through 0022 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+Apply migrations through 0023 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
 
 GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All sections and the authorization check share one read-only database snapshot.
 
@@ -1343,4 +1343,26 @@ An operator declares a dated window using `POST /v1/work-capacity-days`. The JSO
 
 Add `"schedule":{"start_hour":8,"equipment_ref":"<machine UUID>"}` to the offer body. Its existing `period` and `max_hours` define the work date and shift duration. Omit `equipment_ref` for a person-only shift. An offer for six hours starting at 08:00 occupies [08:00, 14:00). A second shift may start at 14:00. If either calendar is missing, too short or already booked, the entire offer rolls back. HTTP 409 distinguishes `specialist_unavailable`, `equipment_unavailable` and `insufficient_funds`. Exact command retries preserve the original booking and receipt.
 
-Declining or withdrawing an open offer releases its time slots and pay reserve. A completed assignment retains its original time slot in the historical calendar even when fewer hours were paid. A statement for an older or unscheduled offer explicitly shows that no calendar booking is available. The current calendar supports whole UTC hours, one declared window per resource per day and one optional machine per shift. Availability reflects the operator’s declaration. Qualification checks, maintenance changes and a mutually agreed replacement shift are separate work.
+Declining or withdrawing an open offer releases its time slots and pay reserve. A completed assignment retains its last agreed time slot in the historical calendar even when fewer hours were paid. A statement for an older or unscheduled offer explicitly shows that no calendar booking is available. The current calendar supports whole UTC hours, one declared window per resource per day and one optional machine per shift. Availability reflects the operator’s declaration. A resident can agree to a replacement shift as described below. Equipment condition and qualifications require separate evidence.
+
+
+### Changing an accepted shift
+
+Run `python3 scripts/work_offer_demo.py --serve --reschedule` after building the service. The demo starts with an accepted six-hour booking. Open the printed statement address, enter its UTC date and statement key, then compare the original test bench at 08:00–14:00 with the reserve bench at 12:00–18:00. The second key authorizes **Accept new shift** or **Keep current shift**. Press Enter in the terminal to continue through payment.
+
+The operator calls `POST /v1/work-offers/{work_ref}/shift-changes` with an operator credential and an idempotency key. An example body follows.
+
+```json
+{"action":"propose","expected_generation":0,"start_hour":12,"equipment_ref":"73ec1500-3cc4-4249-91ac-05e14ac1c825","reason":"Maintenance on the original bench"}
+```
+
+The response identifies the proposal generation, starting at 1. Use the last issued generation when proposing a subsequent change. Specify the complete equipment requirement, including the existing machine if retaining it. Omission or null means a person-only shift. A changed slot can overlap the same assignment. Other assignments must fit around both alternatives until a decision is recorded. The date (UTC), specialist, duration, rate and funded amount stay fixed.
+
+| Event | Calendar result | Financial result |
+| --- | --- | --- |
+| Operator proposes a feasible alternative | Both alternatives held for the same assignment | One original pay reserve |
+| Resident accepts | New slot booked, previous slot released | Same rate and reserve |
+| Resident declines or operator withdraws | Current slot kept, alternative released | Same rate and reserve |
+| First hours recorded before a decision | Pending proposal expires, current slot kept | Confirmed earnings use the original reserve |
+
+The personal decision form sends the work reference, proposal generation, choice and current decision key. A statement key permits reading both schedules. To withdraw an unanswered change, the operator uses the same API route with `{"action":"withdraw","generation":1}`. Stale decisions return HTTP 409. Retries of a completed command return its original receipt. No further change is permitted after any hours confirmation. Calendar holds represent commitments; a maintenance reason alone does not mark a machine unavailable to unrelated work.

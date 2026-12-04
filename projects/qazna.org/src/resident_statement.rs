@@ -231,8 +231,17 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     .await?;
     let offers = sqlx::query_as(
         "SELECT o.*, s.start_hour, s.equipment_label, lpad(s.start_hour::text,2,'0') || ':00–'
-         || lpad(s.end_hour::text,2,'0') || ':00 UTC' AS shift FROM work_offer_positions o
+         || lpad(s.end_hour::text,2,'0') || ':00 UTC' AS shift,
+         c.generation AS proposal_generation,c.start_hour AS proposal_start,
+         CASE WHEN c.generation IS NULL AND latest.generation IS NOT NULL
+              THEN coalesce(latest.decision,'expired when work hours were recorded') END AS last_change,
+         c.equipment_label AS proposal_equipment,c.reason AS proposal_reason,
+         lpad(c.start_hour::text,2,'0') || ':00–' || lpad(c.end_hour::text,2,'0') || ':00 UTC' AS proposal_shift
+         FROM work_offer_positions o LEFT JOIN pending_shift_changes c USING(work_ref)
          LEFT JOIN scheduled_work s USING(work_ref)
+         LEFT JOIN LATERAL (SELECT sc.generation,d.decision FROM shift_changes sc
+             LEFT JOIN shift_change_decisions d USING(work_ref,generation)
+             WHERE sc.work_ref=o.work_ref ORDER BY sc.generation DESC LIMIT 1) latest ON true
          WHERE o.resident=$1 AND o.period=$2::text::date ORDER BY s.start_hour, o.work_ref",
     )
     .bind(resident)
