@@ -44,7 +44,7 @@ def run(url, interactive, reschedule=False):
                    check=True, stdout=subprocess.DEVNULL)
     resident, assignment = uid(), uid()
     day = datetime.now(timezone.utc).date().isoformat()
-    with server_client(url, registrar) as client:
+    with server_client(url, registrar, observer=True) as client:
         call = client.request
         call('/v1/membership', dict(action='enroll', resident=resident, accepted_rules='qazna-standing-v1',
              acceptance_ref=uid()), role='registrar')
@@ -65,6 +65,13 @@ def run(url, interactive, reschedule=False):
         scheduled = dict(offer, schedule=schedule)
         assert call('/v1/work-offers', scheduled, key='publish')['reserved'] == '150'
         assert call('/v1/work-offers', scheduled, key='publish')['reserved'] == '150'
+
+        def report(outage, equipment, start, end, **options):
+            return call('/v1/equipment-outages/' + outage, dict(action='report', equipment_ref=equipment,
+                        period=day, start_hour=start, end_hour=end, reason='Pressure gauge inspection'), **options)
+
+        def restore(outage, **options):
+            return call('/v1/equipment-outages/' + outage, dict(action='restore', reason='Bench released after inspection'), **options)
 
         def accounts(balance, reserved, own):
             treasury = call('/v1/accounts/' + TREASURY)
@@ -91,6 +98,26 @@ def run(url, interactive, reschedule=False):
         confirm(4, 0, expected=409)
         assert choose(statement, 'accept') == 403
         if not interactive:
+            outage = uid()
+            history = f'/v1/work-capacity-days/{machine}/{day}/outages'
+            report(outage, machine, 9, 11, role='observer', expected=403)
+            call(history,role='observer',expected=403)
+            assert 'outage_conflict' in report(outage,machine,7,9,expected=409)
+            assert 'invalid_request' in report(outage,machine,9,9,expected=400)
+            affected = report(outage,machine,9,11,key='equipment-down')
+            assert affected['affected_at_report'] == [assignment]
+            assert report(outage,machine,9,11,key='equipment-down') == affected
+            assert choose(decision,'accept') == 409 and 'Equipment unavailable' in view()
+            overlap = uid()
+            report(overlap,machine,10,12)
+            restore(outage,key='equipment-up')
+            assert restore(outage,key='equipment-up')['state'] == 'restored'
+            assert 'outage_conflict' in restore(outage,expected=409)
+            assert choose(decision,'accept') == 409
+            restore(overlap)
+            assert len(call(history)['outages']) == 2
+            assert all(row['restoration_reason'] for row in call(history)['outages'])
+            accounts(900,150,100)
             expires = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
             representative = grant(client, resident, 'representative_statement', expires)
             status, html = form(client, '/resident/statement', key=representative, period=day)
@@ -138,6 +165,9 @@ def run(url, interactive, reschedule=False):
                     call(f'/v1/work-offers/{offer_ref}/resolve', dict(action='withdraw'))
                 return result
 
+            original_outage = uid()
+            assert report(original_outage,machine,9,11)['affected_at_report'] == [assignment]
+            assert 'Equipment unavailable' in view()
             receipt = propose(0,key='move-shift')
             assert propose(0,key='move-shift') == receipt and receipt['generation'] == 1
             assert all(item in view() for item in ('08:00–14:00 UTC','12:00–18:00 UTC','Reserve pump test bench',
@@ -150,8 +180,16 @@ def run(url, interactive, reschedule=False):
                 if 'Accept new shift' in view():
                     print('The proposal is still pending. Ending this disposable session.')
                     return
+                restore(original_outage)
+                print('Original bench released after inspection.')
                 print('Current booking: ' + ('12:00–18:00' if '12:00–18:00 UTC' in view() else '08:00–14:00') + ' UTC.')
             else:
+                alternate_outage = uid()
+                assert report(alternate_outage,alternate,16,19)['affected_at_report'] == [assignment]
+                assert respond(1,'accept') == 409 and view().count('Equipment unavailable') == 2
+                assert 'equipment_outage' in probe(18,409,equipment=alternate)
+                probe(19,200,equipment=alternate)
+                restore(alternate_outage)
                 assert respond(1,'accept',statement) == 403
                 assert respond(1,'accept',representative) == 403
                 assert respond(1,'accept',other_key) == 403
@@ -172,6 +210,8 @@ def run(url, interactive, reschedule=False):
                 probe(9,200)
                 assert 'equipment_unavailable' in probe(16,409,other,alternate)
                 accounts(900,150,100)
+                assert 'equipment_outage' in propose(3,8,machine,expected=409)
+                restore(original_outage)
                 propose(3,8,machine)
                 assert respond(4,'accept') == 200
                 # Two simultaneous proposals based on the same generation have one winner.
@@ -255,6 +295,29 @@ def run(url, interactive, reschedule=False):
         assert call('/v1/work-offers', dict(pricey, units_per_hour='25'))['reserved'] == '150'
         call(f"/v1/work-offers/{pricey['work_ref']}/resolve", dict(action='withdraw'))
         accounts(700, 0, 300)
+
+        # Either the outage prevents booking or its receipt names the committed job.
+        outage, candidate = uid(), uid()
+        def race_booking():
+            try:
+                book(19, 2, work=candidate)
+                return True
+            except AssertionError as error:
+                path, status, _, body = error.args[0]
+                assert path == '/v1/work-offers' and status == 409 and 'equipment_outage' in body
+                return False
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            booking = pool.submit(race_booking)
+            interruption = pool.submit(report,outage,machine,20,22)
+            booked = booking.result()
+            assert interruption.result()['affected_at_report'] == ([candidate] if booked else [])
+        if booked:
+            assert choose(decision,'accept',candidate) == 409
+            assert choose(decision,'decline',candidate) == 200
+        assert 'equipment_outage' in book(20,1,expected=409)
+        restore(outage)
+        accounts(700,0,300)
+        print('PASS: outage reporting, concurrent booking, overlapping outages and individual restoration.')
 
         # Two available specialists compete for one free machine at the end of the first shift.
         def simultaneous(who):

@@ -232,6 +232,12 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     let offers = sqlx::query_as(
         "SELECT o.*, s.start_hour, s.equipment_label, lpad(s.start_hour::text,2,'0') || ':00–'
          || lpad(s.end_hour::text,2,'0') || ':00 UTC' AS shift,
+         (SELECT string_agg(lpad(x.start_hour::text,2,'0') || ':00–' || lpad(x.end_hour::text,2,'0') || ':00 UTC · ' || x.reason, '; ' ORDER BY x.start_hour,x.outage_ref)
+          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=s.equipment_ref AND x.period=o.period
+          AND x.start_hour<s.end_hour AND x.end_hour>s.start_hour) AS current_outage,
+         (SELECT string_agg(lpad(x.start_hour::text,2,'0') || ':00–' || lpad(x.end_hour::text,2,'0') || ':00 UTC · ' || x.reason, '; ' ORDER BY x.start_hour,x.outage_ref)
+          FROM open_equipment_outages x WHERE o.state IN ('offered','accepted') AND x.equipment_ref=c.equipment_ref AND x.period=o.period
+          AND x.start_hour<c.end_hour AND x.end_hour>c.start_hour) AS proposed_outage,
          c.generation AS proposal_generation,c.start_hour AS proposal_start,
          CASE WHEN c.generation IS NULL AND latest.generation IS NOT NULL
               THEN coalesce(latest.decision,'expired when work hours were recorded') END AS last_change,

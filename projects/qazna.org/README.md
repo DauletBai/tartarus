@@ -103,7 +103,15 @@ A daily statement keeps quantities in their original units. Correcting four work
 
 To try a funded job offer, run `cargo build --locked` and `python3 scripts/work_offer_demo.py --serve` with PostgreSQL 16 available. The terminal prints a local statement address and two temporary keys. The daily statement groups provision, earnings and payments in a summary above two columns. The work card shows the shift on a 24-hour UTC timeline, the booked equipment and the protected pay. The service exercises a six-hour pump inspection with one technician and one shared test bench. [Instructions and accounting example](docs/development.md#funding-a-work-offer).
 
-To try a change to an accepted shift, run `python3 scripts/work_offer_demo.py --serve --reschedule`. The statement compares the current hours and machine with the proposed replacement. The resident chooses which booking applies. Both options share one pay reserve. [Shift changes](docs/development.md#changing-an-accepted-shift).
+To see how an equipment failure affects an accepted shift, run the following from this directory. Install Rust and PostgreSQL 16 first. Set `PG_BIN` to the directory containing `pg_ctl` and `initdb` if yours differs from the Homebrew path shown here.
+
+```sh
+export PG_BIN=/opt/homebrew/opt/postgresql@16/bin
+cargo build --locked
+python3 scripts/work_offer_demo.py --serve --reschedule
+```
+
+Open the address printed after **Open** and enter the printed date and statement key. The technician's current bench needs inspection from 09:00 to 11:00 UTC. Compare the current shift with the replacement on a reserve bench. Enter the separate work decision key to choose a shift. Press Enter in the terminal to simulate release after inspection and payment. The treasury holds 150 units once across both options. To repeat the scenario automatically, use `python3 scripts/work_offer_demo.py --check`. [Outage reporting and recovery](docs/development.md#reporting-an-equipment-outage).
 
 The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 

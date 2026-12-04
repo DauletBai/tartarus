@@ -17,18 +17,20 @@ from exercise import Client, ROOT, stop, uid
 
 
 @contextmanager
-def server_client(url, registrar=None):
+def server_client(url, registrar=None, observer=False):
     token = secrets.token_hex(32)
     env = dict(os.environ, DATABASE_URL=url, QAZNA_OPERATOR_TOKEN=token)
     for name in ['QAZNA_OBSERVER_TOKEN', 'QAZNA_REVIEW_TOKEN', 'QAZNA_ATTESTORS_JSON']:
         env.pop(name, None)
+    tokens = {'operator': token}
+    if observer:
+        tokens['observer'] = env['QAZNA_OBSERVER_TOKEN'] = secrets.token_hex(32)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     env['QAZNA_BIND'] = f'127.0.0.1:{port}'
     process = subprocess.Popen([str(ROOT / 'target/debug/qazna'), 'serve'], env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    tokens = {'operator': token}
     if registrar is not None:
         tokens['registrar'] = registrar
     client = Client(f'http://127.0.0.1:{port}', tokens)
@@ -88,7 +90,11 @@ def prepare_work_payment(url):
                     work_ref=movable['work_ref'], decision='accept')[0] == 200
         call(f"/v1/work-offers/{movable['work_ref']}/shift-changes", dict(action='propose',
              expected_generation=0, start_hour=14, equipment_ref=machine, reason='Bench changeover'))
-    return dict(resident=resident, first=first, second=second, receipt=receipt, offer=offer,
+        outage = uid()
+        affected = call('/v1/equipment-outages/' + outage, dict(action='report',equipment_ref=machine,
+                        period=offer['period'],start_hour=15,end_hour=16,reason='Pressure test due'))
+        assert affected['affected_at_report'] == [movable['work_ref']]
+    return dict(outage=outage,resident=resident, first=first, second=second, receipt=receipt, offer=offer,
                 movable=movable, decision=decision)
 
 
@@ -187,6 +193,9 @@ def resume_restored(url, reference):
         before_choice = call(treasury_path)
         competing = dict(movable, work_ref=uid(), schedule=dict(start_hour=14))
         assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
+        assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 409
+        call('/v1/equipment-outages/' + wage['outage'], dict(action='restore',reason='Passed pressure test'))
         assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
                     work_ref=movable['work_ref'], decision='accept')[0] == 200
         assert call(treasury_path) == before_choice

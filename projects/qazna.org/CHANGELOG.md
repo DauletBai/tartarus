@@ -1,5 +1,11 @@
 # Qazna changelog
 
+## Equipment outages — 4 December 2026
+
+- Record a machine inspection or failure against its declared working day. The operator receives affected assignment references and can inspect report and restoration history.
+- Show the outage window beside the current or proposed shift. Block overlapping bookings and new acceptance until the machine returns to service. Preserve the worker's right to decide and the existing pay reserve.
+- Align single-select, date, password and number fields with adjacent action buttons at a shared minimum height of 3 rem. Inset dropdown arrows and retain the author's updates to field shapes, focus, backgrounds and shadows.
+
 ## Resident-approved shift changes — 4 December 2026
 
 - Compare a replacement shift with the current booking and choose a time and machine with a personal decision key. The treasury holds pay once throughout.

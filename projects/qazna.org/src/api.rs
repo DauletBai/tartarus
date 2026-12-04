@@ -122,6 +122,14 @@ pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
             "/v1/work-offers/{id}/shift-changes",
             post(crate::work_offers::change_shift),
         )
+        .route(
+            "/v1/equipment-outages/{id}",
+            post(crate::work_offers::equipment_outage),
+        )
+        .route(
+            "/v1/work-capacity-days/{equipment}/{period}/outages",
+            get(crate::work_offers::outage_history),
+        )
         .route("/v1/work-offers", post(crate::work_offers::create))
         .route(
             "/v1/work-offers/{id}/resolve",
@@ -519,6 +527,8 @@ impl IntoResponse for LedgerError {
             Self::CapacityDayConflict => (StatusCode::CONFLICT, "capacity_day_conflict"),
             Self::SpecialistUnavailable => (StatusCode::CONFLICT, "specialist_unavailable"),
             Self::EquipmentUnavailable => (StatusCode::CONFLICT, "equipment_unavailable"),
+            Self::OutageConflict => (StatusCode::CONFLICT, "outage_conflict"),
+            Self::EquipmentOutage => (StatusCode::CONFLICT, "equipment_outage"),
             Self::ShiftChangeConflict => (StatusCode::CONFLICT, "shift_change_conflict"),
             Self::WorkConflict => (StatusCode::CONFLICT, "work_confirmation_conflict"),
             Self::MembershipConflict => (StatusCode::CONFLICT, "membership_conflict"),

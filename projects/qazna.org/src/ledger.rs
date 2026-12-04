@@ -32,6 +32,10 @@ pub enum LedgerError {
     SpecialistUnavailable,
     #[error("equipment unavailable for this shift")]
     EquipmentUnavailable,
+    #[error("equipment outage overlaps the shift")]
+    EquipmentOutage,
+    #[error("outage reference or equipment window conflict")]
+    OutageConflict,
     #[error("insufficient available funds")]
     InsufficientFunds,
     #[error("balance limit exceeded")]
@@ -127,7 +131,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT resident FROM pending_shift_changes LIMIT 0")
+        sqlx::query("SELECT outage_ref FROM open_equipment_outages LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

@@ -111,6 +111,107 @@ pub(crate) async fn declare_capacity(
     ))
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum Outage {
+    Report {
+        equipment_ref: Uuid,
+        period: String,
+        start_hour: i32,
+        end_hour: i32,
+        reason: String,
+    },
+    Restore {
+        reason: String,
+    },
+}
+
+pub(crate) async fn equipment_outage(
+    State(ledger): State<Ledger>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(command): Json<Outage>,
+) -> Result<Json<Value>, LedgerError> {
+    if id.is_nil() {
+        return Err(LedgerError::Invalid("an outage reference is required"));
+    }
+    let key = command_key(&headers)?;
+    let payload = json!({"equipment_outage":command,"outage_ref":id});
+    let (mut tx, replay) = ledger.start(key, &payload).await?;
+    if let Some(result) = replay {
+        return Ok(Json(result));
+    }
+    let result = match command {
+        Outage::Report {
+            equipment_ref,
+            period,
+            start_hour,
+            end_hour,
+            reason,
+        } => {
+            if equipment_ref.is_nil()
+                || !valid_period(&period)
+                || !valid_text(&reason, 500)
+                || start_hour < 0
+                || end_hour > 24
+                || start_hour >= end_hour
+            {
+                return Err(LedgerError::Invalid(
+                    "a machine, UTC date, valid hour range and reason are required",
+                ));
+            }
+            let inserted = sqlx::query("INSERT INTO equipment_outages(outage_ref,equipment_ref,period,start_hour,end_hour,reason)
+                VALUES ($1,$2,$3::text::date,$4,$5,$6) ON CONFLICT DO NOTHING")
+                .bind(id).bind(equipment_ref).bind(&period).bind(start_hour).bind(end_hour).bind(reason)
+                .execute(&mut *tx).await.map_err(calendar_error)?.rows_affected();
+            if inserted == 0 {
+                return Err(LedgerError::OutageConflict);
+            }
+            let jobs: Vec<Uuid> = sqlx::query_scalar("SELECT DISTINCT h.work_ref FROM work_calendar_holds h JOIN work_offer_positions p USING(work_ref)
+                WHERE h.equipment_ref=$1 AND h.period=$2::text::date AND h.start_hour<$4 AND h.end_hour>$3
+                AND p.state IN ('offered','accepted') ORDER BY h.work_ref")
+                .bind(equipment_ref).bind(&period).bind(start_hour).bind(end_hour).fetch_all(&mut *tx).await?;
+            json!({"outage_ref":id,"state":"reported","affected_at_report":jobs})
+        }
+        Outage::Restore { reason } => {
+            if !valid_text(&reason, 500) {
+                return Err(LedgerError::Invalid("a restoration reason is required"));
+            }
+            let inserted = sqlx::query(
+                "INSERT INTO equipment_restorations SELECT outage_ref,$2 FROM equipment_outages
+                WHERE outage_ref=$1 ON CONFLICT DO NOTHING",
+            )
+            .bind(id)
+            .bind(reason)
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+            if inserted == 0 {
+                return Err(LedgerError::OutageConflict);
+            }
+            json!({"outage_ref":id,"state":"restored"})
+        }
+    };
+    Ok(Json(finish(tx, key, &payload, result).await?))
+}
+
+pub(crate) async fn outage_history(
+    State(ledger): State<Ledger>,
+    Path((equipment, period)): Path<(Uuid, String)>,
+) -> Result<Json<Value>, LedgerError> {
+    if !valid_period(&period) {
+        return Err(LedgerError::Invalid("a valid UTC date is required"));
+    }
+    let rows: Vec<Value> = sqlx::query_scalar("SELECT jsonb_build_object('outage_ref',o.outage_ref,'start_hour',o.start_hour,
+        'end_hour',o.end_hour,'reason',o.reason,'restoration_reason',r.reason)
+        FROM equipment_outages o LEFT JOIN equipment_restorations r USING(outage_ref)
+        WHERE o.equipment_ref=$1 AND o.period=$2::text::date ORDER BY o.start_hour,o.end_hour,o.outage_ref")
+        .bind(equipment).bind(&period).fetch_all(&ledger.pool).await?;
+    Ok(Json(
+        json!({"equipment_ref":equipment,"period":period,"outages":rows}),
+    ))
+}
+
 pub(crate) async fn create(
     State(ledger): State<Ledger>,
     headers: HeaderMap,
@@ -204,6 +305,8 @@ fn calendar_error(error: sqlx::Error) -> LedgerError {
         Some("QW001") => LedgerError::SpecialistUnavailable,
         Some("QW002") => LedgerError::EquipmentUnavailable,
         Some("QW003") => LedgerError::WorkConflict,
+        Some("QW005") => LedgerError::OutageConflict,
+        Some("QW006") => LedgerError::EquipmentOutage,
         Some("QW004") => LedgerError::ShiftChangeConflict,
         _ => LedgerError::Database(error),
     }
@@ -401,6 +504,10 @@ pub(crate) async fn decide(
             StatusCode::OK,
             "You kept your current shift. The proposed time and equipment have been released.",
         ),
+        Err(LedgerError::EquipmentOutage) => (
+            StatusCode::CONFLICT,
+            "Equipment is unavailable during this shift. Reopen your statement for the current schedule.",
+        ),
         Err(LedgerError::ShiftChangeConflict) => (
             StatusCode::CONFLICT,
             "This proposal is no longer open. Reopen your daily statement for the current schedule.",
@@ -493,7 +600,8 @@ async fn record_choice(ledger: &Ledger, request: Decision) -> Result<&'static st
         .bind(request.work_ref)
         .bind(state)
         .execute(&mut *tx)
-        .await?
+        .await
+        .map_err(calendar_error)?
         .rows_affected();
         if inserted != 1 {
             return Err(LedgerError::WorkConflict);
@@ -514,6 +622,8 @@ pub(crate) struct OfferLine {
     pub shift: Option<String>,
     pub start_hour: Option<i32>,
     pub equipment_label: Option<String>,
+    pub current_outage: Option<String>,
+    pub proposed_outage: Option<String>,
     pub proposal_generation: Option<i64>,
     pub last_change: Option<String>,
     pub proposal_start: Option<i32>,

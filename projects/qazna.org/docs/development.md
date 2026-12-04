@@ -1257,7 +1257,7 @@ Two participating desks share a PostgreSQL transaction boundary here. The instal
 
 ## Private daily statement
 
-Apply migrations through 0023 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+Apply migrations through 0024 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
 
 GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All sections and the authorization check share one read-only database snapshot.
 
@@ -1366,3 +1366,15 @@ The response identifies the proposal generation, starting at 1. Use the last iss
 | First hours recorded before a decision | Pending proposal expires, current slot kept | Confirmed earnings use the original reserve |
 
 The personal decision form sends the work reference, proposal generation, choice and current decision key. A statement key permits reading both schedules. To withdraw an unanswered change, the operator uses the same API route with `{"action":"withdraw","generation":1}`. Stale decisions return HTTP 409. Retries of a completed command return its original receipt. No further change is permitted after any hours confirmation. Calendar holds represent commitments; a maintenance reason alone does not mark a machine unavailable to unrelated work.
+
+### Reporting an equipment outage
+
+Use the operator bearer credential. POST commands require an `Idempotency-Key`. Choose a fresh UUID for each independent outage. To report an inspection on a machine with a declared UTC day, POST to `/v1/equipment-outages/{outage_ref}` with this body (use your machine UUID and date).
+
+```json
+{"action":"report","equipment_ref":"00000000-0000-4000-8000-000000000123","period":"2026-12-04","start_hour":9,"end_hour":11,"reason":"Pressure gauge inspection"}
+```
+
+The receipt lists the distinct open assignments affected at reporting time, including proposed replacements. A slot ending at 09:00 or beginning at 11:00 remains available if other bookings and outages permit. The resident sees the affected interval and reason beside the corresponding shift. They can decline an affected offer, keep their current booking, or accept an available replacement. An accepted assignment needs a separate rescheduling proposal and resident consent. The operator can confirm hours actually worked.
+
+After the equipment returns to service, POST `{"action":"restore","reason":"Passed pressure test"}` to the same URL with a fresh command key. Restoration lifts that outage's entire hold. Another overlapping report still applies. To inspect reports and restoration reasons, GET `/v1/work-capacity-days/{equipment_uuid}/{YYYY-MM-DD}/outages` with the operator credential. A null `restoration_reason` identifies an open report. Each report covers a window within one declared UTC day. Record another day separately for a longer interruption.

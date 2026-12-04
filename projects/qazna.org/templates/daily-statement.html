@@ -17,11 +17,13 @@
 {% if let Some(shift) = offer.shift %}
 <div class="shift-comparison"><div class="shift-card">{% if offer.proposal_generation.is_some() %}<h4>Current shift</h4>{% endif %}<b>{{ shift }}</b><p>Specialist · This resident</p>
 {% if let Some(label) = offer.equipment_label %}<p>Equipment · {{ label }}</p>{% endif %}
+{% if let Some(report) = offer.current_outage %}<p><strong>Equipment unavailable</strong> · {{ report }}</p>{% endif %}
 {% if let Some(start) = offer.start_hour %}<svg class="shift-band" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">
 <rect width="24" height="1" fill="#e4e6ea"/><rect x="{{ start }}" width="{{ offer.max_hours }}" height="1" fill="currentColor"/></svg>
 <div class="shift-scale" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>{% endif %}</div>
 {% if let Some(alternative) = offer.proposal_shift %}<div class="shift-card"><h4>Proposed shift</h4><b>{{ alternative }}</b>
 <p>Specialist · This resident</p><p>Equipment · {% if let Some(label) = offer.proposal_equipment %}{{ label }}{% else %}None required{% endif %}</p>
+{% if let Some(report) = offer.proposed_outage %}<p><strong>Equipment unavailable</strong> · {{ report }}</p>{% endif %}
 {% if let Some(start) = offer.proposal_start %}<svg class="shift-band" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">
 <rect width="24" height="1" fill="#e4e6ea"/><rect x="{{ start }}" width="{{ offer.max_hours }}" height="1" fill="currentColor"/></svg>
 <div class="shift-scale" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>{% endif %}
@@ -33,7 +35,7 @@
 <input type="hidden" name="work_ref" value="{{ offer.work_ref }}">
 {% if let Some(generation) = offer.proposal_generation %}<input type="hidden" name="generation" value="{{ generation }}">{% endif %}
 <label>Personal work decision key <input name="key" type="password" autocomplete="off" required></label>
-<div class="offer-actions"><button class="primary" type="submit" name="decision" value="accept">{% if offer.proposal_generation.is_some() %}Accept new shift{% else %}Accept offer{% endif %}</button>
+<div class="offer-actions"><button class="primary" type="submit" name="decision" value="accept"{% if offer.proposed_outage.is_some() || (offer.proposal_generation.is_none() && offer.current_outage.is_some()) %} disabled{% endif %}>{% if offer.proposal_generation.is_some() %}Accept new shift{% else %}Accept offer{% endif %}</button>
 <button class="secondary" type="submit" name="decision" value="decline">{% if offer.proposal_generation.is_some() %}Keep current shift{% else %}Decline offer{% endif %}</button></div></form>{% endif %}
 </article>{% endfor %}</section>{% endif %}
 <section class="panel"><h2>Earned for confirmed work</h2>
