@@ -1365,7 +1365,7 @@ The response identifies the proposal generation, starting at 1. Use the last iss
 | Resident declines or operator withdraws | Current slot kept, alternative released | Same rate and reserve |
 | First hours recorded before a decision | Pending proposal expires, current slot kept | Confirmed earnings use the original reserve |
 
-The personal decision form sends the work reference, proposal generation, choice and current decision key. A statement key permits reading both schedules. To withdraw an unanswered change, the operator uses the same API route with `{"action":"withdraw","generation":1}`. Stale decisions return HTTP 409. Retries of a completed command return its original receipt. No further change is permitted after any hours confirmation. Calendar holds represent commitments; a maintenance reason alone does not mark a machine unavailable to unrelated work.
+The personal decision form sends the work reference, proposal generation, choice and current decision key. A statement key permits reading both schedules. To withdraw an unanswered change, the operator can use the calendar queue or the same API route with `{"action":"withdraw","generation":1}`. Stale decisions return HTTP 409. Retries of a completed command return its original receipt. No further change is permitted after any hours confirmation. Calendar holds represent commitments; a maintenance reason alone does not mark a machine unavailable to unrelated work.
 
 ### Moving work to another date
 
@@ -1416,3 +1416,9 @@ Run `python3 scripts/work_offer_demo.py --serve --plan-shift` after the build ab
 Choose **Find available starts**. In this exercise the technician is available from 07:00 to 22:00 UTC, the assigned bench from 08:00 to 21:00, and its inspection lasts until 15:00. The only six-hour option on that bench is 15:00–21:00. Choose it, enter a reason and confirm with the operator key. The search itself makes no reservation. If another booking or outage intervenes, refresh the calendar and search again.
 
 In the resident statement, enter either affected date and the statement key. The resident sees the reason and both shifts, and uses the personal decision key to accept or keep the current shift. The original pay reserve covers either outcome. The standalone administrator preview shows the fixed example; the interactive exercise uses live records in a disposable database.
+
+#### Reviewing and withdrawing pending shifts
+
+Open **Work calendar → Review pending shift changes**. Enter the operator key to see up to 24 unanswered proposals per page, across all dates. Each entry shows the specialist, reason, equipment and both UTC shifts. To start with a proposal already waiting, use `python3 scripts/work_offer_demo.py --serve --next-day` after building the service. The administrator preview shows a read-only example.
+
+Expand **Withdraw this proposal** and confirm with the operator key. Only the displayed proposal generation can be withdrawn. Refresh the calendar to see the released alternative and the still-agreed booking. If the resident has already decided, the service reports a conflict. Retrying a successful withdrawal returns its original receipt even if a later proposal exists. The resident can see the withdrawal in the statement for the agreed date.

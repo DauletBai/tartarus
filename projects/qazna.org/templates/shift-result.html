@@ -1,4 +1,5 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }} · Qazna{% endblock %}
 {% block content %}<main class="sheet compact"><h1>{{ heading }}</h1><p role="status">{{ message }}</p>
+<p><a href="/operator/calendar/pending">Review pending shift changes</a></p>
 <a href="/operator/calendar">Return to work calendar</a></main>{% endblock %}

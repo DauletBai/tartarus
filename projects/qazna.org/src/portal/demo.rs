@@ -30,6 +30,10 @@ pub fn admin_preview(password: Uuid) -> Router {
     });
     let workspace = Router::new()
         .route("/demo", get(dashboard))
+        .route(
+            "/demo/calendar/pending",
+            get(super::pending_shifts::preview),
+        )
         .route("/demo/calendar", get(super::calendar::preview))
         .route("/demo/logout", post(logout))
         .route("/demo/study", get(super::study))
@@ -299,6 +303,10 @@ mod tests {
             ("/demo", "20,633,529"),
             ("/demo", "Age"),
             ("/demo/calendar", "15:00–20:00"),
+            (
+                "/demo/calendar/pending",
+                "Move inspection to the following day",
+            ),
             (
                 "/demo/calendar?start=2027-01-01",
                 "No declared resource windows",

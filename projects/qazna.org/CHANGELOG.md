@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Pending shift review — 4 December 2026
+
+- Review the current and proposed UTC shifts, equipment and reason across all dates in the operator calendar. The administrator preview includes a read-only example.
+- Withdraw an unanswered proposal while preserving the agreed booking and work-pay reserve. A resident decision and an operator withdrawal can resolve each generation only once.
+
 ## Preparing shift proposals in the work calendar — 4 December 2026
 
 - Select an accepted specialist shift, a UTC date and an optional replacement machine. The planner lists starts that fit the full shift within both resource windows.

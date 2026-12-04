@@ -225,7 +225,20 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
         assert status == expected and credential not in html
         return html
 
+    def pending(credential=key, page=1, expected=200):
+        status, html = form(client,'/operator/calendar/pending',key=credential,page=page)
+        assert status == expected and credential not in html
+        return html
+
+    def withdraw(fields, credential=key):
+        status, html = form(client,'/operator/calendar/withdraw',key=credential,**fields)
+        assert credential not in html
+        return status, html
+
     balance = call('/v1/accounts/' + TREASURY)
+    assert 'Review pending shift changes' in calendar()
+    assert 'No pending changes on this page' in pending()
+    pending(page=0, expected=400)
     assert 'Plan a shift change' in calendar()
     search(credential=client.tokens['observer'],expected=403)
     search(selected_machine='invalid',expected=400)
@@ -254,8 +267,42 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
     assert call('/v1/accounts/' + TREASURY) == balance
     status, html = form(client,'/resident/statement',key=statement,period=target)
     assert status == 200 and target+' · 15:00–21:00 UTC' in html and proposal['reason'] in html
-    choice = dict(work_ref=offer['work_ref'],generation=1,decision='accept')
+    listed = pending()
+    assert all(part in listed for part in (offer['description'],day+' · 08:00–14:00 UTC',
+                                          target+' · 15:00–21:00 UTC',proposal['reason']))
+    assert listed.count('Confirm withdrawal') == 1 and 'Confirm withdrawal' not in pending(page=2)
+    assert proposal['reason'] not in pending(credential=client.tokens['observer'],expected=403)
+    fields = SlotForm(listed).hidden
+    assert fields == dict(work_ref=offer['work_ref'],generation='1')
+    assert withdraw(fields,credential=client.tokens['observer'])[0] == 403
+    assert withdraw(dict(fields,generation=0))[0] == 400
+    receipt = withdraw(fields)
+    assert receipt[0] == 200 and 'Proposal withdrawn' in receipt[1]
+    assert withdraw(fields) == receipt
+    assert 'No pending changes on this page' in pending() and search().starts == [15]
+    assert call('/v1/accounts/' + TREASURY) == balance
+    status, original = form(client,'/resident/statement',key=statement,period=day)
+    assert status == 200 and 'Last shift change · withdrawn' in original
+    assert form(client,'/resident/work-offers/decision',key=decision,work_ref=offer['work_ref'],
+                generation=1,decision='accept')[0] == 409
+
+    def propose_again():
+        submit(dict(search().hidden,start=15,reason=proposal['reason']))
+        return SlotForm(pending()).hidden
+
+    newer = propose_again()
+    assert newer['generation'] == '2' and withdraw(fields) == receipt
+    assert SlotForm(pending()).hidden == newer
+    # The operator and resident race on the same proposal. Either decision releases the alternative.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        operator = pool.submit(withdraw,newer)
+        resident = pool.submit(form,client,'/resident/work-offers/decision',key=decision,**newer,decision='decline')
+        assert sorted((operator.result()[0],resident.result()[0])) == [200,409]
+    assert 'No pending changes on this page' in pending()
+    final = propose_again()
+    choice = dict(**final,decision='accept')
     assert form(client,'/resident/work-offers/decision',key=decision,**choice)[0] == 200
+    assert withdraw(final)[0] == 409 and 'No pending changes on this page' in pending()
     submit(dict(proposal,request_id=uid()),expected=409)
     call('/v1/work-accruals',dict(work_ref=offer['work_ref'],resident=offer['resident'],
          period=target,hours=6,units_per_hour='25',expected_revision=0,confirmation_ref=uid()))

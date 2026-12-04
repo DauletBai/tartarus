@@ -55,11 +55,11 @@ struct Notice {
     message: &'static str,
 }
 
-fn notice(status: StatusCode, heading: &'static str, message: &'static str) -> Response {
+pub(super) fn notice(status: StatusCode, heading: &'static str, message: &'static str) -> Response {
     page(status, Notice { heading, message })
 }
 
-fn denied() -> Response {
+pub(super) fn denied() -> Response {
     notice(
         StatusCode::FORBIDDEN,
         "Operator access required",

@@ -15,6 +15,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 mod calendar;
 mod demo;
 mod national;
+mod pending_shifts;
 mod shift_planner;
 pub use demo::admin_preview;
 
@@ -57,6 +58,14 @@ pub(crate) fn routes(observer: Option<String>, operator: String) -> Router<Ledge
         .route(
             "/operator/calendar",
             get(calendar::entry).post(calendar::read),
+        )
+        .route(
+            "/operator/calendar/pending",
+            get(pending_shifts::entry).post(pending_shifts::read),
+        )
+        .route(
+            "/operator/calendar/withdraw",
+            post(pending_shifts::withdraw),
         )
         .route("/operator/calendar/slots", post(shift_planner::search))
         .route("/operator/calendar/proposals", post(shift_planner::propose))
