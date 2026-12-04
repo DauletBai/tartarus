@@ -1,5 +1,65 @@
 # Qazna changelog
 
+## Pending shift review — 4 December 2026
+
+- Review the current and proposed UTC shifts, equipment and reason across all dates in the operator calendar. The administrator preview includes a read-only example.
+- Withdraw an unanswered proposal while preserving the agreed booking and work-pay reserve. A resident decision and an operator withdrawal can resolve each generation only once.
+
+## Preparing shift proposals in the work calendar — 4 December 2026
+
+- Select an accepted specialist shift, a UTC date and an optional replacement machine. The planner lists starts that fit the full shift within both resource windows.
+- Send the reason and chosen time to the resident's statement. Submission checks current bookings and outages again and reuses the funded assignment.
+- Run the two-role browser exercise with `python3 scripts/work_offer_demo.py --serve --plan-shift`.
+
+## Operator work calendar — 4 December 2026
+
+- Compare specialist and equipment windows across seven UTC dates in the live portal and the administrator preview.
+- See proposed shifts alongside agreed shifts, open equipment outages and the free intervals between them. The calendar reads a single snapshot when the operator submits the form.
+
+## Resident-approved moves across UTC dates — 4 December 2026
+
+- Compare both dates on either daily statement before deciding. Each date holds its own specialist and machine slots until consent.
+- Confirm hours and see earnings on the agreed work date. Preserve the original living allocation and a single treasury pay reserve.
+- Try the next-day browser scenario with `python3 scripts/work_offer_demo.py --serve --next-day`.
+
+## Equipment outages — 4 December 2026
+
+- Record a machine inspection or failure against its declared working day. The operator receives affected assignment references and can inspect report and restoration history.
+- Show the outage window beside the current or proposed shift. Block overlapping bookings and new acceptance until the machine returns to service. Preserve the worker's right to decide and the existing pay reserve.
+- Align single-select, date, password and number fields with adjacent action buttons at a shared minimum height of 3 rem. Inset dropdown arrows and retain the author's updates to field shapes, focus, backgrounds and shadows.
+
+## Resident-approved shift changes — 4 December 2026
+
+- Compare a replacement shift with the current booking and choose a time and machine with a personal decision key. The treasury holds pay once throughout.
+- Preserve proposed, accepted, declined and withdrawn generations across restart. Recording hours ends an unanswered proposal.
+- Keep the portal emblem background and button hover styles selected by the author.
+
+## Dated work shifts — 4 December 2026
+
+- Book a specialist and optional individual machine in the same transaction as the offer budget. Detect overlapping shifts and preserve completed work in the calendar.
+- Show provision, earnings and posted work pay together with a responsive work calendar and delivery panels in the resident statement.
+
+## Work offers backed before acceptance — 4 December 2026
+
+- Reserve the full quoted pay when publishing a dated offer. The resident can inspect the terms and accept or decline with a separate personal decision key.
+- Pay confirmed hours from the original reserve and release the unused share at closure. The [interactive exercise](docs/development.md#funding-a-work-offer) follows the same browser forms and ledger routes as the service.
+
+## Funded work payments — 4 December 2026
+
+- Reserve existing treasury funds for a confirmed assignment revision and post its unpaid earnings to the resident in one balanced transaction. Daily statements show earned, paid and reserved amounts separately.
+- An hours correction releases a superseded unpaid hold. A downward correction after payment flags the excess for review. Basic provision stays intact.
+
+## Private daily statements — 4 December 2026
+
+- Add separate resident and expiring representative access to daily statements. Show registered needs, posted allocations, confirmed work earnings and delivery evidence for the selected date.
+- Record work hours at an agreed rate and preserve revision history. A corrected accrual leaves the resident’s basic provision and cash balance intact.
+
+## Treasury interfaces and portable standing — 4 December 2026
+
+- Residents and representatives can open their current membership record in the database-backed service. It shows the jurisdiction that has accepted responsibility and the revision of that assignment.
+- The local administrator preview includes national demographic, production and service indicators alongside the circulation and household exercises. The sticky navigation opens from the right on small screens.
+- Assisted enrollment, key replacement and jurisdiction handover are documented in the [development guide](docs/development.md#portable-resident-standing).
+
 ## National provision and grain settlement — 27 November 2026
 
 - Reconcile 60 monthly rice and oats targets against regional population profiles and replay three harvest yields with dated reserves, equipment and treasury funding. Preserve the earlier national-only benchmark for comparison.

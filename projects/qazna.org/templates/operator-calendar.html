@@ -1,0 +1,44 @@
+{% extends "authenticated.html" %}
+{% block title %}Work calendar · Qazna{% endblock %}
+{% block content %}
+<main class="desk daily-desk">
+<div class="desk-title"><div><h1>Work calendar</h1><p>Compare specialist and equipment availability across seven UTC dates.</p></div></div>
+<p><a href="{% if demo %}/demo/calendar/pending{% else %}/operator/calendar/pending{% endif %}">Review pending shift changes</a></p>
+{% if demo %}<p>Preview bookings for 4–5 December 2026.</p>{% endif %}
+<form class="calendar-filter" method="{% if demo %}get{% else %}post{% endif %}" action="{% if demo %}/demo/calendar{% else %}/operator/calendar{% endif %}" autocomplete="off">
+<label>Starting date <input type="date" name="start" value="{{ selection.start }}" required></label>
+<label>Page <input type="number" name="page" value="{{ selection.page }}" min="1" max="1000000" required></label>
+{% if !demo %}<label>Operator key <input type="password" name="key" autocomplete="off" required></label>{% endif %}
+<button class="primary" type="submit">Show calendar</button></form>
+{% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
+{% if loaded %}
+{% if days.is_empty() %}<p>No declared resource windows on this page for the selected dates.</p>{% endif %}
+{% if !days.is_empty() %}<div class="cal-key" aria-label="Timeline legend"><span class="k-off">Outside window</span><span class="k-free">Available time</span><span class="k-held">Booked or proposed</span><span class="k-outage">Outage</span></div>{% endif %}
+{% if !demo %}<datalist id="calendar-machines">{% for (id, label) in machines %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</datalist>{% endif %}
+{% for day in days %}<section><h2><time datetime="{{ day.date }}">{{ day.date }}</time></h2>
+<div class="calendar-grid">{% for r in day.resources %}<article class="panel">
+<p class="byline">{{ r.kind }}</p><h3>{{ r.label }}</h3><p>Declared window · {{ r.window() }} UTC</p>
+<div class="cal-track" aria-hidden="true">
+<svg viewBox="0 0 24 2" preserveAspectRatio="none" focusable="false"><rect width="24" height="2" class="cal-off"/>
+<rect x="{{ r.opens }}" width="{{ r.closes - r.opens }}" height="2" class="cal-window"/>
+{% for item in r.events.0 %}{% if item.status == "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" height="2" class="cal-outage"/>{% endif %}{% endfor %}
+{% for item in r.events.0 %}{% if item.status != "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" height="2" class="cal-booked"/>{% endif %}{% endfor %}
+{% for item in r.events.0 %}{% if item.status == "Outage" %}<rect x="{{ item.starts }}" width="{{ item.ends - item.starts }}" y="1" height="1" class="cal-outage"/>{% endif %}{% endfor %}
+</svg><div><span>00:00</span><span>12:00</span><span>24:00</span></div></div>
+{% if !r.events.0.is_empty() %}<ul class="calendar-events">{% for item in r.events.0 %}
+<li><time>{{ item.interval() }}</time><span><strong>{{ item.status }}</strong> · {{ item.detail }}</span>
+{% if r.kind == "specialist" %}{% if let Some(work) = item.movable %}
+<details class="slot-action"><summary>Plan a shift change</summary>
+<form method="post" action="/operator/calendar/slots" autocomplete="off"><fieldset>
+<input type="hidden" name="work_ref" value="{{ work }}">
+<label>Proposed UTC date <input type="date" name="day" value="{{ r.day }}" required></label>
+<label>Alternative equipment ID (optional) <input type="text" list="calendar-machines" name="machine" placeholder="Use assigned equipment" spellcheck="false"></label>
+<label>Operator key <input type="password" name="key" required autocomplete="off"></label>
+<button class="secondary">Find available starts</button></fieldset></form></details>
+{% endif %}{% endif %}</li>
+{% endfor %}</ul>{% endif %}
+{% let free = r.free() %}<p class="cal-free"><strong>Available time</strong> · {% if free.is_empty() %}No free time{% else %}{{ free|join(", ") }}{% endif %}</p>
+<details><summary>Resource ID</summary><code>{{ r.resource_ref }}</code></details>
+</article>{% endfor %}</div></section>{% endfor %}
+{% if more %}<p>More resource windows follow. Select page {{ selection.page + 1 }} above.</p>{% endif %}
+{% endif %}</main>{% endblock %}

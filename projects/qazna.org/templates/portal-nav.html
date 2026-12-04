@@ -1,0 +1,21 @@
+{% macro links(workspace) %}
+{% if workspace %}
+<nav aria-label="Demo workspace">
+  <a href="/demo">Overview</a><a href="/demo/calendar">Work calendar</a><a href="/demo/circulation">Circulation</a><a href="/demo/household">Households</a><a href="/demo/resident-example">Residents</a><a href="/demo/study">Food study</a>
+</nav>
+{% else %}
+<nav aria-label="Main navigation"><a href="/study">Kazakhstan study</a><a href="/resident-example">Sample resident statement</a></nav>
+{% endif %}
+{% endmacro %}
+<header class="desk-head">
+  <a class="brand" href="{% if workspace %}/demo{% else %}/{% endif %}"><img src="/brand/favicon.svg" alt="">Qazna</a>
+  {% call links(workspace) %}{% endcall %}
+  {% if workspace %}<form method="post" action="/demo/logout"><button class="text-btn" type="submit">Sign out</button></form>{% endif %}
+  <button class="menu-toggle" type="button" popovertarget="portal-menu" aria-label="Open navigation">
+    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+  </button>
+  <div class="menu-drawer" id="portal-menu" popover="auto">
+    <button class="drawer-close" type="button" popovertarget="portal-menu" popovertargetaction="hide" aria-label="Close navigation" autofocus>×</button>
+    {% call links(workspace) %}{% endcall %}
+  </div>
+</header>

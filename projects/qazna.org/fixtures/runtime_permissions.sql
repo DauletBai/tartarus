@@ -19,3 +19,5 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO qazna_runtime;
 REVOKE ALL ON _sqlx_migrations FROM qazna_runtime;
 REVOKE INSERT, UPDATE ON evidence_principal_revocations, evidence_enforcement FROM qazna_runtime;
 -- No ownership, DELETE, TRUNCATE, trigger modification or schema creation granted.
+-- Only the installation administrator admits jurisdictions and provisions registrar keys.
+REVOKE INSERT, UPDATE ON membership_registrars FROM qazna_runtime;

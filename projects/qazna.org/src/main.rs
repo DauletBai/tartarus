@@ -32,7 +32,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if command == "preview" {
         let listener = tokio::net::TcpListener::bind(local_address()?).await?;
         println!("Qazna preview: http://{}/", listener.local_addr()?);
-        axum::serve(listener, qazna::portal::preview()).await?;
+        let password = uuid::Uuid::new_v4();
+        println!("Copy the next line into the Demo password field:");
+        println!("{password}");
+        axum::serve(listener, qazna::portal::admin_preview(password)).await?;
         return Ok(());
     }
     let url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Daily statement access · Qazna{% endblock %}
+{% block content %}<main class="sheet compact"><h1>View your daily statement</h1>
+<p>Use the statement key issued by your registrar. A representative needs a separate mandate for this statement.</p>
+{% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
+<form method="post" action="/resident/statement" autocomplete="off"><fieldset>
+<label for="period">Statement date (UTC)</label><input type="date" id="period" name="period" required value="{{ period }}">
+<label for="key">Statement key</label><input type="password" id="key" name="key" required autocomplete="off" spellcheck="false">
+<button class="primary" type="submit">View statement</button></fieldset></form>
+<p><a href="/sign-in">Back to treasury access</a></p></main>{% endblock %}

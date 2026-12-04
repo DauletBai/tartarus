@@ -14,10 +14,28 @@ pub enum LedgerError {
     Invalid(&'static str),
     #[error("account not found")]
     NotFound,
+    #[error("resident record already exists or its revision has changed")]
+    MembershipConflict,
+    #[error("work terms, revision or confirmation reference conflict")]
+    WorkConflict,
+    #[error("shift proposal is stale or work has already started")]
+    ShiftChangeConflict,
+    #[error("reserve the outstanding earnings for this work revision first")]
+    WorkReserveRequired,
     #[error("account already exists")]
     AccountConflict,
     #[error("idempotency key belongs to another request")]
     IdempotencyConflict,
+    #[error("resource already declared for this date or specialist is not enrolled")]
+    CapacityDayConflict,
+    #[error("specialist unavailable for this shift")]
+    SpecialistUnavailable,
+    #[error("equipment unavailable for this shift")]
+    EquipmentUnavailable,
+    #[error("equipment outage overlaps the shift")]
+    EquipmentOutage,
+    #[error("outage reference or equipment window conflict")]
+    OutageConflict,
     #[error("insufficient available funds")]
     InsufficientFunds,
     #[error("balance limit exceeded")]
@@ -113,7 +131,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT draft_id FROM coupled_scenario_outcomes LIMIT 0")
+        sqlx::query("SELECT target_period FROM shift_changes LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

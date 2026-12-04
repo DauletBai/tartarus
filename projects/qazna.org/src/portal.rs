@@ -1,9 +1,9 @@
-//! Server-rendered treasury entry and single-request, read-only observer access.
+//! Server-rendered treasury entry and read-only access for observers and residents.
 use crate::{api::constant_time_equal, ledger::Ledger};
 use askama::Template;
 use axum::{
     Extension, Form, Router,
-    extract::{Query, State},
+    extract::{OriginalUri, Query, State},
     http::{HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
@@ -12,6 +12,17 @@ use axum::{
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
 
+mod calendar;
+mod demo;
+mod national;
+mod pending_shifts;
+mod shift_planner;
+pub use demo::admin_preview;
+
+pub(crate) fn current_year() -> i32 {
+    time::OffsetDateTime::now_utc().year()
+}
+
 #[derive(Template)]
 #[template(path = "home.html")]
 struct Home;
@@ -19,6 +30,7 @@ struct Home;
 #[derive(Template)]
 #[template(path = "access.html")]
 struct Access {
+    resident_access: bool,
     enabled: bool,
     message: &'static str,
 }
@@ -26,53 +38,90 @@ struct Access {
 #[derive(Template)]
 #[template(path = "snapshot.html")]
 struct Snapshot {
+    demo: bool,
     observed_at: String,
     checks_passed: bool,
     unbalanced: String,
     disputes: String,
 }
 
-// The portal receives only the observer credential. API write roles stay outside it.
+// Observer configuration is independent of resident read keys held in PostgreSQL.
 #[derive(Clone)]
 struct ObserverKey(Option<String>);
 
-pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
-    public_routes(observer.is_some(), false)
-        .route("/sign-in", post(observe))
+#[derive(Clone)]
+struct OperatorKey(String);
+
+pub(crate) fn routes(observer: Option<String>, operator: String) -> Router<Ledger> {
+    let enabled = observer.is_some();
+    public_routes()
+        .route(
+            "/operator/calendar",
+            get(calendar::entry).post(calendar::read),
+        )
+        .route(
+            "/operator/calendar/pending",
+            get(pending_shifts::entry).post(pending_shifts::read),
+        )
+        .route(
+            "/operator/calendar/withdraw",
+            post(pending_shifts::withdraw),
+        )
+        .route("/operator/calendar/slots", post(shift_planner::search))
+        .route("/operator/calendar/proposals", post(shift_planner::propose))
+        .layer(Extension(OperatorKey(operator)))
+        .route(
+            "/sign-in",
+            get(move || async move { access(enabled, true) }).post(observe),
+        )
+        .route(
+            "/resident/standing",
+            get(|| async { resident_access(StatusCode::OK, "") }).post(standing),
+        )
+        .route(
+            "/resident/work-offers/decision",
+            post(crate::work_offers::decide),
+        )
+        .route(
+            "/resident/statement",
+            get(crate::resident_statement::form).post(crate::resident_statement::read),
+        )
         .layer(Extension(ObserverKey(observer)))
         .layer(middleware::from_fn(portal_headers))
 }
 
 /// Public demonstrator without a database, credentials or ledger endpoints.
 pub fn preview() -> Router {
-    public_routes(false, false).layer(middleware::from_fn(portal_headers))
+    public_routes()
+        .route("/sign-in", get(|| async { access(false, false) }))
+        .layer(middleware::from_fn(portal_headers))
 }
 
 pub fn household_trial(pool: sqlx::PgPool) -> Router {
-    public_routes(false, true)
+    public_routes()
+        .route(
+            "/sign-in",
+            get(|| async { page(StatusCode::OK, crate::household::Access) }),
+        )
         .route("/household", post(crate::household::statement))
         .layer(Extension(pool))
         .layer(middleware::from_fn(portal_headers))
 }
 
-fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool, household: bool) -> Router<S> {
+fn access(enabled: bool, resident_access: bool) -> Response {
+    page(
+        StatusCode::OK,
+        Access {
+            enabled,
+            resident_access,
+            message: "",
+        },
+    )
+}
+
+fn public_routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/", get(|| async { page(StatusCode::OK, Home) }))
-        .route(
-            "/sign-in",
-            get(move || async move {
-                if household {
-                    return page(StatusCode::OK, crate::household::Access);
-                }
-                page(
-                    StatusCode::OK,
-                    Access {
-                        enabled,
-                        message: "",
-                    },
-                )
-            }),
-        )
         .route("/study", get(study))
         .route("/resident-example", get(resident_example))
         .route(
@@ -81,6 +130,33 @@ fn public_routes<S: Clone + Send + Sync + 'static>(enabled: bool, household: boo
                 (
                     [(header::CONTENT_TYPE, "text/css")],
                     include_str!("../assets/portal/portal.css"),
+                )
+            }),
+        )
+        .route(
+            "/favicon.ico",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/x-icon")],
+                    include_bytes!("../assets/brand/favicon.ico").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/brand/favicon-32.png",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/png")],
+                    include_bytes!("../assets/brand/favicon-32.png").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/apple-touch-icon.png",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/png")],
+                    include_bytes!("../assets/brand/apple-touch-icon.png").as_slice(),
                 )
             }),
         )
@@ -100,7 +176,15 @@ fn svg(body: &'static str) -> impl IntoResponse {
 
 async fn portal_headers(request: axum::extract::Request, next: Next) -> Response {
     // Only the canonical SVG needs its own embedded stylesheet.
-    let policy = match request.uri().path() {
+    let path = request.uri().path();
+    let cache = match path {
+        "/favicon.ico"
+        | "/brand/favicon-32.png"
+        | "/brand/favicon.svg"
+        | "/apple-touch-icon.png" => "public, max-age=86400",
+        _ => "no-store",
+    };
+    let policy = match path {
         "/brand/qazna.svg" | "/brand/favicon.svg" => {
             "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
         }
@@ -114,7 +198,7 @@ async fn portal_headers(request: axum::extract::Request, next: Next) -> Response
         header::CONTENT_SECURITY_POLICY,
         HeaderValue::from_static(policy),
     );
-    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
     h.insert(
         header::X_CONTENT_TYPE_OPTIONS,
         HeaderValue::from_static("nosniff"),
@@ -138,6 +222,36 @@ struct KeyForm {
     key: String,
 }
 
+#[derive(Template)]
+#[template(path = "resident-access.html")]
+struct ResidentAccess {
+    message: &'static str,
+}
+
+fn resident_access(status: StatusCode, message: &'static str) -> Response {
+    page(status, ResidentAccess { message })
+}
+
+#[derive(Template)]
+#[template(path = "standing.html")]
+struct StandingPage {
+    record: crate::membership::Standing,
+}
+
+async fn standing(State(ledger): State<Ledger>, Form(form): Form<KeyForm>) -> Response {
+    match crate::membership::read_standing(&ledger, &form.key).await {
+        Ok(record) => page(StatusCode::OK, StandingPage { record }),
+        Err(crate::ledger::LedgerError::AccessDenied) => resident_access(
+            StatusCode::FORBIDDEN,
+            "Access denied. Check your key or contact your registrar.",
+        ),
+        Err(_) => resident_access(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The record is unavailable. Please try again.",
+        ),
+    }
+}
+
 async fn observe(
     Extension(observer): Extension<ObserverKey>,
     State(ledger): State<Ledger>,
@@ -147,6 +261,7 @@ async fn observe(
         return page(
             StatusCode::SERVICE_UNAVAILABLE,
             Access {
+                resident_access: true,
                 enabled: false,
                 message: "",
             },
@@ -156,6 +271,7 @@ async fn observe(
         return page(
             StatusCode::UNAUTHORIZED,
             Access {
+                resident_access: true,
                 enabled: true,
                 message: "Access denied. Check your observer key.",
             },
@@ -165,6 +281,7 @@ async fn observe(
         return page(
             StatusCode::SERVICE_UNAVAILABLE,
             Access {
+                resident_access: true,
                 enabled: true,
                 message: "The snapshot is unavailable. Please try again.",
             },
@@ -173,6 +290,7 @@ async fn observe(
     // Read the same transaction-consistent snapshot as the authenticated API.
     let snapshot = (|| {
         Some(Snapshot {
+            demo: false,
             observed_at: status["observed_at"].as_str()?.into(),
             checks_passed: status["invariants_passed"].as_bool()?,
             unbalanced: status["invariants"]["unbalanced_transactions"]
@@ -225,6 +343,7 @@ struct Selection {
 #[derive(Template)]
 #[template(path = "study.html")]
 struct Study<'a> {
+    demo: bool,
     options: &'a [(&'a str, &'a str)],
     scenario: &'a str,
     preserved: f64,
@@ -232,7 +351,7 @@ struct Study<'a> {
     deliveries: &'a [Delivery],
 }
 
-async fn study(Query(query): Query<Selection>) -> Response {
+async fn study(OriginalUri(uri): OriginalUri, Query(query): Query<Selection>) -> Response {
     static DATA: OnceLock<StudyData> = OnceLock::new();
     let data = DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../research/kazakhstan-strategy.json"))
@@ -256,6 +375,7 @@ async fn study(Query(query): Query<Selection>) -> Response {
     page(
         StatusCode::OK,
         Study {
+            demo: uri.path().starts_with("/demo/"),
             options: &OPTIONS,
             scenario,
             preserved: case.five_year_additional_edible_t,
@@ -288,6 +408,7 @@ struct ContributionCase {
     treasury: u32,
     capacity: u32,
     required: u32,
+    project_budget: Option<u32>,
     rows: BTreeMap<String, ResidentAmounts>,
 }
 
@@ -301,6 +422,7 @@ struct ExampleSelection {
 #[derive(Template)]
 #[template(path = "resident-example.html")]
 struct ResidentExample<'a> {
+    demo: bool,
     profiles: &'a [(&'a str, &'a str)],
     profile: &'a str,
     label: &'a str,
@@ -309,12 +431,19 @@ struct ResidentExample<'a> {
     amounts: &'a ResidentAmounts,
 }
 
-async fn resident_example(Query(query): Query<ExampleSelection>) -> Response {
+fn contribution_cases() -> &'static [ContributionCase] {
     static CASES: OnceLock<Vec<ContributionCase>> = OnceLock::new();
-    let cases = CASES.get_or_init(|| {
+    CASES.get_or_init(|| {
         serde_json::from_str(include_str!("../research/resident-examples.json"))
             .expect("published resident examples must match the portal schema")
-    });
+    })
+}
+
+async fn resident_example(
+    OriginalUri(uri): OriginalUri,
+    Query(query): Query<ExampleSelection>,
+) -> Response {
+    let cases = contribution_cases();
     let profile = query.profile.as_deref().unwrap_or("engineer");
     let Some(&(_, label)) = PROFILES.iter().find(|&&(key, _)| key == profile) else {
         return (StatusCode::BAD_REQUEST, "Choose a listed example profile.").into_response();
@@ -326,6 +455,7 @@ async fn resident_example(Query(query): Query<ExampleSelection>) -> Response {
     page(
         StatusCode::OK,
         ResidentExample {
+            demo: uri.path().starts_with("/demo/"),
             profiles: &PROFILES,
             profile,
             label,

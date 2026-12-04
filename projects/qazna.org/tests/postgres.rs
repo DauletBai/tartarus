@@ -467,3 +467,6 @@ mod population;
 
 #[path = "cases/service_incidents.rs"]
 mod service_incidents;
+
+#[path = "cases/membership.rs"]
+mod membership;

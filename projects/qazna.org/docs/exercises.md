@@ -1,6 +1,6 @@
 # Synthetic operational exercises
 
-The harness uses six lightweight actors aged 8, 16, 30, 45, 70 and 85, each with food, water and energy needs, and a provisioning unit with a cooking process. Ages are illustrative metadata; seeded quantities are experimental scenario inputs, not validated age norms. The API has no resident identity model yet: the harness acts as an explicit operator on their behalf. Scenario demands are seeded; generated UUIDs, interleavings and timestamps are not byte-reproducible.
+The harness uses six lightweight actors aged 8, 16, 30, 45, 70 and 85, each with food, water and energy needs, and a provisioning unit with a cooking process. Ages are illustrative metadata; seeded quantities are experimental scenario inputs, not validated age norms. The harness acts as an operator for these actors. The separate [resident standing exercise](development.md#portable-resident-standing) covers registrar assistance, moves and private access. Scenario demands are seeded; generated UUIDs, interleavings and timestamps are not byte-reproducible.
 
 ## Run
 

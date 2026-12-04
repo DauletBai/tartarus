@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Available starts · Qazna{% endblock %}
+{% block content %}<main class="desk daily-desk"><h1>Available starts</h1><h2>{{ availability.description }}</h2>
+<div class="desk-grid"><section class="panel"><h2>Current shift</h2><p>{{ availability.current_day }} · {{ availability.interval(availability.current_start) }} UTC</p><p>Equipment · {{ availability.current_machine }}</p></section>
+<section class="panel"><h2>Proposed date</h2><p>{{ day }} UTC · {{ availability.duration }} hours</p>
+{% if let Some(label) = availability.specialist_label %}<p>Specialist · {{ label }}</p>{% else %}<p>No specialist availability declared for this date.</p>{% endif %}
+<p>Equipment · {{ availability.machine_label }}</p></section></div>
+{% if availability.starts.is_empty() %}<p>No common start fits the full shift on this date.</p>{% else %}
+<form action="/operator/calendar/proposals" method="post" class="calendar-filter" autocomplete="off">
+<input type="hidden" name="request_id" value="{{ request_id }}"><input type="hidden" name="work_ref" value="{{ work }}">
+<input type="hidden" name="generation" value="{{ availability.generation }}"><input type="hidden" name="day" value="{{ day }}">
+{% if let Some(id) = availability.machine %}<input type="hidden" name="machine" value="{{ id }}">{% endif %}
+<label>Time (UTC) <select name="start">{% for hour in availability.starts %}<option value="{{ hour }}">{{ availability.interval(hour) }}</option>{% endfor %}</select></label>
+<label>Reason for the resident <input type="text" name="reason" maxlength="500" required></label>
+<label>Operator key <input type="password" name="key" required autocomplete="off"></label>
+<button class="primary">Propose shift change</button></form>
+{% endif %}<p><a href="/operator/calendar">Return to work calendar</a></p></main>{% endblock %}

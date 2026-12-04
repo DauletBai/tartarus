@@ -61,3 +61,9 @@ pub mod recurrence;
 pub mod portal;
 
 mod household;
+
+mod membership;
+
+mod resident_statement;
+mod work_offers;
+mod work_settlement;

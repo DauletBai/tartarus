@@ -4,6 +4,8 @@ Only called by check.py/recovery_check.py inside their disposable test cluster.
 """
 from contextlib import contextmanager
 import copy
+import hashlib
+from pathlib import Path
 import json
 import os
 import secrets
@@ -15,18 +17,23 @@ from exercise import Client, ROOT, stop, uid
 
 
 @contextmanager
-def server(url):
+def server_client(url, registrar=None, observer=False):
     token = secrets.token_hex(32)
     env = dict(os.environ, DATABASE_URL=url, QAZNA_OPERATOR_TOKEN=token)
     for name in ['QAZNA_OBSERVER_TOKEN', 'QAZNA_REVIEW_TOKEN', 'QAZNA_ATTESTORS_JSON']:
         env.pop(name, None)
+    tokens = {'operator': token}
+    if observer:
+        tokens['observer'] = env['QAZNA_OBSERVER_TOKEN'] = secrets.token_hex(32)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     env['QAZNA_BIND'] = f'127.0.0.1:{port}'
     process = subprocess.Popen([str(ROOT / 'target/debug/qazna'), 'serve'], env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    client = Client(f'http://127.0.0.1:{port}', {'operator': token})
+    if registrar is not None:
+        tokens['registrar'] = registrar
+    client = Client(f'http://127.0.0.1:{port}', tokens)
     try:
         deadline = time.monotonic() + 10
         while True:
@@ -36,12 +43,64 @@ def server(url):
             except URLError:
                 assert process.poll() is None and time.monotonic() < deadline
                 time.sleep(.05)
-        yield client.request
+        yield client
     finally:
         stop(process)
 
 
+@contextmanager
+def server(url, registrar=None):
+    with server_client(url, registrar) as client:
+        yield client.request
+
+
+def prepare_work_payment(url):
+    # Admit a fictional desk on the source database before taking the backup.
+    registrar = 'qr_' + secrets.token_hex(32)
+    fingerprint = hashlib.sha256(registrar.encode()).hexdigest()
+    pg = Path(os.environ['PG_BIN']) / 'psql' if 'PG_BIN' in os.environ else 'psql'
+    subprocess.run([pg, url, '-X', '-v', 'ON_ERROR_STOP=1', '-c',
+                    f"INSERT INTO membership_registrars VALUES ('AA',decode('{fingerprint}','hex'))"],
+                   check=True, stdout=subprocess.DEVNULL)
+    resident, assignment = uid(), uid()
+    from work_offer_demo import form, grant
+    with server_client(url, registrar) as client:
+        call = client.request
+        call('/v1/membership', dict(action='enroll', resident=resident, accepted_rules='qazna-standing-v1',
+                                    acceptance_ref=uid()), role='registrar')
+        terms = dict(work_ref=assignment, resident=resident, period='2026-12-03', units_per_hour='25')
+        call('/v1/work-accruals', dict(terms, hours=4, expected_revision=0, confirmation_ref=uid()))
+        first = dict(work_ref=assignment, revision=1)
+        call('/v1/work-reserves', first)
+        receipt = call('/v1/work-payments', first, key='recovery-first-wage')
+        call('/v1/work-accruals', dict(terms, hours=6, expected_revision=1, confirmation_ref=uid()))
+        second = dict(work_ref=assignment, revision=2)
+        assert call('/v1/work-reserves', second)['reserved'] == '50'
+        offer = dict(terms, work_ref=uid(), units_per_hour='10', max_hours=2, description='Inspect the pump')
+        machine = uid()
+        for kind, resource in [('specialist', resident), ('equipment', machine)]:
+            for day in (offer['period'],'2026-12-04'):
+                call('/v1/work-capacity-days', dict(kind=kind, resource_ref=resource, label='Inspection shift',
+                     period=day, start_hour=8, end_hour=16))
+        offer['schedule'] = dict(start_hour=9, equipment_ref=machine)
+        assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
+        movable = dict(offer, work_ref=uid(), schedule=dict(start_hour=11, equipment_ref=machine))
+        call('/v1/work-offers', movable)
+        decision = grant(client, resident, 'work_decision')
+        assert form(client, '/resident/work-offers/decision', key=decision,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 200
+        call(f"/v1/work-offers/{movable['work_ref']}/shift-changes", dict(action='propose',
+             expected_generation=0,target_period='2026-12-04',start_hour=14,equipment_ref=machine,reason='Bench changeover'))
+        outage = uid()
+        affected = call('/v1/equipment-outages/' + outage, dict(action='report',equipment_ref=machine,
+                        period='2026-12-04',start_hour=15,end_hour=16,reason='Pressure test due'))
+        assert affected['affected_at_report'] == [movable['work_ref']]
+    return dict(outage=outage,resident=resident, first=first, second=second, receipt=receipt, offer=offer,
+                movable=movable, decision=decision)
+
+
 def populate_and_restart(url):
+    wage = prepare_work_payment(url)
     scenario, first, pending = uid(), uid(), uid()
     path = f'/v1/scenarios/dated/{scenario}'
     definition = dict(id=scenario, format_version=1, unit='grain_kg', resources=['store', 'kitchen'],
@@ -106,12 +165,48 @@ def populate_and_restart(url):
         verify_service_incidents(call, incident_reference)
     print('Physical model: full accepted and pending state survives process restart', flush=True)
     print('Dated scenario: 2 process restarts, pending and approved bytes preserved', flush=True)
-    return dict(path=path, saved=saved, pending=next_draft, model=model_reference, coupled=coupled_reference, funding=funding_reference, extended=extended_reference, population=population_reference, profiles=profile_reference, services=service_reference, service_feedback=feedback_reference, joint_feedback=joint_reference, emergency=emergency_reference, incidents=incident_reference)
+    return dict(wage=wage, path=path, saved=saved, pending=next_draft, model=model_reference, coupled=coupled_reference, funding=funding_reference, extended=extended_reference, population=population_reference, profiles=profile_reference, services=service_reference, service_feedback=feedback_reference, joint_feedback=joint_reference, emergency=emergency_reference, incidents=incident_reference)
 
 
 def resume_restored(url, reference):
     path, expected = reference['path'], reference['pending']
-    with server(url) as call:
+    from work_offer_demo import form
+    with server_client(url) as client:
+        call = client.request
+        wage = reference['wage']
+        assert call('/v1/work-payments', wage['first'], key='recovery-first-wage') == wage['receipt']
+        assert call('/v1/accounts/' + wage['resident'])['balance'] == '100'
+        assert call('/v1/work-payments', wage['second'])['paid'] == '50'
+        assert call('/v1/accounts/' + wage['resident'])['balance'] == '150'
+        offer = wage['offer']
+        treasury_path = '/v1/accounts/00000000-0000-0000-0000-000000000002'
+        before = call(treasury_path)
+        assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
+        assert call(treasury_path) == before
+        competing = dict(offer, work_ref=uid(), schedule=dict(start_hour=9))
+        assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
+        call(f"/v1/work-offers/{offer['work_ref']}/resolve", dict(action='withdraw'))
+        after = call(treasury_path)
+        assert int(before['reserved']) - int(after['reserved']) == 20 and after['balance'] == before['balance']
+        assert call('/v1/work-offers', competing)['reserved'] == '20'
+        call(f"/v1/work-offers/{competing['work_ref']}/resolve", dict(action='withdraw'))
+        movable = wage['movable']
+        before_choice = call(treasury_path)
+        competing = dict(movable, work_ref=uid(), period='2026-12-04', schedule=dict(start_hour=14))
+        assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
+        assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 409
+        call('/v1/equipment-outages/' + wage['outage'], dict(action='restore',reason='Passed pressure test'))
+        assert form(client, '/resident/work-offers/decision', key=wage['decision'], generation=1,
+                    work_ref=movable['work_ref'], decision='accept')[0] == 200
+        assert call(treasury_path) == before_choice
+        # The original hours can be booked after the restored change is accepted.
+        freed = dict(competing, period=movable['period'], schedule=movable['schedule'])
+        assert call('/v1/work-offers', freed)['reserved'] == '20'
+        call(f"/v1/work-offers/{freed['work_ref']}/resolve", dict(action='withdraw'))
+        print('Restored next-day shift accepted with one pay reserve', flush=True)
+        print('Restored outstanding offer replayed and withdrawn under runtime role', flush=True)
+        print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']
         pending = expected['request']['id']
         assert call(f'/v1/scenario-drafts/{pending}') == expected

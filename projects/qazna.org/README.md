@@ -15,6 +15,8 @@
 
 Qazna models a state that provides for its whole population through one public treasury. Basic provision follows need throughout life; accepted work can earn a supplement. In the proposed system taxes, interest, refinancing, deposits, credit, shares and bills of exchange play no role in domestic circulation. A comparison with existing institutions can test a claim about access. Adopting the proposed system would require a public decision at state level.
 
+A person who accepts the [common rules of participation](docs/organism.md#equal-standing-and-continuity-qazna-standing-v1) has equal standing regardless of religion, skin colour, language or country of residence. The Rust prototype records assisted enrollment, personal and delegated access to a private statement of standing, and a handover between participating jurisdictions. The original jurisdiction remains responsible until the destination confirms the move. The same resident account carries the person's existing provision and earnings. [Try the local workflow](docs/development.md#portable-resident-standing).
+
 Kazakhstan's next research question is how a modest shift towards agriculture would affect household nutrition, farm earnings, water, soil and industrial capacity. The [five-year comparison](docs/completion-roadmap.md#five-year-allocation-20272031) follows the same harvest and capital resources under two allocations. At the assumed power limit, a fifth year of equipment spending adds no usable food during the study horizon.
 
 The [five-year national calculation](docs/organism.md#national-grain-reconciliation) starts with 100 million people. It follows regional needs through national production, settlement and delivery to two regional depots. Cancelling one southern trip leaves 6,312 kg of oats at the hub past the January 2028 deadline. The February schedule clears the backlog. [Regional delivery calculation](docs/organism.md#regional-grain-receipts). Sector studies supply components for this calculation. A common plan for all sectors and a defensible rule for measuring growth remain open.
@@ -81,13 +83,39 @@ The Russian-language essay *Tartar and I* explores world civilization through la
 
 ## Open the treasury interface
 
-Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Preview serves the home page, sign-in information and the Kazakhstan study without PostgreSQL or credentials. Select a harvest scenario and a delivery loss to see how much additional food could reach households. All pages and results render on the server with Axum and Askama. No JavaScript or external assets are required.
+Run `cargo run --locked -- preview` from this directory and open the local address printed in the terminal (normally <http://127.0.0.1:8080/>). Choose **Sign in** and paste the 36-character code printed on its own line in the terminal. Include the hyphens. The dashboard opens with Kazakhstan’s population pyramid, regional production tables, five annual grain balances and public-service indicators. Each section gives its reporting period and source. The separate four-resident simulation compares basic provision and work pay across seven scenarios. Open a resident to inspect the amounts, compare the two household statements, replay a circulation cycle, or explore the Kazakhstan food study. Open **Work calendar** to compare free hours, held shifts and equipment outages across days. In the live calendar, select an accepted specialist shift to find a common start and propose it to the resident. Choose **Review pending shift changes** to compare both schedules across all dates or withdraw a proposal before the resident decides. Try both roles with `python3 scripts/work_offer_demo.py --serve --plan-shift` after building the service. [Operator calendar and local exercise](docs/development.md#operator-work-calendar). The preview reads published study data and runs without PostgreSQL. The password changes each time the preview starts. Signing out ends the session.
 
-Open **See a sample resident statement** from the entry page to compare four fictional profiles across six scenarios. An engineer can see when 32 units are pending and when they have been paid. A resident without a work assignment keeps the same claim to basic provision. The example reads a [reproducible calculation](scripts/contribution_study.py) without collecting personal data.
+Open **See a sample resident statement** from the entry page to compare four fictional profiles across seven scenarios. In the specialist scenario the operator receives 100 units of full personal provision plus 150 earned units. The 300-unit equipment and materials budget is counted separately. A resident without a work assignment keeps the same claim to basic provision. The example reads a [reproducible calculation](scripts/contribution_study.py) without collecting personal data.
 
 The [two-family trial](docs/development.md#two-family-statement-trial) opens a private example statement with a key issued separately to each fictional family. Every member has a needs-based entitlement for daily living, learning, culture and creative activity throughout life, including periods without employment. Confirmed hours earn a separate supplement at the accepted rate for the occupation and qualification in the local labour market. In the trial, correcting a senior engineer's hours from six to eight changes the supplement from 24 to 32 units while the engineer's 110 units of universal provision stay intact.
 
-The shanyrak and the **Sign in** link lead to the same page. A red pulse travels left to right in time with the shanyrak, with no stationary side lines or surrounding ring. Both appear still when the system requests reduced motion. On a configured local `serve` installation, an observer can enter the separately provisioned `QAZNA_OBSERVER_TOKEN` to read one aggregate snapshot. Each new read requires the key again. There are no resident accounts in this release. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
+### Which key opens which page?
+
+| Run mode | Choose at sign-in | What you can see |
+| --- | --- | --- |
+| `preview` | Demo administrator code printed at startup | National indicators and fictional resident, household and circulation scenarios |
+| `serve` | **View your membership record**, then the personal or representative key issued by the registrar | One resident’s responsible jurisdiction, assignment revision and accepted rules |
+| `serve` | **View your daily statement**, a date and a separately issued statement key | Assessed needs, posted allocations, earned, reserved and paid work amounts, and jointly acknowledged deliveries for one resident |
+| `serve` with `QAZNA_OBSERVER_TOKEN` | Observer key | An aggregate treasury snapshot |
+| Household trial | Family trial key | That fictional family’s provision and work statement |
+
+A daily statement keeps quantities in their original units. Correcting four work hours to six at 25 units per hour raises earnings from 100 to 150. If the first 100 units of pay have already reached the resident, the treasury reserves and pays the remaining 50. With a separate basic allocation of 100, the resident has received 250 in total. [Funding and payment](docs/development.md#paying-confirmed-work). [Statement setup and example](docs/development.md#private-daily-statement).
+
+To try a funded job offer, run `cargo build --locked` and `python3 scripts/work_offer_demo.py --serve` with PostgreSQL 16 available. The terminal prints a local statement address and two temporary keys. The daily statement groups provision, earnings and payments in a summary above two columns. The work card shows the shift on a 24-hour UTC timeline, the booked equipment and the protected pay. The service exercises a six-hour pump inspection with one technician and one shared test bench. [Instructions and accounting example](docs/development.md#funding-a-work-offer).
+
+To see how an equipment failure affects an accepted shift, run the following from this directory. Install Rust and PostgreSQL 16 first. Set `PG_BIN` to the directory containing `pg_ctl` and `initdb` if yours differs from the Homebrew path shown here.
+
+```sh
+export PG_BIN=/opt/homebrew/opt/postgresql@16/bin
+cargo build --locked
+python3 scripts/work_offer_demo.py --serve --reschedule
+```
+
+Open the address printed after **Open** and enter the printed date and statement key. The technician's current bench needs inspection from 09:00 to 11:00 UTC. Compare the current shift with the replacement on a reserve bench. Enter the separate work decision key to choose a shift. Press Enter in the terminal to simulate release after inspection and payment. The treasury holds 150 units once across both options. To repeat the scenario automatically, use `python3 scripts/work_offer_demo.py --check`. [Outage reporting and recovery](docs/development.md#reporting-an-equipment-outage).
+
+To compare the same job on two different days, run `python3 scripts/work_offer_demo.py --serve --next-day`. The resident can review the offer from either day's statement. Accepting moves the calendar booking and the work payment to the agreed work date. Daily living provision stays on its original date. [Try a next-day shift](docs/development.md#moving-work-to-another-date).
+
+The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks
 

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Daily statement · Qazna{% endblock %}
+{% block navigation %}{% include "service-nav.html" %}{% endblock %}
+{% block content %}<main class="sheet daily-desk">
+<div class="day-heading"><div><h1>Daily statement</h1><p>Resident {{ resident }}</p></div><time datetime="{{ period }}">{{ period }} · UTC</time></div>
+<div class="day-totals">
+<section><h2>Basic provision allocated</h2><strong>{{ provision }}</strong> units</section>
+<section><h2>Earned for work</h2><strong>{{ earnings }}</strong> units</section>
+<section><h2>Work payments posted</h2><strong>{{ paid }}</strong> units</section>
+</div>
+<div class="day-layout"><div class="day-column">
+{% if !offers.is_empty() %}<section class="panel"><h2>Funded work offers</h2>
+{% for offer in offers %}<article class="day-offer"><h3>{{ offer.description }}</h3>
+<p>Up to {{ offer.max_hours }} h at {{ offer.units_per_hour }} units per hour · Budget {{ offer.budget }} · Still reserved {{ offer.remaining }}</p>
+<p class="offer-state">Status: {{ offer.state }}</p>
+{% if let Some(outcome) = offer.last_change %}<p>Last shift change · {{ outcome }}</p>{% endif %}
+{% if let Some(shift) = offer.shift %}
+<div class="shift-comparison"><div class="shift-card">{% if offer.proposal_generation.is_some() %}<h4>Current shift</h4>{% endif %}<b>{{ shift }}</b><p>Specialist · This resident</p>
+{% if let Some(label) = offer.equipment_label %}<p>Equipment · {{ label }}</p>{% endif %}
+{% if let Some(report) = offer.current_outage %}<p><strong>Equipment unavailable</strong> · {{ report }}</p>{% endif %}
+{% if let Some(start) = offer.start_hour %}<svg class="shift-band" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">
+<rect width="24" height="1" fill="#e4e6ea"/><rect x="{{ start }}" width="{{ offer.max_hours }}" height="1" fill="currentColor"/></svg>
+<div class="shift-scale" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>{% endif %}</div>
+{% if let Some(alternative) = offer.proposal_shift %}<div class="shift-card"><h4>Proposed shift</h4><b>{{ alternative }}</b>
+<p>Specialist · This resident</p><p>Equipment · {% if let Some(label) = offer.proposal_equipment %}{{ label }}{% else %}None required{% endif %}</p>
+{% if let Some(report) = offer.proposed_outage %}<p><strong>Equipment unavailable</strong> · {{ report }}</p>{% endif %}
+{% if let Some(start) = offer.proposal_start %}<svg class="shift-band" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">
+<rect width="24" height="1" fill="#e4e6ea"/><rect x="{{ start }}" width="{{ offer.max_hours }}" height="1" fill="currentColor"/></svg>
+<div class="shift-scale" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>{% endif %}
+</div>{% endif %}</div>
+{% if let Some(reason) = offer.proposal_reason %}<p><strong>Reason for change</strong> · {{ reason }}</p>
+<p>Your current booking applies until you agree. Hours, rate and reserved pay stay the same.</p>{% endif %}
+{% else %}<p>Calendar booking unavailable for this offer.</p>{% endif %}
+{% if personal && (offer.state == "offered" || offer.proposal_generation.is_some()) %}<form method="post" action="/resident/work-offers/decision" autocomplete="off">
+<input type="hidden" name="work_ref" value="{{ offer.work_ref }}">
+{% if let Some(generation) = offer.proposal_generation %}<input type="hidden" name="generation" value="{{ generation }}">{% endif %}
+<label>Personal work decision key <input name="key" type="password" autocomplete="off" required></label>
+<div class="offer-actions"><button class="primary" type="submit" name="decision" value="accept"{% if offer.proposed_outage.is_some() || (offer.proposal_generation.is_none() && offer.current_outage.is_some()) %} disabled{% endif %}>{% if offer.proposal_generation.is_some() %}Accept new shift{% else %}Accept offer{% endif %}</button>
+<button class="secondary" type="submit" name="decision" value="decline">{% if offer.proposal_generation.is_some() %}Keep current shift{% else %}Decline offer{% endif %}</button></div></form>{% endif %}
+</article>{% endfor %}</section>{% endif %}
+{% if !moved.is_empty() %}<section class="panel"><h2>Moved to another date</h2><ul>
+{% for (description,day) in moved %}<li>{{ description }} · {{ day }} UTC</li>{% endfor %}
+</ul></section>{% endif %}
+<section class="panel"><h2>Earned for confirmed work</h2>
+{% if work.is_empty() %}<p>No confirmed hours recorded for this date.</p>{% else %}
+<ul>{% for w in work %}<li>{{ w.hours }} h × {{ w.units_per_hour }} units per hour · Assignment {{ w.work_ref }} · Revision {{ w.revision }}
+<div>Earned {{ w.earned }} · Paid {{ w.paid }} · Reserved {{ w.held }}</div>
+{% if w.paid > w.earned %}<div>Payment above corrected earnings: {{ w.paid - w.earned }} units for review.</div>
+{% else if w.earned > w.paid %}<div>Outstanding: {{ w.earned - w.paid }} units.</div>{% endif %}</li>{% endfor %}</ul>
+<p>Total earned: <strong>{{ earnings }} units</strong>.</p>{% endif %}
+</section></div><div class="day-column"><section class="panel"><h2>Assessed needs</h2>
+{% if needs.is_empty() %}<p>No needs recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity) in needs %}<li>{{ category }} · {{ quantity }} {{ unit }}</li>{% endfor %}</ul>{% endif %}
+</section><section class="panel"><h2>Treasury allocations</h2>
+{% if allocations.is_empty() %}<p>No allocations recorded for this date.</p>{% else %}<ul>{% for (category,amount) in allocations %}<li>{{ category }} · {{ amount }} units of measure</li>{% endfor %}</ul>{% endif %}
+</section><section class="panel"><h2>Delivery confirmations</h2>
+<p>Listed on the date both the recipient and custodian confirmed the quantity. A later dispute is shown on the original entry.</p>
+{% if receipts.is_empty() %}<p>No jointly confirmed deliveries recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity,confirmed) in receipts %}<li>{{ category }} · {{ quantity }} {{ unit }} · {% if confirmed %}Confirmed{% else %}Disputed{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section></div></div><p><a href="/resident/statement">Close statement or choose another date</a></p></main>{% endblock %}

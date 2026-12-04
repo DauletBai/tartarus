@@ -108,8 +108,35 @@ impl AccessTokens {
 }
 
 pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
-    let portal = crate::portal::routes(tokens.observer.clone());
+    let portal = crate::portal::routes(tokens.observer.clone(), tokens.operator.clone());
     let private = Router::new()
+        .route(
+            "/v1/work-accruals",
+            post(crate::resident_statement::confirm_hours),
+        )
+        .route(
+            "/v1/work-capacity-days",
+            post(crate::work_offers::declare_capacity),
+        )
+        .route(
+            "/v1/work-offers/{id}/shift-changes",
+            post(crate::work_offers::change_shift),
+        )
+        .route(
+            "/v1/equipment-outages/{id}",
+            post(crate::work_offers::equipment_outage),
+        )
+        .route(
+            "/v1/work-capacity-days/{equipment}/{period}/outages",
+            get(crate::work_offers::outage_history),
+        )
+        .route("/v1/work-offers", post(crate::work_offers::create))
+        .route(
+            "/v1/work-offers/{id}/resolve",
+            post(crate::work_offers::resolve),
+        )
+        .route("/v1/work-reserves", post(crate::work_settlement::reserve))
+        .route("/v1/work-payments", post(crate::work_settlement::pay))
         .route("/v1/scenarios/coupled", post(create_coupled_scenario))
         .route("/v1/scenarios/coupled/{id}", get(coupled_scenario))
         .route(
@@ -236,6 +263,7 @@ pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
         .route_layer(middleware::from_fn_with_state(tokens, authorize));
     Router::new()
         .merge(portal)
+        .merge(crate::membership::routes())
         .route(
             "/health/live",
             get(|| async { Json(json!({"status": "live"})) }),
@@ -357,7 +385,7 @@ async fn transfer(
     ))
 }
 
-fn command_key(headers: &HeaderMap) -> Result<&str, LedgerError> {
+pub(crate) fn command_key(headers: &HeaderMap) -> Result<&str, LedgerError> {
     headers
         .get("idempotency-key")
         .and_then(|v| v.to_str().ok())
@@ -495,6 +523,15 @@ async fn need_attempts(
 impl IntoResponse for LedgerError {
     fn into_response(self) -> Response {
         let (status, code) = match &self {
+            Self::WorkReserveRequired => (StatusCode::CONFLICT, "work_reserve_required"),
+            Self::CapacityDayConflict => (StatusCode::CONFLICT, "capacity_day_conflict"),
+            Self::SpecialistUnavailable => (StatusCode::CONFLICT, "specialist_unavailable"),
+            Self::EquipmentUnavailable => (StatusCode::CONFLICT, "equipment_unavailable"),
+            Self::OutageConflict => (StatusCode::CONFLICT, "outage_conflict"),
+            Self::EquipmentOutage => (StatusCode::CONFLICT, "equipment_outage"),
+            Self::ShiftChangeConflict => (StatusCode::CONFLICT, "shift_change_conflict"),
+            Self::WorkConflict => (StatusCode::CONFLICT, "work_confirmation_conflict"),
+            Self::MembershipConflict => (StatusCode::CONFLICT, "membership_conflict"),
             Self::ScenarioNotFound => (StatusCode::NOT_FOUND, "scenario_not_found"),
             Self::ScenarioConflict => (StatusCode::CONFLICT, "scenario_exists"),
             Self::ScenarioStale => (StatusCode::CONFLICT, "scenario_stale"),

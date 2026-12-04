@@ -119,6 +119,9 @@ def main():
             raise SystemExit("Set PG_BIN to the PostgreSQL 16+ bin directory")
         pg_dir = str(Path(binary).parent)
     pg = lambda name: str(Path(pg_dir) / name)
+    # This exercise creates its own clusters. Finish it before starting the shared test cluster.
+    run(["cargo", "build", "--locked"])
+    run([sys.executable, "scripts/work_offer_demo.py", "--check"], env=dict(os.environ, PG_BIN=pg_dir))
     started = False
     with tempfile.TemporaryDirectory(prefix="qazna-pg-") as directory:
         root = Path(directory)
@@ -133,7 +136,6 @@ def main():
             env = dict(os.environ)
             env["QAZNA_TEST_DATABASE_URL"] = "postgresql://qazna@localhost/qazna_test?" + urlencode({"host": str(sock)})
             run(["cargo", "test", "--locked", "--test", "postgres", "--", "--ignored", "--test-threads=4"], env=env)
-            run(["cargo", "build", "--locked"])
             run([pg("createdb"), "-h", str(sock), "-U", "qazna", "qazna_demo"])
             env["DATABASE_URL"] = "postgresql://qazna@localhost/qazna_demo?" + urlencode({"host": str(sock)})
             run([str(ROOT / "target/debug/qazna"), "migrate"], env=env)

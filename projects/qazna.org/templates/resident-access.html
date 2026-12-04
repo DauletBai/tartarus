@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Resident access · Qazna{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>View your membership record</h1>
+<p>Use the read key issued by your registrar to see which jurisdiction is responsible for your provision. An authorized representative can use their own key.</p>
+{% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
+<form action="/resident/standing" method="post" autocomplete="off"><fieldset>
+<label for="resident-key">Resident or representative key</label>
+<input id="resident-key" name="key" type="password" required autocomplete="off" spellcheck="false">
+<button class="primary" type="submit">View record</button></fieldset></form>
+<p><a href="/sign-in">Back to treasury access</a></p></main>
+{% endblock %}

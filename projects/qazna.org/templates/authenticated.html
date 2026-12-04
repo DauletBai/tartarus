@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block navigation %}
+{% if demo %}{% include "demo-nav.html" %}{% else %}{% include "service-nav.html" %}{% endif %}
+{% endblock %}

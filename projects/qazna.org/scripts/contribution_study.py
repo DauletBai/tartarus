@@ -187,6 +187,21 @@ def resident_examples():
     assert by_key["completed"]["learner"]["award"] == 12 and by_key["limited"]["learner"]["award"] == 2
     assert by_key["capacity"] == by_key["measure"]
     assert sum(row["need"] - row["base"] for row in by_key["base-gap"].values()) == 10
+    # Independent accounts for household entitlements and a shared production project.
+    # The operator undertakes a qualified ten-hour assignment at an accepted rate of 15.
+    skilled_work = [work[0], ("special-production", "operator", 10, 15, {"peer", "recipient"})]
+    cash = output = 934
+    base, wages, free, spare = allocate(needs, cash, output, approval, skilled_work)
+    _, prizes, free, spare = allocate(dict.fromkeys(needs, 0), free, spare, approval, school)
+    project_cost = 120 + 180  # Equipment use and materials at the study's unit measure.
+    assert base == needs and wages["operator"] == 150 and base["operator"] == 100
+    assert free == spare == project_cost
+    rows = {p: dict(need=n, base=base[p], pending=0, paid=wages[p], award=prizes[p])
+            for p, n in needs.items()}
+    assert sum(r["base"] + r["paid"] + r["award"] for r in rows.values()) + project_cost == cash
+    cases.append(dict(key="specialist", label="Specialist work and a separately funded project",
+                      treasury=cash, capacity=output, required=sum(needs.values()) + sum(wages.values()),
+                      project_budget=project_cost, rows=rows))
     return cases
 
 

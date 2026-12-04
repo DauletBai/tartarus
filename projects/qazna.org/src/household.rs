@@ -3,6 +3,7 @@ use crate::portal::page;
 use askama::Template;
 use axum::{
     Extension, Form,
+    extract::Query,
     http::StatusCode,
     response::{IntoResponse, Response},
 };
@@ -51,6 +52,7 @@ impl Member {
 #[derive(Template)]
 #[template(path = "household-statement.html")]
 struct Statement {
+    demo: bool,
     members: Vec<Member>,
 }
 
@@ -82,7 +84,13 @@ pub(crate) async fn statement(
     .await;
     match result {
         Ok(members) if members.is_empty() => denied(),
-        Ok(members) => page(StatusCode::OK, Statement { members }),
+        Ok(members) => page(
+            StatusCode::OK,
+            Statement {
+                demo: false,
+                members,
+            },
+        ),
         Err(_) => (StatusCode::SERVICE_UNAVAILABLE, "Statement unavailable.").into_response(),
     }
 }
@@ -93,4 +101,82 @@ fn denied() -> Response {
         "Access denied. A current household trial key is required.",
     )
         .into_response()
+}
+
+#[derive(Deserialize)]
+pub(crate) struct DemoFamily {
+    family: Option<String>,
+}
+
+/// Opening balances and confirmed hours from fixtures/household-trial.sql.
+pub(crate) async fn demo_statement(Query(query): Query<DemoFamily>) -> Response {
+    let (
+        worker,
+        living,
+        development,
+        profession,
+        grade,
+        rate,
+        hours,
+        other,
+        other_living,
+        other_development,
+    ) = match query.family.as_deref().unwrap_or("A") {
+        "A" => (
+            "Engineer",
+            85,
+            25,
+            "Engineering",
+            "Senior",
+            4,
+            6,
+            "Learner",
+            65,
+            25,
+        ),
+        "B" => (
+            "Service operator",
+            80,
+            20,
+            "Service operations",
+            "Qualified",
+            2,
+            8,
+            "Adult without an assignment",
+            105,
+            35,
+        ),
+        _ => return (StatusCode::BAD_REQUEST, "Unknown demo household.").into_response(),
+    };
+    let members = vec![
+        Member {
+            label: worker.into(),
+            living_units: living,
+            development_units: development,
+            profession: Some(profession.into()),
+            qualification: Some(grade.into()),
+            hourly_rate: rate,
+            history: Json(vec![Revision {
+                revision: 1,
+                hours,
+                reason: "Initial shift confirmation".into(),
+            }]),
+        },
+        Member {
+            label: other.into(),
+            living_units: other_living,
+            development_units: other_development,
+            profession: None,
+            qualification: None,
+            hourly_rate: 0,
+            history: Json(Vec::new()),
+        },
+    ];
+    page(
+        StatusCode::OK,
+        Statement {
+            demo: true,
+            members,
+        },
+    )
 }

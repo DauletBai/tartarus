@@ -1,0 +1,7 @@
+{% extends "demo-base.html" %}
+{% block title %}Circulation · Qazna{% endblock %}
+{% block content %}<main class="sheet study"><h1>Circulation</h1><p class="lead">Replay the recorded treasury and provider balances alongside actual deliveries for each cycle.</p>
+<form method="get"><div class="choices"><label>Recorded run<select name="run">{% for (key,label) in runs %}<option value="{{ key }}"{% if *key == run %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Cycle (1–{{ count }})<input type="number" min="1" max="{{ count }}" required name="cycle" value="{{ cycle }}"></label></div><button class="secondary">Show cycle</button></form>
+<h2>Cycle {{ cycle }} · {{ period.period }}</h2><dl><dt>Produced / requested</dt><dd>{{ period.produced }} / {{ period.requested }} service units</dd><dt>Received / unmet</dt><dd>{{ period.received }} / {{ period.unmet }} service units</dd><dt>Treasury balance</dt><dd>{{ period.treasury }} measure units</dd><dt>Provider balance</dt><dd>{{ period.provider }} measure units</dd><dt>Recorded balance checks</dt><dd>{% if period.invariants_passed %}Passed{% else %}Review needed{% endif %}</dd></dl>
+</main>{% endblock %}

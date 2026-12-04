@@ -51,6 +51,7 @@ def check_households(pg, sock):
     def view(key):
         status, body = read("/household", {"key": key})
         assert status == 200 and key not in body
+        assert '<nav aria-label="Main navigation">' in body
         return body
 
     for restart in (False, True):
@@ -59,7 +60,8 @@ def check_households(pg, sock):
                 for _ in range(100):
                     assert server.poll() is None, "trial failed to start"
                     try:
-                        assert 'action="/household"' in read("/sign-in")[1]
+                        entry = read("/sign-in")[1]
+                        assert 'action="/household"' in entry and "<nav" not in entry
                         break
                     except URLError:
                         time.sleep(.05)

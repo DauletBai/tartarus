@@ -2,6 +2,7 @@
 
 Called by check.py with a disposable database; credentials are never printed.
 """
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -18,12 +19,17 @@ from urllib.parse import urlencode
 def check_resident_examples(read):
     report = Path(__file__).resolve().parents[1] / "research/resident-examples.json"
     cases = json.loads(report.read_text())
-    assert len(cases) == 6
+    assert len(cases) == 7
     for case in cases:
         assert len(case["rows"]) == 4
         for profile, row in case["rows"].items():
             code, body = read("/resident-example?" + urlencode(dict(profile=profile, case=case["key"])))
             assert code == 200 and "fictional residents" in body and 'type="password"' not in body
+            assert f'<dd>{100 * row["base"] // row["need"]}%</dd>' in body
+            if case["key"] == "specialist":
+                assert "separate budget of 300 units" in body
+                if profile == "operator":
+                    assert "personal total of 250 units" in body
             for label, n, unit in [
                 ("Basic need", row["need"], "service"), ("Basic provision allocated", row["base"], "service"),
                 ("Unmet basic need", row["need"] - row["base"], "service"),
@@ -51,19 +57,26 @@ def check_portal(base, env):
 
     code, home = read("/")
     assert code == 200 and home.count('href="/sign-in"') >= 2 and "<script" not in home
+    for path in ("/", "/study", "/resident-example", "/sign-in", "/resident/standing"):
+        code, public_page = read(path)
+        assert code == 200 and "<header>" not in public_page
+        assert f"© {datetime.now(timezone.utc).year} Qazna Technologies</span>" in public_page
     assert read("/brand/qazna.svg")[0] == read("/portal.css")[0] == 200
     assert 'href="/resident-example"' in home
     check_resident_examples(read)
     assert "16.10 kg" in read("/study?scenario=normal&loss=10")[1]
     assert read("/study?scenario=normal&loss=99")[0] == 400
     assert read("/study?scenario=missing")[0] == 400
+    assert 'href="/resident/standing"' in read("/sign-in")[1]
+    assert 'action="/resident/standing" method="post"' in read("/resident/standing")[1]
     assert 'type="password"' in read("/sign-in")[1]
     for invalid in [env["QAZNA_OPERATOR_TOKEN"], "unknown-observer"]:
         code, body = read("/sign-in", invalid)
-        assert code == 401 and invalid not in body and "Unbalanced transactions" not in body
+        assert code == 401 and invalid not in body and "<nav" not in body and "Unbalanced transactions" not in body
     key = env["QAZNA_OBSERVER_TOKEN"]
     code, body = read("/sign-in", key)
     assert code == 200 and "Unbalanced transactions" in body and key not in body
+    assert '<nav aria-label="Main navigation">' in body
     assert "Unbalanced transactions" not in read("/sign-in")[1]
 
 
