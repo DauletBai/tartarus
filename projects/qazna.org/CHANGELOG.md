@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Dated work shifts — 4 December 2026
+
+- Book a specialist and optional individual machine in the same transaction as the offer budget. Detect overlapping shifts and preserve completed work in the calendar.
+- Show provision, earnings and posted work pay together with a responsive work calendar and delivery panels in the resident statement.
+
 ## Work offers backed before acceptance — 4 December 2026
 
 - Reserve the full quoted pay when publishing a dated offer. The resident can inspect the terms and accept or decline with a separate personal decision key.

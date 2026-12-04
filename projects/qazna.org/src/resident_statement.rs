@@ -162,6 +162,8 @@ struct Statement {
     offers: Vec<crate::work_offers::OfferLine>,
     work: Vec<WorkPosition>,
     earnings: i128,
+    provision: i128,
+    paid: i128,
     receipts: Vec<(String, String, i64, bool)>,
 }
 
@@ -219,7 +221,7 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     .bind(period)
     .fetch_all(&mut *tx)
     .await?;
-    let allocations = sqlx::query_as(
+    let allocations: Vec<(String, i64)> = sqlx::query_as(
         "SELECT category, amount FROM allocations
          WHERE resident_id=$1 AND period=$2::text::date ORDER BY category",
     )
@@ -228,7 +230,10 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     .fetch_all(&mut *tx)
     .await?;
     let offers = sqlx::query_as(
-        "SELECT * FROM work_offer_positions WHERE resident=$1 AND period=$2::text::date ORDER BY work_ref",
+        "SELECT o.*, s.start_hour, s.equipment_label, lpad(s.start_hour::text,2,'0') || ':00–'
+         || lpad(s.end_hour::text,2,'0') || ':00 UTC' AS shift FROM work_offer_positions o
+         LEFT JOIN scheduled_work s USING(work_ref)
+         WHERE o.resident=$1 AND o.period=$2::text::date ORDER BY s.start_hour, o.work_ref",
     )
     .bind(resident)
     .bind(period)
@@ -254,6 +259,11 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     tx.commit().await?;
     Ok(Statement {
         personal,
+        provision: allocations
+            .iter()
+            .map(|(_, amount)| i128::from(*amount))
+            .sum(),
+        paid: work.iter().map(|w| i128::from(w.paid)).sum(),
         period: period.clone(),
         resident,
         needs,

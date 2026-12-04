@@ -54,8 +54,17 @@ def run(url, interactive):
                                     amount='100', basis='Daily provision'))
         terms = dict(work_ref=assignment, resident=resident, period=day, units_per_hour='25')
         offer = dict(terms, max_hours=6, description='Service the irrigation pump')
-        assert call('/v1/work-offers', offer, key='publish')['reserved'] == '150'
-        assert call('/v1/work-offers', offer, key='publish')['reserved'] == '150'
+        machine = uid()
+        def calendar(kind, ref, label, start, end):
+            body = dict(kind=kind, resource_ref=ref, period=day, label=label, start_hour=start, end_hour=end)
+            return call('/v1/work-capacity-days', body)
+
+        calendar('specialist', resident, 'Pump technician', 7, 22)
+        calendar('equipment', machine, 'Mobile pump test bench', 8, 22)
+        schedule = dict(start_hour=8, equipment_ref=machine)
+        scheduled = dict(offer, schedule=schedule)
+        assert call('/v1/work-offers', scheduled, key='publish')['reserved'] == '150'
+        assert call('/v1/work-offers', scheduled, key='publish')['reserved'] == '150'
 
         def accounts(balance, reserved, own):
             treasury = call('/v1/accounts/' + TREASURY)
@@ -78,6 +87,7 @@ def run(url, interactive):
         accounts(900, 150, 100)
         assert offer['description'] in view() and 'Status: offered' in view()
         assert 'Budget 150 · Still reserved 150' in view()
+        assert '08:00–14:00 UTC' in view() and 'Mobile pump test bench' in view()
         confirm(4, 0, expected=409)
         assert choose(statement, 'accept') == 403
         if not interactive:
@@ -153,6 +163,46 @@ def run(url, interactive):
         call(f'/v1/work-offers/{withdrawn}/resolve', dict(action='withdraw'))
         assert choose(decision, 'accept', withdrawn) == 409
         accounts(700, 0, 300)
+        # Closed shifts remain in the calendar; the same six hours cannot be sold again.
+        def book(start, duration, who=resident, equipment=machine, expected=200, work=None):
+            return call('/v1/work-offers', dict(offer, work_ref=work or uid(), resident=who,
+                        max_hours=duration, schedule=dict(start_hour=start, equipment_ref=equipment)), expected=expected)
+
+        calendar('specialist', other, 'Second technician', 7, 22)
+        assert 'specialist_unavailable' in book(10, 1, equipment=None, expected=409)
+        assert 'equipment_unavailable' in book(10, 1, who=other, expected=409)
+        assert 'equipment_unavailable' in book(7, 1, who=other, expected=409)
+        assert 'specialist_unavailable' in book(6, 1, equipment=None, expected=409)
+        assert 'equipment_unavailable' in book(16, 1, equipment=uid(), expected=409)
+        assert 'invalid_request' in book(23, 2, expected=400)
+        pricey = dict(scheduled, work_ref=uid(), schedule=dict(start_hour=16, equipment_ref=machine),
+                      units_per_hour='500')
+        assert 'insufficient_funds' in call('/v1/work-offers', pricey, expected=409)
+        assert call('/v1/work-offers', dict(pricey, units_per_hour='25'))['reserved'] == '150'
+        call(f"/v1/work-offers/{pricey['work_ref']}/resolve", dict(action='withdraw'))
+        accounts(700, 0, 300)
+
+        # Two available specialists compete for one free machine at the end of the first shift.
+        def simultaneous(who):
+            ref = uid()
+            try:
+                book(14, 2, who=who, work=ref)
+            except AssertionError as error:
+                path, status, _, body = error.args[0]
+                assert path == '/v1/work-offers' and status == 409 and 'equipment_unavailable' in body
+                return None
+            return ref
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            winner, = [ref for ref in pool.map(simultaneous, (resident, other)) if ref]
+        accounts(700, 50, 300)
+        call(f'/v1/work-offers/{winner}/resolve', dict(action='withdraw'))
+        declined = book(14, 2)['work_ref']
+        assert choose(decision, 'decline', declined) == 200
+        ref = book(14, 2, who=other)['work_ref']
+        call(f'/v1/work-offers/{ref}/resolve', dict(action='withdraw'))
+        accounts(700, 0, 300)
+        print('PASS: adjacent shifts, concurrent equipment booking, release and closed shift history.')
         call('/v1/membership', dict(action='set_read_key', resident=resident, scope='work_decision',
                                     expected_generation=1, fingerprint=None, authority_ref=uid()), role='registrar')
         assert choose(decision, 'accept') == 403

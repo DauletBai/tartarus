@@ -24,6 +24,12 @@ pub enum LedgerError {
     AccountConflict,
     #[error("idempotency key belongs to another request")]
     IdempotencyConflict,
+    #[error("resource already declared for this date or specialist is not enrolled")]
+    CapacityDayConflict,
+    #[error("specialist unavailable for this shift")]
+    SpecialistUnavailable,
+    #[error("equipment unavailable for this shift")]
+    EquipmentUnavailable,
     #[error("insufficient available funds")]
     InsufficientFunds,
     #[error("balance limit exceeded")]
@@ -119,7 +125,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT resident FROM work_offer_positions LIMIT 0")
+        sqlx::query("SELECT resident FROM scheduled_work LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

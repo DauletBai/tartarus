@@ -922,3 +922,7 @@ The local service supports registrar-assisted enrollment and a two-party change 
 Real identity proofing, assisted access for people without documents, cross-border duplicate resolution and the authority to settle disputes remain open. [NIST federation guidelines](https://pages.nist.gov/800-63-4/sp800-63c.html)
 
 Plan for replacement of credential algorithms and keys, including a staged transition to audited quantum-resistant protocols. Identity proofing, access authorization and the accuracy of delivery records each require independent checks. [NIST post-quantum cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography)
+
+### Dated work calendars
+
+Migration 0022 adds immutable resource-day availability and one optional schedule per funded offer. PostgreSQL locks the required resource-day rows in a stable order and validates half-open shifts against the declared window and previous bookings. The new assignment terms, treasury hold and calendar booking commit together. The work decision is the lifecycle record for all three. Decline and withdrawal free the slot, while acceptance and closure preserve the booked interval. The service issues no measure for a calendar entry. An offer without schedule data follows the existing payment-only workflow. [API and limitations](development.md#booking-a-specialist-and-equipment).

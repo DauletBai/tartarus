@@ -73,6 +73,11 @@ def prepare_work_payment(url):
         second = dict(work_ref=assignment, revision=2)
         assert call('/v1/work-reserves', second)['reserved'] == '50'
         offer = dict(terms, work_ref=uid(), units_per_hour='10', max_hours=2, description='Inspect the pump')
+        machine = uid()
+        for kind, resource in [('specialist', resident), ('equipment', machine)]:
+            call('/v1/work-capacity-days', dict(kind=kind, resource_ref=resource, label='Inspection shift',
+                 period=offer['period'], start_hour=8, end_hour=16))
+        offer['schedule'] = dict(start_hour=9, equipment_ref=machine)
         assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
     return dict(resident=resident, first=first, second=second, receipt=receipt, offer=offer)
 
@@ -159,9 +164,13 @@ def resume_restored(url, reference):
         before = call(treasury_path)
         assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
         assert call(treasury_path) == before
+        competing = dict(offer, work_ref=uid(), schedule=dict(start_hour=9))
+        assert 'specialist_unavailable' in call('/v1/work-offers', competing, expected=409)
         call(f"/v1/work-offers/{offer['work_ref']}/resolve", dict(action='withdraw'))
         after = call(treasury_path)
         assert int(before['reserved']) - int(after['reserved']) == 20 and after['balance'] == before['balance']
+        assert call('/v1/work-offers', competing)['reserved'] == '20'
+        call(f"/v1/work-offers/{competing['work_ref']}/resolve", dict(action='withdraw'))
         print('Restored outstanding offer replayed and withdrawn under runtime role', flush=True)
         print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']

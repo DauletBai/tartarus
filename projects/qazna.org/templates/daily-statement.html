@@ -1,30 +1,43 @@
 {% extends "base.html" %}
 {% block title %}Daily statement · Qazna{% endblock %}
 {% block navigation %}{% include "service-nav.html" %}{% endblock %}
-{% block content %}<main class="sheet"><h1>Daily statement</h1>
-<p>{{ period }} (UTC) · Resident {{ resident }}</p>
-<h2>Assessed needs</h2>
-{% if needs.is_empty() %}<p>No needs recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity) in needs %}<li>{{ category }} · {{ quantity }} {{ unit }}</li>{% endfor %}</ul>{% endif %}
-<h2>Treasury allocations</h2>
-{% if allocations.is_empty() %}<p>No allocations recorded for this date.</p>{% else %}<ul>{% for (category,amount) in allocations %}<li>{{ category }} · {{ amount }} units of measure</li>{% endfor %}</ul>{% endif %}
-{% if !offers.is_empty() %}<section><h2>Funded work offers</h2>
-{% for offer in offers %}<article><h3>{{ offer.description }}</h3>
+{% block content %}<main class="sheet daily-desk">
+<div class="day-heading"><div><h1>Daily statement</h1><p>Resident {{ resident }}</p></div><time datetime="{{ period }}">{{ period }} · UTC</time></div>
+<div class="day-totals">
+<section><h2>Basic provision allocated</h2><strong>{{ provision }}</strong> units</section>
+<section><h2>Earned for work</h2><strong>{{ earnings }}</strong> units</section>
+<section><h2>Work payments posted</h2><strong>{{ paid }}</strong> units</section>
+</div>
+<div class="day-layout"><div class="day-column">
+{% if !offers.is_empty() %}<section class="panel"><h2>Funded work offers</h2>
+{% for offer in offers %}<article class="day-offer"><h3>{{ offer.description }}</h3>
 <p>Up to {{ offer.max_hours }} h at {{ offer.units_per_hour }} units per hour · Budget {{ offer.budget }} · Still reserved {{ offer.remaining }}</p>
-<p>Status: {{ offer.state }}</p>
+<p class="offer-state">Status: {{ offer.state }}</p>
+{% if let Some(shift) = offer.shift %}
+<div class="shift-card"><b>{{ shift }}</b><p>Specialist · This resident</p>
+{% if let Some(label) = offer.equipment_label %}<p>Equipment · {{ label }}</p>{% endif %}
+{% if let Some(start) = offer.start_hour %}<svg class="shift-band" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">
+<rect width="24" height="1" fill="#e4e6ea"/><rect x="{{ start }}" width="{{ offer.max_hours }}" height="1" fill="currentColor"/></svg>
+<div class="shift-scale" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>{% endif %}</div>
+{% else %}<p>Calendar booking unavailable for this offer.</p>{% endif %}
 {% if personal && offer.state == "offered" %}<form method="post" action="/resident/work-offers/decision" autocomplete="off">
 <input type="hidden" name="work_ref" value="{{ offer.work_ref }}">
 <label>Personal work decision key <input name="key" type="password" autocomplete="off" required></label>
-<button type="submit" name="decision" value="accept">Accept offer</button>
-<button type="submit" name="decision" value="decline">Decline offer</button></form>{% endif %}
+<div class="offer-actions"><button class="primary" type="submit" name="decision" value="accept">Accept offer</button>
+<button class="secondary" type="submit" name="decision" value="decline">Decline offer</button></div></form>{% endif %}
 </article>{% endfor %}</section>{% endif %}
-<h2>Earned for confirmed work</h2>
+<section class="panel"><h2>Earned for confirmed work</h2>
 {% if work.is_empty() %}<p>No confirmed hours recorded for this date.</p>{% else %}
 <ul>{% for w in work %}<li>{{ w.hours }} h × {{ w.units_per_hour }} units per hour · Assignment {{ w.work_ref }} · Revision {{ w.revision }}
 <div>Earned {{ w.earned }} · Paid {{ w.paid }} · Reserved {{ w.held }}</div>
 {% if w.paid > w.earned %}<div>Payment above corrected earnings: {{ w.paid - w.earned }} units for review.</div>
 {% else if w.earned > w.paid %}<div>Outstanding: {{ w.earned - w.paid }} units.</div>{% endif %}</li>{% endfor %}</ul>
 <p>Total earned: <strong>{{ earnings }} units</strong>.</p>{% endif %}
-<h2>Delivery confirmations</h2>
+</section></div><div class="day-column"><section class="panel"><h2>Assessed needs</h2>
+{% if needs.is_empty() %}<p>No needs recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity) in needs %}<li>{{ category }} · {{ quantity }} {{ unit }}</li>{% endfor %}</ul>{% endif %}
+</section><section class="panel"><h2>Treasury allocations</h2>
+{% if allocations.is_empty() %}<p>No allocations recorded for this date.</p>{% else %}<ul>{% for (category,amount) in allocations %}<li>{{ category }} · {{ amount }} units of measure</li>{% endfor %}</ul>{% endif %}
+</section><section class="panel"><h2>Delivery confirmations</h2>
 <p>Listed on the date both the recipient and custodian confirmed the quantity. A later dispute is shown on the original entry.</p>
 {% if receipts.is_empty() %}<p>No jointly confirmed deliveries recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity,confirmed) in receipts %}<li>{{ category }} · {{ quantity }} {{ unit }} · {% if confirmed %}Confirmed{% else %}Disputed{% endif %}</li>{% endfor %}</ul>{% endif %}
-<p><a href="/resident/statement">Close statement or choose another date</a></p></main>{% endblock %}
+</section></div></div><p><a href="/resident/statement">Close statement or choose another date</a></p></main>{% endblock %}

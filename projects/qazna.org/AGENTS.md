@@ -24,6 +24,10 @@ When adopting mechanisms from the author's earlier Qazna or Orda projects, reimp
 
 Run `PG_BIN=/opt/homebrew/opt/postgresql@16/bin python3 scripts/check.py` for changes to accounting or provisioning. This creates and deletes only its own disposable PostgreSQL cluster. Never run destructive tests on an existing user database. Update architecture and development documentation with actual implemented behavior and limitations.
 
+## Treasury interface
+
+Design each operational screen around the decision its reader needs to make. Give wide screens a useful comparison across columns, with related quantities, dates and statuses grouped together. Keep units explicit. Use a timeline, chart or table when it helps the reader compare actual records. On narrow screens, retain the same information in reading order with visible actions and no page-wide horizontal scroll. Small entry and sign-in forms may keep a single column.
+
 ## GitHub and licensing
 
 The author requires continuing work to be saved to GitHub. The chosen repository is `DauletBai/tartarus`, project prefix `projects/qazna.org/`. Save each completed, verified change on a development branch and report the actual commit/PR link. Preserve the book and unrelated archive files. Do not claim synchronization before reading back the remote commit. Do not force-push or merge a PR without authorization for that action.

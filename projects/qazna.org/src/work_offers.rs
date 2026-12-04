@@ -27,6 +27,88 @@ pub(crate) struct Offer {
     description: String,
     max_hours: i32,
     units_per_hour: Amount,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    schedule: Option<Schedule>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Schedule {
+    start_hour: i32,
+    equipment_ref: Option<Uuid>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ResourceKind {
+    Specialist,
+    Equipment,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CapacityDay {
+    kind: ResourceKind,
+    resource_ref: Uuid,
+    period: String,
+    label: String,
+    start_hour: i32,
+    end_hour: i32,
+}
+
+pub(crate) async fn declare_capacity(
+    State(ledger): State<Ledger>,
+    headers: HeaderMap,
+    Json(day): Json<CapacityDay>,
+) -> Result<Json<Value>, LedgerError> {
+    if day.resource_ref.is_nil()
+        || !valid_period(&day.period)
+        || !valid_text(&day.label, 120)
+        || day.start_hour < 0
+        || day.end_hour > 24
+        || day.start_hour >= day.end_hour
+    {
+        return Err(LedgerError::Invalid(
+            "a dated resource and a valid UTC hour range are required",
+        ));
+    }
+    let key = command_key(&headers)?;
+    let payload = json!({"work_capacity_day":day});
+    let (mut tx, replay) = ledger.start(key, &payload).await?;
+    if let Some(result) = replay {
+        return Ok(Json(result));
+    }
+    let kind = match day.kind {
+        ResourceKind::Specialist => "specialist",
+        ResourceKind::Equipment => "equipment",
+    };
+    let inserted = sqlx::query(
+        "INSERT INTO work_capacity_days(kind,resource_ref,period,label,start_hour,end_hour)
+         SELECT $1,$2,$3::text::date,$4,$5,$6
+         WHERE $1='equipment' OR EXISTS (SELECT 1 FROM resident_enrollments WHERE resident=$2)
+         ON CONFLICT DO NOTHING",
+    )
+    .bind(kind)
+    .bind(day.resource_ref)
+    .bind(&day.period)
+    .bind(&day.label)
+    .bind(day.start_hour)
+    .bind(day.end_hour)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if inserted == 0 {
+        return Err(LedgerError::CapacityDayConflict);
+    }
+    Ok(Json(
+        finish(
+            tx,
+            key,
+            &payload,
+            json!({"resource_ref":day.resource_ref,"period":day.period}),
+        )
+        .await?,
+    ))
 }
 
 pub(crate) async fn create(
@@ -42,6 +124,14 @@ pub(crate) async fn create(
     {
         return Err(LedgerError::Invalid(
             "assignment, resident, date, description and 1 to 24 hours required",
+        ));
+    }
+    if let Some(schedule) = &offer.schedule
+        && (!(0..=24 - offer.max_hours).contains(&schedule.start_hour)
+            || schedule.equipment_ref.is_some_and(|id| id.is_nil()))
+    {
+        return Err(LedgerError::Invalid(
+            "the scheduled shift must fit within one UTC date",
         ));
     }
     let budget = offer
@@ -87,6 +177,24 @@ pub(crate) async fn create(
     .bind(offer.max_hours)
     .execute(&mut *tx)
     .await?;
+    if let Some(schedule) = &offer.schedule {
+        sqlx::query(
+            "INSERT INTO work_offer_schedules(work_ref,start_hour,equipment_ref) VALUES ($1,$2,$3)",
+        )
+        .bind(offer.work_ref)
+        .bind(schedule.start_hour)
+        .bind(schedule.equipment_ref)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| {
+            match error.as_database_error().and_then(|e| e.code()).as_deref() {
+                Some("QW001") => LedgerError::SpecialistUnavailable,
+                Some("QW002") => LedgerError::EquipmentUnavailable,
+                Some("QW003") => LedgerError::WorkConflict,
+                _ => LedgerError::Database(error),
+            }
+        })?;
+    }
     Ok(Json(
         finish(
             tx,
@@ -272,5 +380,8 @@ pub(crate) struct OfferLine {
     pub units_per_hour: i64,
     pub budget: i64,
     pub remaining: i64,
+    pub shift: Option<String>,
+    pub start_hour: Option<i32>,
+    pub equipment_label: Option<String>,
     pub state: String,
 }

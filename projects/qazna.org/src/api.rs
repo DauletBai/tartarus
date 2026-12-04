@@ -114,6 +114,10 @@ pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
             "/v1/work-accruals",
             post(crate::resident_statement::confirm_hours),
         )
+        .route(
+            "/v1/work-capacity-days",
+            post(crate::work_offers::declare_capacity),
+        )
         .route("/v1/work-offers", post(crate::work_offers::create))
         .route(
             "/v1/work-offers/{id}/resolve",
@@ -508,6 +512,9 @@ impl IntoResponse for LedgerError {
     fn into_response(self) -> Response {
         let (status, code) = match &self {
             Self::WorkReserveRequired => (StatusCode::CONFLICT, "work_reserve_required"),
+            Self::CapacityDayConflict => (StatusCode::CONFLICT, "capacity_day_conflict"),
+            Self::SpecialistUnavailable => (StatusCode::CONFLICT, "specialist_unavailable"),
+            Self::EquipmentUnavailable => (StatusCode::CONFLICT, "equipment_unavailable"),
             Self::WorkConflict => (StatusCode::CONFLICT, "work_confirmation_conflict"),
             Self::MembershipConflict => (StatusCode::CONFLICT, "membership_conflict"),
             Self::ScenarioNotFound => (StatusCode::NOT_FOUND, "scenario_not_found"),
