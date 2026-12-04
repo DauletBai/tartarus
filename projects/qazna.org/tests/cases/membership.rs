@@ -38,6 +38,30 @@ async fn call(
     )
 }
 
+// Test the same standing credentials through the browser entry, including its privacy headers.
+async fn browser_record(app: &axum::Router, token: &str) -> (StatusCode, String) {
+    let request = Request::post("/resident/standing")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body(Body::from(format!("key={token}")))
+        .unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status();
+    assert_eq!(response.headers()["cache-control"], "no-store");
+    assert!(response.headers().get("set-cookie").is_none());
+    let body = String::from_utf8(
+        response
+            .into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes()
+            .to_vec(),
+    )
+    .unwrap();
+    assert!(!body.contains(token));
+    (status, body)
+}
+
 async fn registrar(f: &Fixture, country: &str) -> String {
     let token = key("qr_");
     sqlx::query("INSERT INTO membership_registrars VALUES ($1,sha256(convert_to($2,'UTF8')))")
@@ -163,6 +187,14 @@ async fn move_preserves_standing_and_postings_under_concurrent_acceptance() {
         winner.1["responsible_country"]
     );
     assert_eq!(standing["resident"], json!(f.resident));
+    let (code, page) = browser_record(&restarted, &read_key).await;
+    assert_eq!(code, StatusCode::OK);
+    assert!(page.contains(&f.resident.to_string()));
+    assert!(page.contains(&format!(
+        "<dd>{}</dd>",
+        standing["responsible_country"].as_str().unwrap()
+    )));
+    assert!(page.contains("<dd>2</dd>"));
     assert_eq!(call(&app, reg, id, Some(data)).await, winner);
     assert!(matches!(
         f.ledger.allocate("repeat-food", allocation).await,
@@ -216,9 +248,19 @@ async fn assisted_access_recovers_and_revokes_without_changing_membership() {
             StatusCode::FORBIDDEN
         );
         assert_eq!(call(&app, &a, id, Some(update)).await.0, StatusCode::OK);
+        let (code, page) = browser_record(&app, token).await;
         if id == "expired" {
+            assert_eq!(code, StatusCode::FORBIDDEN);
+            assert!(!page.contains(&resident.to_string()));
             assert_eq!(call(&app, token, "", None).await.0, StatusCode::FORBIDDEN);
         } else {
+            assert_eq!(code, StatusCode::OK);
+            assert!(page.contains(&resident.to_string()));
+            assert!(page.contains(if scope == "personal" {
+                "<dd>Resident</dd>"
+            } else {
+                "<dd>Authorized representative</dd>"
+            }));
             assert_eq!(
                 call(&app, token, "", None).await.1["resident"],
                 json!(resident)
@@ -244,6 +286,11 @@ async fn assisted_access_recovers_and_revokes_without_changing_membership() {
         call(&app, &delegate, "", None).await.0,
         StatusCode::FORBIDDEN
     );
+    for invalid in [&personal, &delegate, &a, &key("qp_")] {
+        let (code, page) = browser_record(&app, invalid).await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        assert!(!page.contains(&resident.to_string()));
+    }
     let (status, view) = call(&app, &replacement, "", None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(view["revision"], 1);

@@ -89,7 +89,16 @@ Open **See a sample resident statement** from the entry page to compare four fic
 
 The [two-family trial](docs/development.md#two-family-statement-trial) opens a private example statement with a key issued separately to each fictional family. Every member has a needs-based entitlement for daily living, learning, culture and creative activity throughout life, including periods without employment. Confirmed hours earn a separate supplement at the accepted rate for the occupation and qualification in the local labour market. In the trial, correcting a senior engineer's hours from six to eight changes the supplement from 24 to 32 units while the engineer's 110 units of universal provision stay intact.
 
-The shanyrak and the **Sign in** link lead to the same page. A red pulse travels left to right in time with the shanyrak, with no stationary side lines or surrounding ring. Both appear still when the system requests reduced motion. On a configured local `serve` installation, an observer can enter the separately provisioned `QAZNA_OBSERVER_TOKEN` to read one aggregate snapshot. Each new read requires the key again. Assisted resident enrollment and personal read access are available through the local membership API. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
+### Which key opens which page?
+
+| Run mode | Choose at sign-in | What you can see |
+| --- | --- | --- |
+| `preview` | Demo administrator code printed at startup | National indicators and fictional resident, household and circulation scenarios |
+| `serve` | **View your membership record**, then the personal or representative key issued by the registrar | One resident’s responsible jurisdiction, assignment revision and accepted rules |
+| `serve` with `QAZNA_OBSERVER_TOKEN` | Observer key | An aggregate treasury snapshot |
+| Household trial | Family trial key | That fictional family’s provision and work statement |
+
+The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks
 

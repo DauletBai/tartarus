@@ -1,5 +1,11 @@
 # Qazna changelog
 
+## Treasury interfaces and portable standing — 4 December 2026
+
+- Residents and representatives can open their current membership record in the database-backed service. It shows the jurisdiction that has accepted responsibility and the revision of that assignment.
+- The local administrator preview includes national demographic, production and service indicators alongside the circulation and household exercises. The sticky navigation opens from the right on small screens.
+- Assisted enrollment, key replacement and jurisdiction handover are documented in the [development guide](docs/development.md#portable-resident-standing).
+
 ## National provision and grain settlement — 27 November 2026
 
 - Reconcile 60 monthly rice and oats targets against regional population profiles and replay three harvest yields with dated reserves, equipment and treasury funding. Preserve the earlier national-only benchmark for comparison.

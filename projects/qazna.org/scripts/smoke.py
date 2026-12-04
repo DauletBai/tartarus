@@ -57,7 +57,7 @@ def check_portal(base, env):
 
     code, home = read("/")
     assert code == 200 and home.count('href="/sign-in"') >= 2 and "<script" not in home
-    for path in ("/", "/study", "/resident-example", "/sign-in"):
+    for path in ("/", "/study", "/resident-example", "/sign-in", "/resident/standing"):
         code, public_page = read(path)
         assert code == 200 and "<header>" not in public_page
         assert f"© {datetime.now(timezone.utc).year} Qazna Technologies</span>" in public_page
@@ -67,6 +67,8 @@ def check_portal(base, env):
     assert "16.10 kg" in read("/study?scenario=normal&loss=10")[1]
     assert read("/study?scenario=normal&loss=99")[0] == 400
     assert read("/study?scenario=missing")[0] == 400
+    assert 'href="/resident/standing"' in read("/sign-in")[1]
+    assert 'action="/resident/standing" method="post"' in read("/resident/standing")[1]
     assert 'type="password"' in read("/sign-in")[1]
     for invalid in [env["QAZNA_OPERATOR_TOKEN"], "unknown-observer"]:
         code, body = read("/sign-in", invalid)

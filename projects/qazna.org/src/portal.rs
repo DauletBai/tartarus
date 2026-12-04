@@ -1,4 +1,4 @@
-//! Server-rendered treasury entry and single-request, read-only observer access.
+//! Server-rendered treasury entry and read-only access for observers and residents.
 use crate::{api::constant_time_equal, ledger::Ledger};
 use askama::Template;
 use axum::{
@@ -27,6 +27,7 @@ struct Home;
 #[derive(Template)]
 #[template(path = "access.html")]
 struct Access {
+    resident_access: bool,
     enabled: bool,
     message: &'static str,
 }
@@ -41,54 +42,57 @@ struct Snapshot {
     disputes: String,
 }
 
-// The portal receives only the observer credential. API write roles stay outside it.
+// Observer configuration is independent of resident read keys held in PostgreSQL.
 #[derive(Clone)]
 struct ObserverKey(Option<String>);
 
 pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
-    public_routes(observer.is_some(), false, false)
-        .route("/sign-in", post(observe))
+    let enabled = observer.is_some();
+    public_routes()
+        .route(
+            "/sign-in",
+            get(move || async move { access(enabled, true) }).post(observe),
+        )
+        .route(
+            "/resident/standing",
+            get(|| async { resident_access(StatusCode::OK, "") }).post(standing),
+        )
         .layer(Extension(ObserverKey(observer)))
         .layer(middleware::from_fn(portal_headers))
 }
 
 /// Public demonstrator without a database, credentials or ledger endpoints.
 pub fn preview() -> Router {
-    public_routes(false, false, false).layer(middleware::from_fn(portal_headers))
+    public_routes()
+        .route("/sign-in", get(|| async { access(false, false) }))
+        .layer(middleware::from_fn(portal_headers))
 }
 
 pub fn household_trial(pool: sqlx::PgPool) -> Router {
-    public_routes(false, true, false)
+    public_routes()
+        .route(
+            "/sign-in",
+            get(|| async { page(StatusCode::OK, crate::household::Access) }),
+        )
         .route("/household", post(crate::household::statement))
         .layer(Extension(pool))
         .layer(middleware::from_fn(portal_headers))
 }
 
-fn public_routes<S: Clone + Send + Sync + 'static>(
-    enabled: bool,
-    household: bool,
-    admin: bool,
-) -> Router<S> {
+fn access(enabled: bool, resident_access: bool) -> Response {
+    page(
+        StatusCode::OK,
+        Access {
+            enabled,
+            resident_access,
+            message: "",
+        },
+    )
+}
+
+fn public_routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/", get(|| async { page(StatusCode::OK, Home) }))
-        .route(
-            "/sign-in",
-            get(move || async move {
-                if admin {
-                    return page(StatusCode::OK, demo::Login { denied: false });
-                }
-                if household {
-                    return page(StatusCode::OK, crate::household::Access);
-                }
-                page(
-                    StatusCode::OK,
-                    Access {
-                        enabled,
-                        message: "",
-                    },
-                )
-            }),
-        )
         .route("/study", get(study))
         .route("/resident-example", get(resident_example))
         .route(
@@ -189,6 +193,36 @@ struct KeyForm {
     key: String,
 }
 
+#[derive(Template)]
+#[template(path = "resident-access.html")]
+struct ResidentAccess {
+    message: &'static str,
+}
+
+fn resident_access(status: StatusCode, message: &'static str) -> Response {
+    page(status, ResidentAccess { message })
+}
+
+#[derive(Template)]
+#[template(path = "standing.html")]
+struct StandingPage {
+    record: crate::membership::Standing,
+}
+
+async fn standing(State(ledger): State<Ledger>, Form(form): Form<KeyForm>) -> Response {
+    match crate::membership::read_standing(&ledger, &form.key).await {
+        Ok(record) => page(StatusCode::OK, StandingPage { record }),
+        Err(crate::ledger::LedgerError::AccessDenied) => resident_access(
+            StatusCode::FORBIDDEN,
+            "Access denied. Check your key or contact your registrar.",
+        ),
+        Err(_) => resident_access(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The record is unavailable. Please try again.",
+        ),
+    }
+}
+
 async fn observe(
     Extension(observer): Extension<ObserverKey>,
     State(ledger): State<Ledger>,
@@ -198,6 +232,7 @@ async fn observe(
         return page(
             StatusCode::SERVICE_UNAVAILABLE,
             Access {
+                resident_access: true,
                 enabled: false,
                 message: "",
             },
@@ -207,6 +242,7 @@ async fn observe(
         return page(
             StatusCode::UNAUTHORIZED,
             Access {
+                resident_access: true,
                 enabled: true,
                 message: "Access denied. Check your observer key.",
             },
@@ -216,6 +252,7 @@ async fn observe(
         return page(
             StatusCode::SERVICE_UNAVAILABLE,
             Access {
+                resident_access: true,
                 enabled: true,
                 message: "The snapshot is unavailable. Please try again.",
             },

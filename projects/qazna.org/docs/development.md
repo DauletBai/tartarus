@@ -60,7 +60,7 @@ To simulate an independently approved recovery for A, run `SELECT household_tria
 
 To correct A's initial six confirmed hours to eight, run `SELECT household_trial.record_hours('shift-a',1,8,'Two confirmed hours omitted')`. The result is revision 2. A matching retry returns revision 2 again. A different correction based on revision 1 is rejected. The statement shows both revisions and calculates earned measure from the latest hours and the accepted terms. Historical hourly offers remain attached to the shift when a later market schedule is added. These actions do not settle any money.
 
-`scripts/check.py` runs the two-family HTTP and PostgreSQL exercise on its own cluster. Real identity proofing, approval of recovery or correction requests, individual consent within households, delegation and physically confirmed receipts need separate implementation before admitting real residents.
+`scripts/check.py` runs the two-family HTTP and PostgreSQL exercise on its own cluster. Real identity proofing, approval of recovery or correction requests, individual consent within households and physically confirmed receipts remain open. Delegated access to an individual membership record is exercised separately in the [membership service](#portable-resident-standing).
 
 ## Core HTTP routes
 
@@ -1231,7 +1231,7 @@ seasonal stock recovery. [Study definition](physical-circulation.md#greenhouse-f
 
 ## Portable resident standing
 
-The ordinary loopback `serve` command exposes a separate membership API after migration 0018. Each test jurisdiction has a registrar representing its assisted desk. An administrator enters a participating two-letter code and the SHA-256 fingerprint of its key into `membership_registrars(country, credential_hash)` and applies `fixtures/runtime_permissions.sql`. Use fictional codes and people in this prototype. Generate keys outside the database from 32 random bytes, encoded as 64 lowercase hex characters. Prefix registrar keys with `qr_` and private statement keys with `qp_`. Hash the entire prefixed UTF-8 string. Keep the secret with its holder, outside command bodies and logs. The membership endpoints take a bearer credential in the Authorization header.
+The ordinary loopback `serve` command exposes a separate membership API after migration 0018. Each test jurisdiction has a registrar representing its assisted desk. An administrator enters a participating two-letter code and the SHA-256 fingerprint of its key into `membership_registrars(country, credential_hash)` and applies `fixtures/runtime_permissions.sql`. Use fictional codes and people in this prototype. Generate keys outside the database from 32 random bytes, encoded as 64 lowercase hex characters. Prefix registrar keys with `qr_` and private statement keys with `qp_`. Hash the entire prefixed UTF-8 string. The JSON API takes the secret in the Authorization header. The HTML form sends the read key in the POST body. Keep both out of logs. Registrar commands store only the fingerprint of a read key.
 
 Read the current rules without a credential at `GET /v1/membership/rules`. Send commands to `POST /v1/membership` as JSON with a distinct Idempotency-Key. Reuse the same key and body on retry. Example enrollment (the UUIDs are fictional):
 
@@ -1246,6 +1246,8 @@ Read the current rules without a credential at `GET /v1/membership/rules`. Send 
 | decide_move | Destination records movement, accept and decision_ref. Origin can withdraw with accept=false. | Acceptance appends the next revision. A refusal or withdrawal preserves the existing assignment. Competing moves from an old revision cannot complete. |
 | set_read_key | Current registrar records resident, scope (personal or representative), expected_generation (initially 0), fingerprint (hex), expires_on (UTC date) and authority_ref. | Issues or replaces the key for that scope. A null fingerprint revokes it. An active representative key needs an expiry and verified mandate. |
 | GET /v1/membership/me | Holder presents a current personal or representative key. | Reads only their assigned resident's rules, responsible jurisdiction, revision and access scope. |
+
+On a configured `serve` installation choose **Sign in → View your membership record**, or open `/resident/standing`. GET displays the form. POST accepts the read key in a password field and renders the resident identifier, accepted rules, responsible jurisdiction, revision and access scope. It uses the same database lookup as the API, sets no session cookie and sends `Cache-Control: no-store`. The form is available with observer access disabled. An invalid, expired, replaced or revoked key returns 403. A storage failure returns 503. The administrator preview and household trial use their own credentials.
 
 The registering jurisdiction accepts service responsibility. Citizenship and current residence are not enrollment inputs. Availability outside the participating network requires a willing desk and local delivery arrangements.
 

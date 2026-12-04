@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Membership record · Qazna{% endblock %}
+{% block navigation %}{% include "service-nav.html" %}{% endblock %}
+{% block content %}
+<main class="sheet compact"><h1>Membership record</h1>
+<dl class="standing-fields"><dt>Responsible jurisdiction</dt><dd>{{ record.responsible_country }}</dd>
+<dt>Responsibility revision</dt><dd>{{ record.revision }}</dd>
+<dt>Resident identifier</dt><dd>{{ record.resident }}</dd>
+<dt>Accepted rules</dt><dd>{{ record.rules }}</dd>
+<dt>Viewing as</dt><dd>{% if record.scope == "personal" %}Resident{% else %}Authorized representative{% endif %}</dd></dl>
+<p>The jurisdiction shown here remains responsible until another participating jurisdiction accepts the handover.</p>
+<p><a href="/resident/standing">Close record</a></p></main>
+{% endblock %}

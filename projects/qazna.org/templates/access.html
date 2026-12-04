@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Observer access · Qazna{% endblock %}
+{% block title %}Treasury access · Qazna{% endblock %}
 {% block content %}
-<main class="sheet compact"><h1>Observer access</h1>
+<main class="sheet compact"><h1>Treasury access</h1>
+{% if resident_access %}<h2>Residents and representatives</h2><p><a href="/resident/standing">View your membership record</a></p>{% endif %}
+<h2>Observer access</h2>
 {% if enabled %}
 <p>Read a local treasury snapshot with the observer key issued for this installation.</p>
 {% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}

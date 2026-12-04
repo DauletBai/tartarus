@@ -1,6 +1,6 @@
 # Architecture, test quality and international readiness review
 
-Review date: 6 November 2026. Runtime baseline: `3e1cd376273b22e23070abebee87057df7fee9f5`, Qazna 0.11.0. This document is the maintained review, not a certification or an assertion that every defect has been found. Update its findings as evidence changes.
+Initial review: 6 November 2026. Resident access and interface findings updated 4 December 2026. Initial runtime baseline: `3e1cd376273b22e23070abebee87057df7fee9f5`, Qazna 0.11.0. This document is the maintained review, not a certification or an assertion that every defect has been found. Update its findings as evidence changes.
 
 ## Decision
 
@@ -42,7 +42,7 @@ P0 blocks consequential operation for real participants. P1 is required before t
 
 | ID | Priority | Observed evidence | Consequence and closure |
 | --- | --- | --- | --- |
-| A1 | P0 | `src/api.rs:24`, `src/main.rs:88`: shared operator authority; no resident OIDC/account ownership model; local attestors limited to 64 | Keep loopback. Implement authenticated subject + organization + resource scope, revocation/replacement, independent enrollment, auditor access and negative cross-user tests before exposure. A reverse proxy alone does not supply these checks. |
+| A1 | P0 | `src/api.rs:24`, `src/main.rs:88`: shared operator authority; scoped membership reads now exist, wider account ownership and identity proofing remain open; local attestors limited to 64 | Keep loopback. Implement authenticated subject + organization + resource scope, revocation/replacement, independent enrollment, auditor access and negative cross-user tests before exposure. A reverse proxy alone does not supply these checks. |
 | A2 | P0 | `src/domain.rs:5`, `docs/pilot-charter.md`, `tests/postgres.rs:307`: unit denomination and complete circulation policy remain open; finite reserve can run short | Define versioned unit/norm authority and a full multi-period circulation scenario covering households, providers, workers, inputs and maintenance. Separate conserved measure from physical provision; do not silently mint, confiscate balances or insert interest/fees. |
 | A3 | P0 | `src/planning_service.rs:185` and `tests/cases/planning.rs:337`: caller ordering changes who receives scarce inputs | Current deterministic behavior is not an implemented fairness policy. Compare approved scarcity rules with the same inputs, explain waiting and give people an appeal. Do not substitute model confidence or an employment score for entitlement. |
 | A4 | P0 | Immutable records lack a complete correction/dispute/compensation lifecycle; resource categories are food/water/energy in `src/provisioning.rs` | Wrong quantities, disputed receipts, supplier reassignment and honest mistakes need linked correction events. Food pilots need expiry, quality, custody and recall controls. Healthcare/education are not implemented merely because they appear in the book. |
@@ -203,7 +203,7 @@ Verified against primary pages on 6 November 2026. These are selected applicable
 | [SLSA 1.2](https://slsa.dev/spec/v1.2/) | Build/source provenance | CI is a starting point; no attained SLSA level asserted |
 | [RustSec](https://rustsec.org/) | Known dependency advisories and triage | Explicit scan finding above; add scheduled checks and feature-sensitive review |
 | [OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/) | Correlated traces, metrics and logs | Current tracing/status endpoint needs service SLOs, bounded metrics and external alerts |
-| [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Accessible participant/operator interface | UI pending; plan AA verification, assisted access and language support |
+| [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Accessible participant/operator interface | Server-rendered preview, household, observer and resident pages exist. Formal AA verification, accessible enrollment trials and language support remain open. |
 | [ISO 20022 implementation checklist](https://www.iso20022.org/sites/default/files/media/file/ISO20022_ComplianceChecklist.pdf) | Optional boundary interoperability | Use official message definitions and a specified community profile; no blanket compatibility claim |
 
 ## International collaboration route

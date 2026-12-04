@@ -37,8 +37,11 @@ pub fn admin_preview(password: Uuid) -> Router {
         .route("/demo/snapshot", get(snapshot))
         .route("/demo/household", get(crate::household::demo_statement))
         .route_layer(middleware::from_fn_with_state(admin.clone(), require_admin));
-    super::public_routes(false, false, true)
-        .route("/sign-in", post(login))
+    super::public_routes()
+        .route(
+            "/sign-in",
+            get(|| async { page(StatusCode::OK, Login { denied: false }) }).post(login),
+        )
         .merge(workspace)
         .layer(Extension(admin))
         .layer(middleware::from_fn(super::portal_headers))

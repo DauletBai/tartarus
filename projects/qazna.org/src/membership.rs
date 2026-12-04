@@ -84,16 +84,19 @@ impl ReadScope {
 }
 
 // Separate key spaces prevent a read key from being used as a registrar credential.
-fn secret<'a>(headers: &'a HeaderMap, prefix: &str) -> Result<&'a str, LedgerError> {
-    let value = headers
+fn bearer(headers: &HeaderMap) -> Result<&str, LedgerError> {
+    headers
         .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
-        .ok_or(LedgerError::AccessDenied)?;
+        .ok_or(LedgerError::AccessDenied)
+}
+
+fn validate_key(value: &str, prefix: &str) -> Result<(), LedgerError> {
     if !value.strip_prefix(prefix).is_some_and(valid_hex) {
         return Err(LedgerError::AccessDenied);
     }
-    Ok(value)
+    Ok(())
 }
 fn valid_hex(s: &str) -> bool {
     s.len() == 64
@@ -106,7 +109,8 @@ async fn record(
     headers: HeaderMap,
     Json(action): Json<Action>,
 ) -> Result<Json<Value>, LedgerError> {
-    let credential = secret(&headers, "qr_")?;
+    let credential = bearer(&headers)?;
+    validate_key(credential, "qr_")?;
     let key = crate::api::command_key(&headers)?;
     let country: String = sqlx::query_scalar(
         "SELECT country FROM membership_registrars
@@ -342,15 +346,27 @@ async fn assign(
     Ok(json!({"resident":resident,"revision":revision,"responsible_country":country,"rules":RULES}))
 }
 
+#[derive(Serialize, sqlx::FromRow)]
+pub(crate) struct Standing {
+    pub resident: Uuid,
+    pub rules: String,
+    pub responsible_country: String,
+    pub revision: i64,
+    pub scope: String,
+}
+
 async fn my_standing(
     State(ledger): State<Ledger>,
     headers: HeaderMap,
-) -> Result<Json<Value>, LedgerError> {
-    let key = secret(&headers, "qp_")?;
-    let statement: Option<Value> = sqlx::query_scalar(
-        "SELECT jsonb_build_object(
-        'resident',e.resident,'rules',e.rules,'responsible_country',r.country,'revision',r.revision,
-        'scope',k.scope) FROM resident_read_keys k
+) -> Result<Json<Standing>, LedgerError> {
+    Ok(Json(read_standing(&ledger, bearer(&headers)?).await?))
+}
+
+pub(crate) async fn read_standing(ledger: &Ledger, key: &str) -> Result<Standing, LedgerError> {
+    validate_key(key, "qp_")?;
+    sqlx::query_as(
+        "SELECT e.resident,e.rules,r.country AS responsible_country,r.revision,k.scope
+        FROM resident_read_keys k
         JOIN resident_enrollments e USING(resident)
         JOIN LATERAL (SELECT country,revision FROM resident_responsibility WHERE resident=k.resident
             ORDER BY revision DESC LIMIT 1) r ON true
@@ -361,6 +377,6 @@ async fn my_standing(
     )
     .bind(key)
     .fetch_optional(&ledger.pool)
-    .await?;
-    Ok(Json(statement.ok_or(LedgerError::AccessDenied)?))
+    .await?
+    .ok_or(LedgerError::AccessDenied)
 }

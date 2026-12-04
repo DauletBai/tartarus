@@ -18,7 +18,7 @@ The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles 
 | Persistent storage | PostgreSQL 16+, SQLx, SQL migrations | Implemented; tested against real PostgreSQL |
 | Economic optimization | Python, NumPy, SciPy HiGHS | Research code exists; integration pending |
 | Advisory AI tests | ChatGPT-authenticated Codex CLI, isolated Python adapter | Opt-in synthetic tests; no model execution authority |
-| Web interface | Axum + Askama (Rust), HTML and CSS | Local entry, observer snapshot and public Kazakhstan study. See [running the interface](../README.md#open-the-treasury-interface). |
+| Web interface | Axum + Askama (Rust), HTML and CSS | Public research pages, an authenticated national demo dashboard and separate household trial. The database-backed service provides a private membership record and an aggregate observer snapshot. See [running the interface](../README.md#open-the-treasury-interface). |
 | Resident standing | Rust, Axum, SQLx, PostgreSQL | Assisted enrollment, separate registrar credentials, personal and time-limited delegated reads, and two-party jurisdiction handover on a shared ledger. External identity proofing and public deployment are open. |
 | Background work | PostgreSQL jobs and transactional outbox | Implemented for ordered Rust planning; Python integration pending |
 
@@ -913,10 +913,12 @@ accounts, input measures and treasury share. It settles module purchases on
 completion. Receipt dependencies are satisfied in the fully settled replay.
 For the unfunded comparison only the first blocked payment is reported.
 
-### Resident statements and future enrollment
+### Resident statements and assisted enrollment
 
 The public example uses only a compiled contribution study. Profile choices identify fictional roles. The same GET route runs in preview and serve and takes no database connection or keys. It records no payments. The live observer form remains a separate aggregate view.
 
-Before connecting a resident statement to live records, test authorization on each read, recovery after loss of a device, revocation and correction of mistaken identity. A possible enrollment design would let a trusted institution confirm eligibility and provide a service-specific identifier. Public oversight could use aggregate provision and audited decisions. Personal records would be accessible to the resident and explicitly authorized roles. An assisted route would be needed for people without documents or a device, with safeguards against exclusion and duplicate claims. Cross-border duplicate resolution and the authority to settle disputes remain open. [NIST federation guidelines](https://pages.nist.gov/800-63-4/sp800-63c.html)
+The local service supports registrar-assisted enrollment and a two-party change of jurisdiction. Both the browser and JSON API use the same database query to resolve a read key to one resident and the latest responsibility revision. Key replacement, revocation and expiry apply on each read. A representative's mandate covers standing. Itemized provision, earnings and receipt access require their own scope and review. See [portable resident standing](development.md#portable-resident-standing).
+
+Real identity proofing, assisted access for people without documents, cross-border duplicate resolution and the authority to settle disputes remain open. [NIST federation guidelines](https://pages.nist.gov/800-63-4/sp800-63c.html)
 
 Plan for replacement of credential algorithms and keys, including a staged transition to audited quantum-resistant protocols. Identity proofing, access authorization and the accuracy of delivery records each require independent checks. [NIST post-quantum cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography)

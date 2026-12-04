@@ -31,6 +31,10 @@ evidence, not unrelated delivery records. Operator-wide access remains a local
 administrative capability. OIDC, independently governed enrollment and comprehensive
 resident account/organization authorization remain unfinished.
 
+## Resident and representative access
+
+In `serve`, a registrar-issued read key opens one membership record in the browser or API. Each read checks the latest generation for that resident and scope, with expiry checked against the UTC date. Replacing the personal key preserves the resident account. Revoking a representative key leaves personal access intact. If a jurisdiction transfer is pending, the record still shows the origin. [Setup and verification](development.md#portable-resident-standing)
+
 ## Database runtime group
 
 Run `fixtures/runtime_permissions.sql` as the migration owner in a dedicated Qazna
