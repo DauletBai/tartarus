@@ -72,9 +72,30 @@ pub(crate) async fn confirm_hours(
         .execute(&mut *tx)
         .await?
         .rows_affected();
-        if inserted != 1 {
+        // Funded offers establish their immutable terms before the first hours entry.
+        if inserted != 1
+            && !sqlx::query_scalar::<_, bool>(
+                "SELECT EXISTS(SELECT 1 FROM work_offers WHERE work_ref=$1)",
+            )
+            .bind(confirmation.work_ref)
+            .fetch_one(&mut *tx)
+            .await?
+        {
             return Err(LedgerError::WorkConflict);
         }
+    }
+    sqlx::query("SELECT work_ref FROM resident_work_terms WHERE work_ref=$1 FOR UPDATE")
+        .bind(confirmation.work_ref)
+        .execute(&mut *tx)
+        .await?;
+    let offer: Option<(String, i32)> = sqlx::query_as(
+        "SELECT o.state,o.max_hours FROM work_offer_positions o WHERE o.work_ref=$1",
+    )
+    .bind(confirmation.work_ref)
+    .fetch_optional(&mut *tx)
+    .await?;
+    if offer.is_some_and(|(state, limit)| state != "accepted" || confirmation.hours > limit) {
+        return Err(LedgerError::WorkConflict);
     }
     // One atomic insert. Concurrent corrections based on the same revision contend on the PK.
     let inserted = sqlx::query(
@@ -133,10 +154,12 @@ pub(crate) struct Request {
 #[derive(Template)]
 #[template(path = "daily-statement.html")]
 struct Statement {
+    personal: bool,
     period: String,
     resident: Uuid,
     needs: Vec<(String, String, i64)>,
     allocations: Vec<(String, i64)>,
+    offers: Vec<crate::work_offers::OfferLine>,
     work: Vec<WorkPosition>,
     earnings: i128,
     receipts: Vec<(String, String, i64, bool)>,
@@ -182,8 +205,8 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await?;
-    let resident: Uuid = sqlx::query_scalar(
-        "SELECT resident FROM current_resident_read_keys
+    let (resident, personal): (Uuid, bool) = sqlx::query_as(
+        "SELECT resident, scope='personal_statement' FROM current_resident_read_keys
         WHERE credential_hash=sha256(convert_to($1,'UTF8')) AND scope IN ('personal_statement','representative_statement')")
         .bind(&request.key)
         .fetch_optional(&mut *tx).await?.ok_or(LedgerError::AccessDenied)?;
@@ -199,6 +222,13 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     let allocations = sqlx::query_as(
         "SELECT category, amount FROM allocations
          WHERE resident_id=$1 AND period=$2::text::date ORDER BY category",
+    )
+    .bind(resident)
+    .bind(period)
+    .fetch_all(&mut *tx)
+    .await?;
+    let offers = sqlx::query_as(
+        "SELECT * FROM work_offer_positions WHERE resident=$1 AND period=$2::text::date ORDER BY work_ref",
     )
     .bind(resident)
     .bind(period)
@@ -223,11 +253,13 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
         .fetch_all(&mut *tx).await?;
     tx.commit().await?;
     Ok(Statement {
+        personal,
         period: period.clone(),
         resident,
         needs,
         allocations,
         work,
+        offers,
         earnings,
         receipts,
     })

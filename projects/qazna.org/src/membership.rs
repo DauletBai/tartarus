@@ -59,7 +59,7 @@ enum Action {
     },
     SetReadKey {
         resident: Uuid,
-        scope: ReadScope,
+        scope: CredentialScope,
         expected_generation: i64,
         #[serde(deserialize_with = "Deserialize::deserialize")]
         fingerprint: Option<String>,
@@ -70,24 +70,26 @@ enum Action {
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum ReadScope {
+enum CredentialScope {
     Personal,
     Representative,
     PersonalStatement,
     RepresentativeStatement,
+    WorkDecision,
 }
-impl ReadScope {
+impl CredentialScope {
     fn label(&self) -> &'static str {
         match self {
             Self::Personal => "personal",
             Self::Representative => "representative",
             Self::PersonalStatement => "personal_statement",
+            Self::WorkDecision => "work_decision",
             Self::RepresentativeStatement => "representative_statement",
         }
     }
 }
 
-// Separate key spaces prevent a read key from being used as a registrar credential.
+// Separate key spaces prevent a resident key from being used as a registrar credential.
 fn bearer(headers: &HeaderMap) -> Result<&str, LedgerError> {
     headers
         .get(AUTHORIZATION)
@@ -287,11 +289,11 @@ async fn record(
                     .is_some_and(|s| !crate::provisioning::valid_period(s))
                 || (matches!(
                     scope,
-                    ReadScope::Representative | ReadScope::RepresentativeStatement
+                    CredentialScope::Representative | CredentialScope::RepresentativeStatement
                 ) && fingerprint.is_some()
                     && expires_on.is_none())
             {
-                return Err(LedgerError::Invalid("invalid read mandate"));
+                return Err(LedgerError::Invalid("invalid credential mandate"));
             }
             let latest: i64 = sqlx::query_scalar("SELECT coalesce(max(generation),0) FROM resident_read_keys WHERE resident=$1 AND scope=$2")
                 .bind(resident).bind(scope.label()).fetch_one(&mut *tx).await?;

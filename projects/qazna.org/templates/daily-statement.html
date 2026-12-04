@@ -7,6 +7,16 @@
 {% if needs.is_empty() %}<p>No needs recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity) in needs %}<li>{{ category }} · {{ quantity }} {{ unit }}</li>{% endfor %}</ul>{% endif %}
 <h2>Treasury allocations</h2>
 {% if allocations.is_empty() %}<p>No allocations recorded for this date.</p>{% else %}<ul>{% for (category,amount) in allocations %}<li>{{ category }} · {{ amount }} units of measure</li>{% endfor %}</ul>{% endif %}
+{% if !offers.is_empty() %}<section><h2>Funded work offers</h2>
+{% for offer in offers %}<article><h3>{{ offer.description }}</h3>
+<p>Up to {{ offer.max_hours }} h at {{ offer.units_per_hour }} units per hour · Budget {{ offer.budget }} · Still reserved {{ offer.remaining }}</p>
+<p>Status: {{ offer.state }}</p>
+{% if personal && offer.state == "offered" %}<form method="post" action="/resident/work-offers/decision" autocomplete="off">
+<input type="hidden" name="work_ref" value="{{ offer.work_ref }}">
+<label>Personal work decision key <input name="key" type="password" autocomplete="off" required></label>
+<button type="submit" name="decision" value="accept">Accept offer</button>
+<button type="submit" name="decision" value="decline">Decline offer</button></form>{% endif %}
+</article>{% endfor %}</section>{% endif %}
 <h2>Earned for confirmed work</h2>
 {% if work.is_empty() %}<p>No confirmed hours recorded for this date.</p>{% else %}
 <ul>{% for w in work %}<li>{{ w.hours }} h × {{ w.units_per_hour }} units per hour · Assignment {{ w.work_ref }} · Revision {{ w.revision }}

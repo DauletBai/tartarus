@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Work offers backed before acceptance — 4 December 2026
+
+- Reserve the full quoted pay when publishing a dated offer. The resident can inspect the terms and accept or decline with a separate personal decision key.
+- Pay confirmed hours from the original reserve and release the unused share at closure. The [interactive exercise](docs/development.md#funding-a-work-offer) follows the same browser forms and ledger routes as the service.
+
 ## Funded work payments — 4 December 2026
 
 - Reserve existing treasury funds for a confirmed assignment revision and post its unpaid earnings to the resident in one balanced transaction. Daily statements show earned, paid and reserved amounts separately.

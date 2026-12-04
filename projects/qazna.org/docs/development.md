@@ -1257,12 +1257,13 @@ Two participating desks share a PostgreSQL transaction boundary here. The instal
 
 ## Private daily statement
 
-Apply migrations through 0020 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+Apply migrations through 0021 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
 
-GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All four sections and the authorization check share one read-only database snapshot.
+GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All sections and the authorization check share one read-only database snapshot.
 
 | Section | Date and evidence |
 | --- | --- |
+| Funded work offers | Work date, agreed maximum hours and rate, remaining reserve and decision status |
 | Assessed needs | Service date recorded on each need, with its category, physical unit and quantity |
 | Treasury allocations | Allocation period, category and posted amount in accounting units |
 | Confirmed work | Assignment date and the latest accepted hours revision at the agreed rate. Paid and reserved amounts reflect the current journal for that assignment, including later corrections and payments. The date identifies the workday. |
@@ -1286,11 +1287,11 @@ The operator can record whole confirmed hours for one assignment and date using 
 }
 ```
 
-The response includes revision 1 and earned measure `"100"`. A correction carries the same terms, a new confirmation reference and command key, the current revision and the **replacement** hours. Six hours yields 150 at revision 2. Zero hours withdraws the accrual while retaining history. An exact retry returns the recorded result. Competing corrections against the same revision have at most one winner. The service records the operator's confirmation of externally agreed terms. The operator can then reserve and settle the outstanding amount. Offer approval and funding before the person accepts work remain open.
+The response includes revision 1 and earned measure `"100"`. A correction carries the same terms, a new confirmation reference and command key, the current revision and the **replacement** hours. Six hours yields 150 at revision 2. Zero hours withdraws the accrual while retaining history. An exact retry returns the recorded result. Competing corrections against the same revision have at most one winner. The service records the operator's confirmation of externally agreed terms. The operator can then reserve and settle the outstanding amount. For new work the operator can also publish a funded offer for the resident to accept. See [funding a work offer](#funding-a-work-offer).
 
 ### Paying confirmed work
 
-In the database-backed service, call these two operator routes in order. Use the same JSON body for both, a distinct `Idempotency-Key` for each command and the operator bearer token. The server derives the beneficiary, treasury, rate and amount from the assignment. Matching retries with the original key return the original receipt, including after an hours correction.
+For work recorded directly from externally agreed terms, call these two operator routes in order. Use the same JSON body for both, a distinct `Idempotency-Key` for each command and the operator bearer token. The server derives the beneficiary, treasury, rate and amount from the assignment. Matching retries with the original key return the original receipt, including after an hours correction.
 
 ```json
 {"work_ref":"543a2cfd-8359-4859-8f13-cb1489b48294","revision":1}
@@ -1309,3 +1310,29 @@ In the database-backed service, call these two operator routes in order. Use the
 ¹ Assumes no other resident transactions. The journal contains two work payments and one separate provision allocation.
 
 A second payment with a fresh key, a stale revision, or a payment before funding returns HTTP 409. Insufficient spendable funds also return 409 and leave earnings outstanding. A correction releases any unpaid hold for the previous revision. Reserve the new difference before paying it. If the revised earnings fall below payments already posted, the statement shows the exact excess for review. The service makes no automatic deduction from the resident, from basic provision or from unrelated assignments. A subsequent upward correction on the same assignment compares earnings with its full paid history.
+
+
+### Funding a work offer
+
+From the project directory, build the service and start an isolated PostgreSQL 16 instance for the example.
+
+```sh
+export PG_BIN=/opt/homebrew/opt/postgresql@16/bin
+cargo build --locked
+python3 scripts/work_offer_demo.py --serve
+```
+
+Use the loopback address and UTC date printed by this run. Enter the **statement key** to read the offer. The offer gives the task, date, maximum hours, rate, total budget and remaining reserve. Enter the separate **work decision key** next to the offer and choose **Accept** or **Decline**. In the terminal press Enter. After acceptance the operator confirms four hours, pays them, revises the total to six hours, pays the difference and closes the assignment. Reopen the dated statement before ending the session. After a decline the terminal checks that the full reserve was released.
+
+| Step | Treasury balance | Reserved for offer | Spendable treasury | Resident balance |
+| --- | ---: | ---: | ---: | ---: |
+| Provide 100 and offer six hours at 25 | 900 | 150 | 750 | 100 |
+| Accept and confirm four hours | 900 | 150 | 750 | 100 |
+| Pay four hours | 800 | 50 | 750 | 200 |
+| Correct to six hours, pay the difference and close | 750 | 0 | 750 | 250 |
+
+The operator publishes through `POST /v1/work-offers` with `work_ref`, enrolled `resident`, `period` (ISO date), `description`, integer `max_hours` (1–24) and `units_per_hour` (positive integer as a JSON string). Publication reserves the full budget in one transaction. If spendable funds fall short, the operation returns HTTP 409. Each operator command uses an idempotency key. A resident decides in the statement form using a personal credential issued through the registrar’s existing `set_read_key` command with scope `work_decision`. Statement and representative credentials cannot accept work.
+
+The operator confirms cumulative hours via `POST /v1/work-accruals` and posts their unpaid difference via `POST /v1/work-payments`. Confirmation automatically allocates the payable share of the existing reserve. An offered assignment cannot exceed its agreed hours. `POST /v1/work-offers/{work_ref}/resolve` takes `{"action":"withdraw"}` for an undecided offer or `{"action":"close"}` after accepted hours have been confirmed and fully paid. Explicit confirmation of zero hours permits zero-work closure. Closing releases unused funds and ends corrections for that assignment. An open offer holds funds until a decision or withdrawal. Booking physical equipment and specialist time requires separate capacity checks.
+
+Run `python3 scripts/work_offer_demo.py --check` for automated HTTP, concurrency and balance checks. Each invocation creates its own temporary database and removes it on exit.

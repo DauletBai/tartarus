@@ -114,6 +114,11 @@ pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
             "/v1/work-accruals",
             post(crate::resident_statement::confirm_hours),
         )
+        .route("/v1/work-offers", post(crate::work_offers::create))
+        .route(
+            "/v1/work-offers/{id}/resolve",
+            post(crate::work_offers::resolve),
+        )
         .route("/v1/work-reserves", post(crate::work_settlement::reserve))
         .route("/v1/work-payments", post(crate::work_settlement::pay))
         .route("/v1/scenarios/coupled", post(create_coupled_scenario))

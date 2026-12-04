@@ -134,6 +134,7 @@ def main():
             env["QAZNA_TEST_DATABASE_URL"] = "postgresql://qazna@localhost/qazna_test?" + urlencode({"host": str(sock)})
             run(["cargo", "test", "--locked", "--test", "postgres", "--", "--ignored", "--test-threads=4"], env=env)
             run(["cargo", "build", "--locked"])
+            run([sys.executable, "scripts/work_offer_demo.py", "--check"], env=dict(os.environ, PG_BIN=pg_dir))
             run([pg("createdb"), "-h", str(sock), "-U", "qazna", "qazna_demo"])
             env["DATABASE_URL"] = "postgresql://qazna@localhost/qazna_demo?" + urlencode({"host": str(sock)})
             run([str(ROOT / "target/debug/qazna"), "migrate"], env=env)

@@ -58,6 +58,10 @@ pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
             get(|| async { resident_access(StatusCode::OK, "") }).post(standing),
         )
         .route(
+            "/resident/work-offers/decision",
+            post(crate::work_offers::decide),
+        )
+        .route(
             "/resident/statement",
             get(crate::resident_statement::form).post(crate::resident_statement::read),
         )

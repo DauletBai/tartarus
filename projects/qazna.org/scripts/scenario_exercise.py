@@ -17,7 +17,7 @@ from exercise import Client, ROOT, stop, uid
 
 
 @contextmanager
-def server(url, registrar=None):
+def server_client(url, registrar=None):
     token = secrets.token_hex(32)
     env = dict(os.environ, DATABASE_URL=url, QAZNA_OPERATOR_TOKEN=token)
     for name in ['QAZNA_OBSERVER_TOKEN', 'QAZNA_REVIEW_TOKEN', 'QAZNA_ATTESTORS_JSON']:
@@ -41,9 +41,15 @@ def server(url, registrar=None):
             except URLError:
                 assert process.poll() is None and time.monotonic() < deadline
                 time.sleep(.05)
-        yield client.request
+        yield client
     finally:
         stop(process)
+
+
+@contextmanager
+def server(url, registrar=None):
+    with server_client(url, registrar) as client:
+        yield client.request
 
 
 def prepare_work_payment(url):
@@ -66,7 +72,9 @@ def prepare_work_payment(url):
         call('/v1/work-accruals', dict(terms, hours=6, expected_revision=1, confirmation_ref=uid()))
         second = dict(work_ref=assignment, revision=2)
         assert call('/v1/work-reserves', second)['reserved'] == '50'
-    return dict(resident=resident, first=first, second=second, receipt=receipt)
+        offer = dict(terms, work_ref=uid(), units_per_hour='10', max_hours=2, description='Inspect the pump')
+        assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
+    return dict(resident=resident, first=first, second=second, receipt=receipt, offer=offer)
 
 
 def populate_and_restart(url):
@@ -146,6 +154,15 @@ def resume_restored(url, reference):
         assert call('/v1/accounts/' + wage['resident'])['balance'] == '100'
         assert call('/v1/work-payments', wage['second'])['paid'] == '50'
         assert call('/v1/accounts/' + wage['resident'])['balance'] == '150'
+        offer = wage['offer']
+        treasury_path = '/v1/accounts/00000000-0000-0000-0000-000000000002'
+        before = call(treasury_path)
+        assert call('/v1/work-offers', offer, key='restore-pending-offer')['reserved'] == '20'
+        assert call(treasury_path) == before
+        call(f"/v1/work-offers/{offer['work_ref']}/resolve", dict(action='withdraw'))
+        after = call(treasury_path)
+        assert int(before['reserved']) - int(after['reserved']) == 20 and after['balance'] == before['balance']
+        print('Restored outstanding offer replayed and withdrawn under runtime role', flush=True)
         print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']
         pending = expected['request']['id']

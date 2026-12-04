@@ -101,6 +101,8 @@ The [two-family trial](docs/development.md#two-family-statement-trial) opens a p
 
 A daily statement keeps quantities in their original units. Correcting four work hours to six at 25 units per hour raises earnings from 100 to 150. If the first 100 units of pay have already reached the resident, the treasury reserves and pays the remaining 50. With a separate basic allocation of 100, the resident has received 250 in total. [Funding and payment](docs/development.md#paying-confirmed-work). [Statement setup and example](docs/development.md#private-daily-statement).
 
+To try a funded job offer, run `cargo build --locked` and `python3 scripts/work_offer_demo.py --serve` with PostgreSQL 16 available. The terminal prints a local statement address and two temporary keys. Open the offer to see the hours, rate and reserved pay before deciding. [Instructions and accounting example](docs/development.md#funding-a-work-offer).
+
 The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 
 ## Run the checks

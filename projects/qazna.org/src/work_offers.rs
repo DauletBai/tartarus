@@ -1,0 +1,276 @@
+//! Offers backed by existing treasury funds before a resident chooses work.
+use crate::{
+    api::command_key,
+    domain::Amount,
+    ledger::{Ledger, LedgerError, Tx, available, finish, lock_accounts},
+    membership::validate_key,
+    portal::page,
+    provisioning::{valid_period, valid_text},
+};
+use askama::Template;
+use axum::{
+    Form, Json,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode},
+    response::Response,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Offer {
+    work_ref: Uuid,
+    resident: Uuid,
+    period: String,
+    description: String,
+    max_hours: i32,
+    units_per_hour: Amount,
+}
+
+pub(crate) async fn create(
+    State(ledger): State<Ledger>,
+    headers: HeaderMap,
+    Json(offer): Json<Offer>,
+) -> Result<Json<Value>, LedgerError> {
+    if offer.work_ref.is_nil()
+        || offer.resident.is_nil()
+        || !valid_period(&offer.period)
+        || !valid_text(&offer.description, 500)
+        || !(1..=24).contains(&offer.max_hours)
+    {
+        return Err(LedgerError::Invalid(
+            "assignment, resident, date, description and 1 to 24 hours required",
+        ));
+    }
+    let budget = offer
+        .units_per_hour
+        .units()
+        .checked_mul(i64::from(offer.max_hours))
+        .ok_or(LedgerError::Overflow)?;
+    let key = command_key(&headers)?;
+    let payload = json!({"work_offer":offer});
+    let (mut tx, replay) = ledger.start(key, &payload).await?;
+    if let Some(result) = replay {
+        return Ok(Json(result));
+    }
+    let inserted = sqlx::query(
+        "INSERT INTO resident_work_terms(work_ref,resident,period,units_per_hour)
+         SELECT $1,resident,$3::text::date,$4 FROM resident_enrollments
+         WHERE resident=$2 ON CONFLICT DO NOTHING",
+    )
+    .bind(offer.work_ref)
+    .bind(offer.resident)
+    .bind(&offer.period)
+    .bind(offer.units_per_hour.units())
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if inserted == 0 {
+        return Err(LedgerError::WorkConflict);
+    }
+    let treasury: Uuid = sqlx::query_scalar("SELECT id FROM accounts WHERE kind='treasury'")
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(LedgerError::NotFound)?;
+    lock_accounts(&mut tx, &[treasury]).await?;
+    if available(&mut tx, treasury).await? < budget {
+        return Err(LedgerError::InsufficientFunds);
+    }
+    sqlx::query(
+        "INSERT INTO work_offers(work_ref,treasury,description,max_hours) VALUES ($1,$2,$3,$4)",
+    )
+    .bind(offer.work_ref)
+    .bind(treasury)
+    .bind(&offer.description)
+    .bind(offer.max_hours)
+    .execute(&mut *tx)
+    .await?;
+    Ok(Json(
+        finish(
+            tx,
+            key,
+            &payload,
+            json!({"work_ref":offer.work_ref,"state":"offered","reserved":budget.to_string()}),
+        )
+        .await?,
+    ))
+}
+
+async fn lock_offer(tx: &mut Tx<'_>, id: Uuid) -> Result<(), LedgerError> {
+    sqlx::query_scalar::<_, Uuid>(
+        "SELECT t.work_ref FROM resident_work_terms t JOIN work_offers o USING(work_ref)
+         WHERE t.work_ref=$1 FOR UPDATE OF t",
+    )
+    .bind(id)
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or(LedgerError::WorkConflict)?;
+    Ok(())
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Resolution {
+    Withdraw,
+    Close,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Resolve {
+    action: Resolution,
+}
+
+pub(crate) async fn resolve(
+    State(ledger): State<Ledger>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(request): Json<Resolve>,
+) -> Result<Json<Value>, LedgerError> {
+    let key = command_key(&headers)?;
+    let payload = json!({"work_offer_resolution":request,"work_ref":id});
+    let (mut tx, replay) = ledger.start(key, &payload).await?;
+    if let Some(result) = replay {
+        return Ok(Json(result));
+    }
+    lock_offer(&mut tx, id).await?;
+    let (sql, state) = match request.action {
+        Resolution::Withdraw => (
+            "INSERT INTO work_offer_decisions SELECT work_ref,'withdrawn' FROM work_offer_positions WHERE work_ref=$1 AND state='offered'",
+            "withdrawn",
+        ),
+        Resolution::Close => (
+            "INSERT INTO work_offer_closures SELECT o.work_ref FROM work_offer_positions o JOIN resident_work_positions p USING(work_ref) WHERE o.work_ref=$1 AND o.state='accepted' AND p.earned=p.paid",
+            "closed",
+        ),
+    };
+    if sqlx::query(sql)
+        .bind(id)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected()
+        != 1
+    {
+        return Err(LedgerError::WorkConflict);
+    }
+    Ok(Json(
+        finish(tx, key, &payload, json!({"work_ref":id,"state":state})).await?,
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Choice {
+    Accept,
+    Decline,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Decision {
+    work_ref: Uuid,
+    key: String,
+    decision: Choice,
+}
+
+#[derive(Template)]
+#[template(path = "work-decision.html")]
+struct DecisionPage<'a> {
+    message: &'a str,
+}
+
+pub(crate) async fn decide(
+    State(ledger): State<Ledger>,
+    Form(request): Form<Decision>,
+) -> Response {
+    let (status, message) = match record_choice(&ledger, request).await {
+        Ok("accepted") => (StatusCode::OK, "You accepted the funded offer."),
+        Ok(_) => (
+            StatusCode::OK,
+            "You declined the offer. The treasury released its reserve.",
+        ),
+        Err(LedgerError::AccessDenied) => (
+            StatusCode::FORBIDDEN,
+            "This decision requires the resident’s current work decision key.",
+        ),
+        Err(LedgerError::WorkConflict | LedgerError::IdempotencyConflict) => (
+            StatusCode::CONFLICT,
+            "This offer is no longer open. Reopen your daily statement to see its status.",
+        ),
+        Err(_) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The service could not record the decision. Please try again.",
+        ),
+    };
+    page(status, DecisionPage { message })
+}
+
+async fn record_choice(ledger: &Ledger, request: Decision) -> Result<&'static str, LedgerError> {
+    validate_key(&request.key, "qp_")?;
+    let lookup = "SELECT resident FROM current_resident_read_keys WHERE scope='work_decision' AND credential_hash=sha256(convert_to($1,'UTF8'))";
+    let resident: Uuid = sqlx::query_scalar(lookup)
+        .bind(&request.key)
+        .fetch_optional(&ledger.pool)
+        .await?
+        .ok_or(LedgerError::AccessDenied)?;
+    let state = match request.decision {
+        Choice::Accept => "accepted",
+        Choice::Decline => "declined",
+    };
+    let key = format!("offer:{resident}:{}:{state}", request.work_ref);
+    let payload =
+        json!({"resident_offer_choice":state,"resident":resident,"work_ref":request.work_ref});
+    let (mut tx, replay) = ledger.start(&key, &payload).await?;
+    // Serialize with registrar key replacement, then recheck even on retries.
+    sqlx::query("SELECT resident FROM resident_enrollments WHERE resident=$1 FOR UPDATE")
+        .bind(resident)
+        .execute(&mut *tx)
+        .await?;
+    if sqlx::query_scalar::<_, Uuid>(lookup)
+        .bind(&request.key)
+        .fetch_optional(&mut *tx)
+        .await?
+        != Some(resident)
+    {
+        return Err(LedgerError::AccessDenied);
+    }
+    if replay.is_some() {
+        return Ok(state);
+    }
+    let owns: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM resident_work_terms WHERE work_ref=$1 AND resident=$2)",
+    )
+    .bind(request.work_ref)
+    .bind(resident)
+    .fetch_one(&mut *tx)
+    .await?;
+    if !owns {
+        return Err(LedgerError::AccessDenied);
+    }
+    lock_offer(&mut tx, request.work_ref).await?;
+    let inserted = sqlx::query(
+        "INSERT INTO work_offer_decisions SELECT work_ref,$2 FROM work_offer_positions
+         WHERE work_ref=$1 AND state='offered'",
+    )
+    .bind(request.work_ref)
+    .bind(state)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if inserted != 1 {
+        return Err(LedgerError::WorkConflict);
+    }
+    finish(tx, &key, &payload, json!({"state":state})).await?;
+    Ok(state)
+}
+
+#[derive(sqlx::FromRow)]
+pub(crate) struct OfferLine {
+    pub work_ref: Uuid,
+    pub description: String,
+    pub max_hours: i32,
+    pub units_per_hour: i64,
+    pub budget: i64,
+    pub remaining: i64,
+    pub state: String,
+}

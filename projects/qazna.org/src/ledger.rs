@@ -119,7 +119,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT resident FROM resident_work_positions LIMIT 0")
+        sqlx::query("SELECT resident FROM work_offer_positions LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())
