@@ -267,7 +267,30 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
     assert call('/v1/accounts/' + TREASURY) == balance
     status, html = form(client,'/resident/statement',key=statement,period=target)
     assert status == 200 and target+' · 15:00–21:00 UTC' in html and proposal['reason'] in html
+    # The existing 08:00–15:00 outage touches the proposed start but does not overlap it.
+    assert 'Equipment outage' not in pending()
+    original_report = '/v1/equipment-outages/' + uid()
+    call(original_report,dict(action='report',equipment_ref=machine,period=day,
+                              start_hour=9,end_hour=10,reason='Original bench inspection'))
+    unrelated_report = '/v1/equipment-outages/' + uid()
+    call(unrelated_report,dict(action='report',equipment_ref=alternate,period=target,
+                               start_hour=16,end_hour=17,reason='Other bench inspection'))
+    first_report = outage(15,17)
+    second_report = outage(16,18)
+    original_card, proposed_card = pending().split('<h3>Proposed shift</h3>')
+    assert '09:00–10:00 UTC · Original bench inspection' in original_card
+    assert 'Scheduled inspection' not in original_card and 'Original bench inspection' not in proposed_card
+    assert all(span in proposed_card for span in ('15:00–17:00 UTC · Scheduled inspection',
+                                                  '16:00–18:00 UTC · Scheduled inspection'))
+    assert 'Other bench inspection' not in proposed_card
+    call(first_report,dict(action='restore',reason='First inspection completed'))
+    remaining = pending()
+    assert '15:00–17:00 UTC · Scheduled inspection' not in remaining
+    assert '16:00–18:00 UTC · Scheduled inspection' in remaining
+    for route in (original_report,second_report,unrelated_report):
+        call(route,dict(action='restore',reason='Inspection completed'))
     listed = pending()
+    assert 'Equipment outage' not in listed
     assert all(part in listed for part in (offer['description'],day+' · 08:00–14:00 UTC',
                                           target+' · 15:00–21:00 UTC',proposal['reason']))
     assert listed.count('Confirm withdrawal') == 1 and 'Confirm withdrawal' not in pending(page=2)

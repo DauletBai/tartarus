@@ -1421,4 +1421,6 @@ In the resident statement, enter either affected date and the statement key. The
 
 Open **Work calendar → Review pending shift changes**. Enter the operator key to see up to 24 unanswered proposals per page, across all dates. Each entry shows the specialist, reason, equipment and both UTC shifts. To start with a proposal already waiting, use `python3 scripts/work_offer_demo.py --serve --next-day` after building the service. The administrator preview shows a read-only example.
 
+Each shift lists open outages for its own machine and UTC date. For example, a 12:00–15:00 inspection overlaps an 08:00–14:00 shift, but permits a shift starting at 15:00. Refresh after an inspection ends to see which reports still apply.
+
 Expand **Withdraw this proposal** and confirm with the operator key. Only the displayed proposal generation can be withdrawn. Refresh the calendar to see the released alternative and the still-agreed booking. If the resident has already decided, the service reports a conflict. Retrying a successful withdrawal returns its original receipt even if a later proposal exists. The resident can see the withdrawal in the statement for the agreed date.

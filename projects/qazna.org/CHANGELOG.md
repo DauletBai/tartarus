@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Equipment review and heartbeat — 4 December 2026
+
+- See active equipment outage times and reasons beside the agreed and proposed shifts in the operator queue.
+- The landing page and README share a taller, rounded heartbeat with an equal-length fading trail.
+
 ## Pending shift review — 4 December 2026
 
 - Review the current and proposed UTC shifts, equipment and reason across all dates in the operator calendar. The administrator preview includes a read-only example.

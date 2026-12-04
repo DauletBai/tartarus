@@ -13,8 +13,10 @@
 {% for item in items %}<article class="panel">
 <h2>{{ item.description }}</h2><p>{{ item.specialist }} · Proposal {{ item.generation }}</p>
 <div class="desk-grid">
-<section><h3>Agreed shift</h3><p>{{ item.agreed_day }} · {{ item.agreed_interval() }} UTC</p><p>{{ item.agreed_equipment }}</p></section>
-<section><h3>Proposed shift</h3><p>{{ item.proposed_day }} · {{ item.proposed_interval() }} UTC</p><p>{{ item.proposed_equipment }}</p></section>
+<section><h3>Agreed shift</h3><p>{{ item.agreed_day }} · {{ item.agreed_interval() }} UTC</p><p>{{ item.agreed_equipment }}</p>
+{% if !item.agreed_outages.is_empty() %}<div class="shift-outage"><strong>Equipment outage</strong><ul>{% for report in item.agreed_outages %}<li>{{ report }}</li>{% endfor %}</ul></div>{% endif %}</section>
+<section><h3>Proposed shift</h3><p>{{ item.proposed_day }} · {{ item.proposed_interval() }} UTC</p><p>{{ item.proposed_equipment }}</p>
+{% if !item.proposed_outages.is_empty() %}<div class="shift-outage"><strong>Equipment outage</strong><ul>{% for report in item.proposed_outages %}<li>{{ report }}</li>{% endfor %}</ul></div>{% endif %}</section>
 </div><p><strong>Reason</strong> · {{ item.reason }}</p>
 <details><summary>Assignment ID</summary><code>{{ item.work_ref }}</code></details>
 {% if !demo %}<details class="slot-action"><summary>Withdraw this proposal</summary>

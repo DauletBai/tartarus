@@ -87,7 +87,7 @@ def readme_banner():
     home = (ROOT / 'templates/home.html').read_text()
     trace = re.search(r'<svg class="trace".*?</svg>', home, re.DOTALL).group()
     # Put the trace level with the center of the mark (y=100).
-    trace = trace.replace('<svg class="trace"', '<svg class="trace" y="45" width="1000" height="100"', 1)
+    trace = trace.replace('<svg class="trace"', '<svg class="trace" y="30" width="1000" height="130"', 1)
     portal_css = (ROOT / 'assets/portal/portal.css').read_text()
     start = portal_css.index('.trace-pulse {')
     keyframes = portal_css.index('@keyframes pulse-sweep {', start)

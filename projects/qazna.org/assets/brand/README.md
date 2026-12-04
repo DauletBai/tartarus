@@ -9,7 +9,7 @@ without stationary side lines or a surrounding circle. The red mark represents
 continuous circulation of provision, not a medical service.
 
 - `qazna.svg`: scalable animated master, with reduced-motion support.
-- `readme-pulse.svg`: transparent README banner combining the canonical shanyrak and the portal heartbeat trace in one self-contained image. The README selects the motionless companion `readme-pulse-still.svg` when the system requests reduced motion.
+- `readme-pulse.svg`: transparent README banner combining the canonical shanyrak and the portal heartbeat trace in one self-contained image. The smooth trace rises 46 units and falls 54 from its baseline. A 72-unit opaque segment leads a 72-unit fading tail. The README selects the motionless companion `readme-pulse-still.svg` when the system requests reduced motion.
 - `favicon.svg`: static, solid, transparent favicon derived from the same lines.
 - `favicon.ico`: woven 16/32/48-pixel PNG entries for browser compatibility.
 - `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: woven raster derivatives.
