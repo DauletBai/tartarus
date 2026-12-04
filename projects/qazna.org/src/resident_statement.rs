@@ -6,6 +6,7 @@ use crate::{
     membership::validate_key,
     portal::page,
     provisioning::valid_period,
+    work_settlement::WorkPosition,
 };
 use askama::Template;
 use axum::{
@@ -136,7 +137,7 @@ struct Statement {
     resident: Uuid,
     needs: Vec<(String, String, i64)>,
     allocations: Vec<(String, i64)>,
-    work: Vec<(Uuid, i32, i64, i64)>,
+    work: Vec<WorkPosition>,
     earnings: i128,
     receipts: Vec<(String, String, i64, bool)>,
 }
@@ -203,17 +204,10 @@ async fn statement(ledger: &Ledger, request: &Request) -> Result<Statement, Ledg
     .bind(period)
     .fetch_all(&mut *tx)
     .await?;
-    let work: Vec<(Uuid, i32, i64, i64)> = sqlx::query_as(
-        "SELECT t.work_ref,h.hours,t.units_per_hour,h.revision FROM resident_work_terms t
-        JOIN LATERAL (SELECT hours,revision FROM resident_work_hours WHERE work_ref=t.work_ref ORDER BY revision DESC LIMIT 1) h ON true
-        WHERE t.resident=$1 AND t.period=$2::text::date ORDER BY t.work_ref")
-        .bind(resident)
-        .bind(period)
-        .fetch_all(&mut *tx).await?;
-    let earnings = work
-        .iter()
-        .map(|(_, hours, rate, _)| i128::from(*hours) * i128::from(*rate))
-        .sum();
+    let work: Vec<WorkPosition> = sqlx::query_as(
+        "SELECT * FROM resident_work_positions WHERE resident=$1 AND period=$2::text::date ORDER BY work_ref")
+        .bind(resident).bind(period).fetch_all(&mut *tx).await?;
+    let earnings = work.iter().map(|w| i128::from(w.earned)).sum();
     // The second confirmation dates the receipt, independently of settlement and need period.
     let receipts = sqlx::query_as(
         "SELECT s.category,s.unit,r.quantity,delivery_attested(r.id)

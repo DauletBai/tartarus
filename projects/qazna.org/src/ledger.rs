@@ -18,6 +18,8 @@ pub enum LedgerError {
     MembershipConflict,
     #[error("work terms, revision or confirmation reference conflict")]
     WorkConflict,
+    #[error("reserve the outstanding earnings for this work revision first")]
+    WorkReserveRequired,
     #[error("account already exists")]
     AccountConflict,
     #[error("idempotency key belongs to another request")]
@@ -117,7 +119,7 @@ impl Ledger {
     }
 
     pub async fn ready(&self) -> Result<(), LedgerError> {
-        sqlx::query("SELECT resident FROM resident_responsibility LIMIT 0")
+        sqlx::query("SELECT resident FROM resident_work_positions LIMIT 0")
             .execute(&self.pool)
             .await?;
         Ok(())

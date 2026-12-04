@@ -312,19 +312,9 @@ async fn work_confirmation(
     id: &str,
     request: &Value,
 ) -> StatusCode {
-    let response = app
-        .clone()
-        .oneshot(
-            Request::post("/v1/work-accruals")
-                .header("authorization", format!("Bearer {token}"))
-                .header("idempotency-key", id)
-                .header("content-type", "application/json")
-                .body(Body::from(request.to_string()))
-                .unwrap(),
-        )
+    work_command(app, token, "/v1/work-accruals", id, request.clone())
         .await
-        .unwrap();
-    response.status()
+        .0
 }
 
 #[tokio::test]
@@ -547,4 +537,245 @@ async fn personal_statement_is_scoped_dated_and_corrects_earnings_without_postin
     assert_eq!(view(&delegate).await.0, StatusCode::FORBIDDEN);
     assert_eq!(view(&personal).await.0, StatusCode::OK);
     assert_eq!(browser_record(&app, &standing).await.0, StatusCode::OK);
+}
+
+async fn work_command(
+    app: &axum::Router,
+    token: &str,
+    path: &str,
+    key: &str,
+    payload: Value,
+) -> (StatusCode, Value) {
+    let response = app
+        .clone()
+        .oneshot(
+            Request::post(path)
+                .header("authorization", format!("Bearer {token}"))
+                .header("idempotency-key", key)
+                .header("content-type", "application/json")
+                .body(Body::from(payload.to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let status = response.status();
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    (status, serde_json::from_slice(&body).unwrap())
+}
+
+#[tokio::test]
+#[ignore = "requires isolated PostgreSQL; use scripts/check.py"]
+async fn work_payments_spend_only_reserved_difference_and_keep_provision() {
+    let f = Fixture::new().await;
+    let operator = key("operator");
+    let app = api::router(f.ledger.clone(), operator.clone());
+    let desk = registrar(&f, "AA").await;
+    let work = Uuid::new_v4();
+    assert_eq!(
+        call(
+            &app,
+            &desk,
+            "enroll",
+            Some(json!({"action":"enroll","resident":f.resident,
+        "accepted_rules":"qazna-standing-v1","acceptance_ref":Uuid::new_v4()}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let read_key = key("qp_");
+    let fingerprint: String =
+        sqlx::query_scalar("SELECT encode(sha256(convert_to($1,'UTF8')),'hex')")
+            .bind(&read_key)
+            .fetch_one(&f.pool)
+            .await
+            .unwrap();
+    assert_eq!(call(&app,&desk,"allow",Some(json!({"action":"set_read_key","resident":f.resident,
+        "scope":"personal_statement","expected_generation":0,"fingerprint":fingerprint,"authority_ref":Uuid::new_v4()}))).await.0,StatusCode::OK);
+    f.ledger
+        .allocate(
+            "basic",
+            AllocationRequest {
+                treasury: f.treasury,
+                resident: f.resident,
+                period: "2026-12-03".into(),
+                category: Category::Food,
+                amount: Amount::parse("100").unwrap(),
+                basis: "Full assessed provision".into(),
+            },
+        )
+        .await
+        .unwrap();
+    let correct = |id, hours, expected| {
+        work_command(
+            &app,
+            &operator,
+            "/v1/work-accruals",
+            id,
+            json!({"work_ref":work,"resident":f.resident,
+        "period":"2026-12-03","units_per_hour":"25","hours":hours,"expected_revision":expected,"confirmation_ref":Uuid::new_v4()}),
+        )
+    };
+    assert_eq!(correct("four", 4, 0).await.0, StatusCode::OK);
+    let revision = |n| json!({"work_ref":work,"revision":n});
+    let reserve = |id, n| work_command(&app, &operator, "/v1/work-reserves", id, revision(n));
+    let pay = |id, n| work_command(&app, &operator, "/v1/work-payments", id, revision(n));
+    assert_eq!(pay("early", 1).await.0, StatusCode::CONFLICT);
+    assert_eq!(
+        work_command(&app, &read_key, "/v1/work-reserves", "denied", revision(1))
+            .await
+            .0,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(reserve("hold", 1).await.1["reserved"], "100");
+    assert_eq!(reserve("hold", 1).await.0, StatusCode::OK);
+    assert_eq!(f.ledger.account(f.treasury).await.unwrap().available, "800");
+    assert!(matches!(
+        f.ledger.transfer("overcommit", f.transfer("801")).await,
+        Err(LedgerError::InsufficientFunds)
+    ));
+    assert_eq!(f.balance(f.resident).await, "100");
+    let (first, duplicate) = tokio::join!(pay("pay-a", 1), pay("pay-b", 1));
+    let (receipt, receipt_key) = match (first.0, duplicate.0) {
+        (StatusCode::OK, StatusCode::CONFLICT) => (first.1, "pay-a"),
+        (StatusCode::CONFLICT, StatusCode::OK) => (duplicate.1, "pay-b"),
+        statuses => panic!("unexpected simultaneous payments: {statuses:?}"),
+    };
+    assert_eq!(receipt["paid"], "100");
+    assert_eq!(correct("six", 6, 1).await.0, StatusCode::OK);
+    assert_eq!(pay(receipt_key, 1).await.1, receipt);
+    assert_eq!(reserve("topup", 2).await.1["reserved"], "50");
+    assert_eq!(pay("topup-payment", 2).await.1["paid"], "50");
+    assert_eq!(f.balance(f.resident).await, "250");
+    assert_eq!(f.balance(f.treasury).await, "750");
+    assert_eq!(f.balance(f.issuer).await, "-1000");
+
+    // A downward correction never debits the resident or changes base provision.
+    assert_eq!(correct("five", 5, 2).await.0, StatusCode::OK);
+    assert_eq!(reserve("no-clawback", 3).await.0, StatusCode::CONFLICT);
+    let page = browser_form(&app, "/resident/statement", &read_key, "&period=2026-12-03")
+        .await
+        .1;
+    assert!(page.contains("Earned 125 · Paid 150 · Reserved 0"));
+    assert!(page.contains("Payment above corrected earnings: 25"));
+    assert!(page.contains("food · 100 units of measure"));
+    // Superseding an unpaid reservation releases it and prevents stale payment.
+    assert_eq!(correct("eight", 8, 3).await.0, StatusCode::OK);
+    assert_eq!(reserve("eight-hold", 4).await.1["reserved"], "50");
+    assert_eq!(correct("seven", 7, 4).await.0, StatusCode::OK);
+    assert_eq!(f.ledger.account(f.treasury).await.unwrap().reserved, "0");
+    assert_eq!(pay("superseded", 4).await.0, StatusCode::CONFLICT);
+    assert_eq!(reserve("seven-hold", 5).await.1["reserved"], "25");
+    assert_eq!(pay("seven-pay", 5).await.1["paid"], "25");
+    assert_eq!(f.balance(f.resident).await, "275");
+    assert_eq!(f.transaction_count().await, 5); // Genesis, provision and three wage payments.
+}
+
+#[tokio::test]
+#[ignore = "requires isolated PostgreSQL; use scripts/check.py"]
+async fn competing_work_reserves_share_one_spendable_balance_and_require_postings() {
+    let f = Fixture::new().await;
+    let operator = key("operator");
+    let app = api::router(f.ledger.clone(), operator.clone());
+    let desk = registrar(&f, "AA").await;
+    assert_eq!(
+        call(
+            &app,
+            &desk,
+            "enroll",
+            Some(json!({"action":"enroll","resident":f.resident,
+        "accepted_rules":"qazna-standing-v1","acceptance_ref":Uuid::new_v4()}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let a = Uuid::new_v4();
+    let b = Uuid::new_v4();
+    for work in [a, b] {
+        assert_eq!(work_confirmation(&app,&operator,&work.to_string(),&json!({"work_ref":work,"resident":f.resident,
+            "period":"2026-12-03","units_per_hour":"100","hours":6,"expected_revision":0,"confirmation_ref":Uuid::new_v4()})).await,StatusCode::OK);
+    }
+    let reserve = |work, id| {
+        work_command(
+            &app,
+            &operator,
+            "/v1/work-reserves",
+            id,
+            json!({"work_ref":work,"revision":1}),
+        )
+    };
+    let (x, y) = tokio::join!(reserve(a, "a"), reserve(b, "b"));
+    let (winner, loser) = match (x.0, y.0) {
+        (StatusCode::OK, StatusCode::CONFLICT) => (a, b),
+        (StatusCode::CONFLICT, StatusCode::OK) => (b, a),
+        statuses => panic!("unexpected competing holds: {statuses:?}"),
+    };
+    let account = f.ledger.account(f.treasury).await.unwrap();
+    assert_eq!(
+        (
+            account.balance.as_str(),
+            account.reserved.as_str(),
+            account.available.as_str()
+        ),
+        ("1000", "600", "400")
+    );
+    // Even a balanced generic transfer cannot serve as the journal for a work payment.
+    let generic = f.ledger.transfer("generic", f.transfer("1")).await.unwrap();
+    let wrong_journal = sqlx::query("INSERT INTO work_payments VALUES ($1,1,$2)")
+        .bind(winner)
+        .bind(generic.transaction_id)
+        .execute(&f.pool)
+        .await
+        .unwrap_err();
+    assert!(
+        wrong_journal
+            .as_database_error()
+            .unwrap()
+            .is_check_violation()
+    );
+    let over_budget = sqlx::query("INSERT INTO work_reserves VALUES ($1,1,$2,600)")
+        .bind(loser)
+        .bind(f.treasury)
+        .execute(&f.pool)
+        .await
+        .unwrap_err();
+    assert!(
+        over_budget
+            .as_database_error()
+            .unwrap()
+            .is_check_violation()
+    );
+    assert_eq!(f.ledger.account(f.treasury).await.unwrap().reserved, "600");
+    assert_eq!(f.balance(f.resident).await, "1");
+
+    // A correction racing settlement has two valid serial outcomes. In either
+    // case the superseded hold disappears and base provision cannot be debited.
+    let correction = json!({"work_ref":winner,"resident":f.resident,"period":"2026-12-03",
+        "units_per_hour":"100","hours":0,"expected_revision":1,"confirmation_ref":Uuid::new_v4()});
+    let (payment, corrected) = tokio::join!(
+        work_command(
+            &app,
+            &operator,
+            "/v1/work-payments",
+            "racing-pay",
+            json!({"work_ref":winner,"revision":1})
+        ),
+        work_confirmation(&app, &operator, "racing-correction", &correction)
+    );
+    assert_eq!(corrected, StatusCode::OK);
+    let paid = match payment.0 {
+        StatusCode::OK => 600,
+        StatusCode::CONFLICT => 0,
+        status => panic!("unexpected concurrent payment response: {status}"),
+    };
+    let position: (i64, i64, i64) =
+        sqlx::query_as("SELECT earned,paid,held FROM resident_work_positions WHERE work_ref=$1")
+            .bind(winner)
+            .fetch_one(&f.pool)
+            .await
+            .unwrap();
+    assert_eq!(position, (0, paid, 0));
+    assert_eq!(f.balance(f.resident).await, (1 + paid).to_string());
+    assert_eq!(f.balance(f.treasury).await, (999 - paid).to_string());
 }

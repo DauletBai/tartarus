@@ -4,6 +4,8 @@ Only called by check.py/recovery_check.py inside their disposable test cluster.
 """
 from contextlib import contextmanager
 import copy
+import hashlib
+from pathlib import Path
 import json
 import os
 import secrets
@@ -15,7 +17,7 @@ from exercise import Client, ROOT, stop, uid
 
 
 @contextmanager
-def server(url):
+def server(url, registrar=None):
     token = secrets.token_hex(32)
     env = dict(os.environ, DATABASE_URL=url, QAZNA_OPERATOR_TOKEN=token)
     for name in ['QAZNA_OBSERVER_TOKEN', 'QAZNA_REVIEW_TOKEN', 'QAZNA_ATTESTORS_JSON']:
@@ -26,7 +28,10 @@ def server(url):
     env['QAZNA_BIND'] = f'127.0.0.1:{port}'
     process = subprocess.Popen([str(ROOT / 'target/debug/qazna'), 'serve'], env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    client = Client(f'http://127.0.0.1:{port}', {'operator': token})
+    tokens = {'operator': token}
+    if registrar is not None:
+        tokens['registrar'] = registrar
+    client = Client(f'http://127.0.0.1:{port}', tokens)
     try:
         deadline = time.monotonic() + 10
         while True:
@@ -41,7 +46,31 @@ def server(url):
         stop(process)
 
 
+def prepare_work_payment(url):
+    # Admit a fictional desk on the source database before taking the backup.
+    registrar = 'qr_' + secrets.token_hex(32)
+    fingerprint = hashlib.sha256(registrar.encode()).hexdigest()
+    pg = Path(os.environ['PG_BIN']) / 'psql' if 'PG_BIN' in os.environ else 'psql'
+    subprocess.run([pg, url, '-X', '-v', 'ON_ERROR_STOP=1', '-c',
+                    f"INSERT INTO membership_registrars VALUES ('AA',decode('{fingerprint}','hex'))"],
+                   check=True, stdout=subprocess.DEVNULL)
+    resident, assignment = uid(), uid()
+    with server(url, registrar) as call:
+        call('/v1/membership', dict(action='enroll', resident=resident, accepted_rules='qazna-standing-v1',
+                                    acceptance_ref=uid()), role='registrar')
+        terms = dict(work_ref=assignment, resident=resident, period='2026-12-03', units_per_hour='25')
+        call('/v1/work-accruals', dict(terms, hours=4, expected_revision=0, confirmation_ref=uid()))
+        first = dict(work_ref=assignment, revision=1)
+        call('/v1/work-reserves', first)
+        receipt = call('/v1/work-payments', first, key='recovery-first-wage')
+        call('/v1/work-accruals', dict(terms, hours=6, expected_revision=1, confirmation_ref=uid()))
+        second = dict(work_ref=assignment, revision=2)
+        assert call('/v1/work-reserves', second)['reserved'] == '50'
+    return dict(resident=resident, first=first, second=second, receipt=receipt)
+
+
 def populate_and_restart(url):
+    wage = prepare_work_payment(url)
     scenario, first, pending = uid(), uid(), uid()
     path = f'/v1/scenarios/dated/{scenario}'
     definition = dict(id=scenario, format_version=1, unit='grain_kg', resources=['store', 'kitchen'],
@@ -106,12 +135,18 @@ def populate_and_restart(url):
         verify_service_incidents(call, incident_reference)
     print('Physical model: full accepted and pending state survives process restart', flush=True)
     print('Dated scenario: 2 process restarts, pending and approved bytes preserved', flush=True)
-    return dict(path=path, saved=saved, pending=next_draft, model=model_reference, coupled=coupled_reference, funding=funding_reference, extended=extended_reference, population=population_reference, profiles=profile_reference, services=service_reference, service_feedback=feedback_reference, joint_feedback=joint_reference, emergency=emergency_reference, incidents=incident_reference)
+    return dict(wage=wage, path=path, saved=saved, pending=next_draft, model=model_reference, coupled=coupled_reference, funding=funding_reference, extended=extended_reference, population=population_reference, profiles=profile_reference, services=service_reference, service_feedback=feedback_reference, joint_feedback=joint_reference, emergency=emergency_reference, incidents=incident_reference)
 
 
 def resume_restored(url, reference):
     path, expected = reference['path'], reference['pending']
     with server(url) as call:
+        wage = reference['wage']
+        assert call('/v1/work-payments', wage['first'], key='recovery-first-wage') == wage['receipt']
+        assert call('/v1/accounts/' + wage['resident'])['balance'] == '100'
+        assert call('/v1/work-payments', wage['second'])['paid'] == '50'
+        assert call('/v1/accounts/' + wage['resident'])['balance'] == '150'
+        print('Restored wage receipt replayed and remaining reserve paid under runtime role', flush=True)
         assert call(path) == reference['saved']
         pending = expected['request']['id']
         assert call(f'/v1/scenario-drafts/{pending}') == expected

@@ -9,3 +9,5 @@ Do not publish active credentials, personal data or exploit details in public is
 Include the commit, environment, a minimal synthetic-data reproduction and the impact on accounting integrity, privacy or availability. There is no established remediation deadline yet. An external pilot requires access controls, protected transport, dependency review and verified backup restoration.
 
 See the [AI threat model](docs/ai-safety.md) for implemented evidence checks, constrained model tests, worker fencing and explicit deployment gaps. AI commentary does not authorize economic actions.
+
+Only the operator can reserve or settle confirmed work. The service derives the resident, amount and treasury account from the recorded assignment. A private statement key grants read access only. A correction below an amount already paid raises a review item on the statement and cannot initiate a debit. See [paying confirmed work](docs/development.md#paying-confirmed-work).

@@ -65,3 +65,4 @@ mod household;
 mod membership;
 
 mod resident_statement;
+mod work_settlement;

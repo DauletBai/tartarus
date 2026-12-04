@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Funded work payments — 4 December 2026
+
+- Reserve existing treasury funds for a confirmed assignment revision and post its unpaid earnings to the resident in one balanced transaction. Daily statements show earned, paid and reserved amounts separately.
+- An hours correction releases a superseded unpaid hold. A downward correction after payment flags the excess for review. Basic provision stays intact.
+
 ## Private daily statements — 4 December 2026
 
 - Add separate resident and expiring representative access to daily statements. Show registered needs, posted allocations, confirmed work earnings and delivery evidence for the selected date.
