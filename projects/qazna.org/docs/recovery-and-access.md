@@ -35,6 +35,8 @@ resident account/organization authorization remain unfinished.
 
 In `serve`, a registrar-issued read key opens one membership record in the browser or API. Each read checks the latest generation for that resident and scope, with expiry checked against the UTC date. Replacing the personal key preserves the resident account. Revoking a representative key leaves personal access intact. If a jurisdiction transfer is pending, the record still shows the origin. [Setup and verification](development.md#portable-resident-standing)
 
+A private daily statement requires its own key. The registrar issues or revokes `personal_statement` and `representative_statement` independently of standing and of each other. A representative’s detailed access always has an expiry. Both personal and delegated reads resolve the resident from the key. The service takes a single read-only snapshot for authorization, needs, allocations, work and receipt evidence. [Daily statement](development.md#private-daily-statement)
+
 ## Database runtime group
 
 Run `fixtures/runtime_permissions.sql` as the migration owner in a dedicated Qazna

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Daily statement · Qazna{% endblock %}
+{% block navigation %}{% include "service-nav.html" %}{% endblock %}
+{% block content %}<main class="sheet"><h1>Daily statement</h1>
+<p>{{ period }} (UTC) · Resident {{ resident }}</p>
+<h2>Assessed needs</h2>
+{% if needs.is_empty() %}<p>No needs recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity) in needs %}<li>{{ category }} · {{ quantity }} {{ unit }}</li>{% endfor %}</ul>{% endif %}
+<h2>Treasury allocations</h2>
+{% if allocations.is_empty() %}<p>No allocations recorded for this date.</p>{% else %}<ul>{% for (category,amount) in allocations %}<li>{{ category }} · {{ amount }} units of measure</li>{% endfor %}</ul>{% endif %}
+<h2>Earned for confirmed work</h2>
+{% if work.is_empty() %}<p>No confirmed hours recorded for this date.</p>{% else %}
+<ul>{% for (id,hours,rate,revision) in work %}<li>{{ hours }} h × {{ rate }} units per hour · Assignment {{ id }} · Revision {{ revision }}</li>{% endfor %}</ul>
+<p>Total earned: <strong>{{ earnings }} units</strong>. Payment is recorded separately.</p>{% endif %}
+<h2>Delivery confirmations</h2>
+<p>Listed on the date both the recipient and custodian confirmed the quantity. A later dispute is shown on the original entry.</p>
+{% if receipts.is_empty() %}<p>No jointly confirmed deliveries recorded for this date.</p>{% else %}<ul>{% for (category,unit,quantity,confirmed) in receipts %}<li>{{ category }} · {{ quantity }} {{ unit }} · {% if confirmed %}Confirmed{% else %}Disputed{% endif %}</li>{% endfor %}</ul>{% endif %}
+<p><a href="/resident/statement">Close statement or choose another date</a></p></main>{% endblock %}

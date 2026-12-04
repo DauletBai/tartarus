@@ -73,12 +73,16 @@ enum Action {
 enum ReadScope {
     Personal,
     Representative,
+    PersonalStatement,
+    RepresentativeStatement,
 }
 impl ReadScope {
     fn label(&self) -> &'static str {
         match self {
             Self::Personal => "personal",
             Self::Representative => "representative",
+            Self::PersonalStatement => "personal_statement",
+            Self::RepresentativeStatement => "representative_statement",
         }
     }
 }
@@ -92,7 +96,7 @@ fn bearer(headers: &HeaderMap) -> Result<&str, LedgerError> {
         .ok_or(LedgerError::AccessDenied)
 }
 
-fn validate_key(value: &str, prefix: &str) -> Result<(), LedgerError> {
+pub(crate) fn validate_key(value: &str, prefix: &str) -> Result<(), LedgerError> {
     if !value.strip_prefix(prefix).is_some_and(valid_hex) {
         return Err(LedgerError::AccessDenied);
     }
@@ -281,8 +285,10 @@ async fn record(
                 || expires_on
                     .as_ref()
                     .is_some_and(|s| !crate::provisioning::valid_period(s))
-                || (matches!(scope, ReadScope::Representative)
-                    && fingerprint.is_some()
+                || (matches!(
+                    scope,
+                    ReadScope::Representative | ReadScope::RepresentativeStatement
+                ) && fingerprint.is_some()
                     && expires_on.is_none())
             {
                 return Err(LedgerError::Invalid("invalid read mandate"));
@@ -366,14 +372,12 @@ pub(crate) async fn read_standing(ledger: &Ledger, key: &str) -> Result<Standing
     validate_key(key, "qp_")?;
     sqlx::query_as(
         "SELECT e.resident,e.rules,r.country AS responsible_country,r.revision,k.scope
-        FROM resident_read_keys k
+        FROM current_resident_read_keys k
         JOIN resident_enrollments e USING(resident)
         JOIN LATERAL (SELECT country,revision FROM resident_responsibility WHERE resident=k.resident
             ORDER BY revision DESC LIMIT 1) r ON true
         WHERE k.credential_hash=sha256(convert_to($1,'UTF8'))
-          AND (k.expires_on IS NULL OR k.expires_on >= (now() AT TIME ZONE 'UTC')::date)
-          AND NOT EXISTS(SELECT 1 FROM resident_read_keys newer WHERE newer.resident=k.resident
-            AND newer.scope=k.scope AND newer.generation>k.generation)",
+          AND k.scope IN ('personal','representative')",
     )
     .bind(key)
     .fetch_optional(&ledger.pool)

@@ -2,7 +2,7 @@
 
 The current development branch is intended for local experiments. Public multi-user operation is not implemented. The operator token grants access to all operator routes; it does not replace authorization for individual residents or accounts.
 
-Registrar-issued personal and representative keys authorize a single membership read through the local portal or API. Replacement, expiry and revocation are checked in PostgreSQL on each request. Keep keys out of URLs and logs. [Resident access scope](docs/recovery-and-access.md#resident-and-representative-access)
+Registrar-issued personal and representative keys have distinct scopes for membership and daily statements. A detailed statement requires a separate key even for a reader who can view membership. Replacement, expiry and revocation are checked in PostgreSQL on each request. Keep keys out of URLs and logs. [Resident access scope](docs/recovery-and-access.md#resident-and-representative-access)
 
 Do not publish active credentials, personal data or exploit details in public issues. Use GitHub's **Report a vulnerability** feature if it is enabled for this repository; otherwise arrange a private channel with the maintainer through their public profile first. Private reporting and a round-the-clock response service are not assumed to exist.
 

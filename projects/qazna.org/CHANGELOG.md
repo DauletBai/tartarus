@@ -1,5 +1,10 @@
 # Qazna changelog
 
+## Private daily statements — 4 December 2026
+
+- Add separate resident and expiring representative access to daily statements. Show registered needs, posted allocations, confirmed work earnings and delivery evidence for the selected date.
+- Record work hours at an agreed rate and preserve revision history. A corrected accrual leaves the resident’s basic provision and cash balance intact.
+
 ## Treasury interfaces and portable standing — 4 December 2026
 
 - Residents and representatives can open their current membership record in the database-backed service. It shows the jurisdiction that has accepted responsibility and the revision of that assignment.

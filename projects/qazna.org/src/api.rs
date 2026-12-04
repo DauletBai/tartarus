@@ -110,6 +110,10 @@ impl AccessTokens {
 pub fn router_with_access(ledger: Ledger, tokens: AccessTokens) -> Router {
     let portal = crate::portal::routes(tokens.observer.clone());
     let private = Router::new()
+        .route(
+            "/v1/work-accruals",
+            post(crate::resident_statement::confirm_hours),
+        )
         .route("/v1/scenarios/coupled", post(create_coupled_scenario))
         .route("/v1/scenarios/coupled/{id}", get(coupled_scenario))
         .route(
@@ -496,6 +500,7 @@ async fn need_attempts(
 impl IntoResponse for LedgerError {
     fn into_response(self) -> Response {
         let (status, code) = match &self {
+            Self::WorkConflict => (StatusCode::CONFLICT, "work_confirmation_conflict"),
             Self::MembershipConflict => (StatusCode::CONFLICT, "membership_conflict"),
             Self::ScenarioNotFound => (StatusCode::NOT_FOUND, "scenario_not_found"),
             Self::ScenarioConflict => (StatusCode::CONFLICT, "scenario_exists"),

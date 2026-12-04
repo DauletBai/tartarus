@@ -63,3 +63,5 @@ pub mod portal;
 mod household;
 
 mod membership;
+
+mod resident_statement;

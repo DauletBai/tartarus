@@ -16,6 +16,8 @@ pub enum LedgerError {
     NotFound,
     #[error("resident record already exists or its revision has changed")]
     MembershipConflict,
+    #[error("work terms, revision or confirmation reference conflict")]
+    WorkConflict,
     #[error("account already exists")]
     AccountConflict,
     #[error("idempotency key belongs to another request")]

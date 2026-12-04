@@ -95,8 +95,11 @@ The [two-family trial](docs/development.md#two-family-statement-trial) opens a p
 | --- | --- | --- |
 | `preview` | Demo administrator code printed at startup | National indicators and fictional resident, household and circulation scenarios |
 | `serve` | **View your membership record**, then the personal or representative key issued by the registrar | One resident’s responsible jurisdiction, assignment revision and accepted rules |
+| `serve` | **View your daily statement**, a date and a separately issued statement key | Assessed needs, posted allocations, confirmed work earnings and jointly acknowledged deliveries for one resident |
 | `serve` with `QAZNA_OBSERVER_TOKEN` | Observer key | An aggregate treasury snapshot |
 | Household trial | Family trial key | That fictional family’s provision and work statement |
+
+A daily statement keeps quantities in their original units. Correcting four work hours to six at 25 units per hour raises earnings from 100 to 150. A separate 100-unit provision allocation stays in place. [Statement setup and example](docs/development.md#private-daily-statement).
 
 The shanyrak and the **Sign in** link open the same page. Its heartbeat follows the system’s reduced-motion setting. Each private service read requires its key again. [Interface scope and next steps](docs/completion-roadmap.md#treasury-interface).
 

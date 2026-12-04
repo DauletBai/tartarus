@@ -57,6 +57,10 @@ pub(crate) fn routes(observer: Option<String>) -> Router<Ledger> {
             "/resident/standing",
             get(|| async { resident_access(StatusCode::OK, "") }).post(standing),
         )
+        .route(
+            "/resident/statement",
+            get(crate::resident_statement::form).post(crate::resident_statement::read),
+        )
         .layer(Extension(ObserverKey(observer)))
         .layer(middleware::from_fn(portal_headers))
 }

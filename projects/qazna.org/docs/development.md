@@ -1244,13 +1244,46 @@ Read the current rules without a credential at `GET /v1/membership/rules`. Send 
 | enroll | Registrar records verified stable resident UUID, published rules version and opaque acceptance reference. | Creates or binds the resident account and records responsibility at revision 1. |
 | request_move | Current registrar records resident, expected_revision, destination and request_ref from the person's authorized request. | Returns movement UUID. Responsibility continues in the origin. |
 | decide_move | Destination records movement, accept and decision_ref. Origin can withdraw with accept=false. | Acceptance appends the next revision. A refusal or withdrawal preserves the existing assignment. Competing moves from an old revision cannot complete. |
-| set_read_key | Current registrar records resident, scope (personal or representative), expected_generation (initially 0), fingerprint (hex), expires_on (UTC date) and authority_ref. | Issues or replaces the key for that scope. A null fingerprint revokes it. An active representative key needs an expiry and verified mandate. |
+| set_read_key | Current registrar records resident, scope (personal, representative, personal_statement or representative_statement), expected_generation (initially 0), fingerprint (hex), expires_on (UTC date) and authority_ref. | Issues or replaces the key for that scope. A null fingerprint revokes it. An active representative key needs an expiry and verified mandate. |
 | GET /v1/membership/me | Holder presents a current personal or representative key. | Reads only their assigned resident's rules, responsible jurisdiction, revision and access scope. |
 
 On a configured `serve` installation choose **Sign in → View your membership record**, or open `/resident/standing`. GET displays the form. POST accepts the read key in a password field and renders the resident identifier, accepted rules, responsible jurisdiction, revision and access scope. It uses the same database lookup as the API, sets no session cookie and sends `Cache-Control: no-store`. The form is available with observer access disabled. An invalid, expired, replaced or revoked key returns 403. A storage failure returns 503. The administrator preview and household trial use their own credentials.
 
 The registering jurisdiction accepts service responsibility. Citizenship and current residence are not enrollment inputs. Availability outside the participating network requires a willing desk and local delivery arrangements.
 
-Keep signed consent, move requests, recovery decisions and guardianship evidence with the responsible desk. The reference records its decision; the software does not authenticate the original document or establish that two different UUIDs represent different people. The trial supports one personal key and one representative at a time. Loss, replacement, delegation and moving do not change entitlements. Personal statement keys cannot authorize commands, read family members' statements, or settle funds.
+Keep signed consent, move requests, recovery decisions and guardianship evidence with the responsible desk. The reference records its decision; the software does not authenticate the original document or establish that two different UUIDs represent different people. Each scope has one active key per resident. Standing and detailed statements require distinct keys. Loss, replacement, delegation and moving do not change entitlements. Personal statement keys cannot authorize commands, read family members' statements, or settle funds.
 
 Two participating desks share a PostgreSQL transaction boundary here. The installation still has one monetary treasury. No country is enrolled by default. Independent ledgers, real civil registration, appeals, accessible consent and cross-border service delivery require a separate implementation. Run the standard check suite to exercise real SQL and HTTP requests, including competing approvals, lost keys, expired mandates and preservation of posted allocations and earnings.
+
+## Private daily statement
+
+Apply migration 0019 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+
+GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All four sections and the authorization check share one read-only database snapshot.
+
+| Section | Date and evidence |
+| --- | --- |
+| Assessed needs | Service date recorded on each need, with its category, physical unit and quantity |
+| Treasury allocations | Allocation period, category and posted amount in accounting units |
+| Confirmed work | Assignment date and the latest accepted hours revision at the agreed rate. A correction also updates a subsequent reading of that historical day. |
+| Delivery confirmations | UTC date of the second matching confirmation from the actual recipient and custodian. Settlement alone supplies no delivery evidence. A later dispute marks the original entry as disputed. |
+
+An empty section means no qualifying record exists. The current needs register covers food, water and energy. A transfer without an assignment reference cannot establish wages.
+
+### Confirming earned work
+
+The operator can record whole confirmed hours for one assignment and date using `POST /v1/work-accruals`, a bearer operator token, `Content-Type: application/json` and an `Idempotency-Key`. The resident must already be enrolled. Example payload:
+
+```json
+{
+  "work_ref": "543a2cfd-8359-4859-8f13-cb1489b48294",
+  "resident": "53ce4ad1-540b-4172-b100-79c46092f444",
+  "period": "2026-12-03",
+  "units_per_hour": "25",
+  "hours": 4,
+  "expected_revision": 0,
+  "confirmation_ref": "6f5c39ac-f524-41f5-821a-88ef00e48b31"
+}
+```
+
+The response includes revision 1 and earned measure `"100"`. A correction carries the same terms, a new confirmation reference and command key, the current revision and the **replacement** hours. Six hours yields 150 at revision 2. Zero hours withdraws the accrual while retaining history. An exact retry returns the recorded result. Competing corrections against the same revision have at most one winner. The service records the operator's confirmation of externally agreed terms. Offer approval, workforce scheduling, funding reservations and payment against the accrual remain separate work.

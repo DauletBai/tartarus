@@ -40,9 +40,18 @@ async fn call(
 
 // Test the same standing credentials through the browser entry, including its privacy headers.
 async fn browser_record(app: &axum::Router, token: &str) -> (StatusCode, String) {
-    let request = Request::post("/resident/standing")
+    browser_form(app, "/resident/standing", token, "").await
+}
+
+async fn browser_form(
+    app: &axum::Router,
+    path: &str,
+    token: &str,
+    fields: &str,
+) -> (StatusCode, String) {
+    let request = Request::post(path)
         .header("content-type", "application/x-www-form-urlencoded")
-        .body(Body::from(format!("key={token}")))
+        .body(Body::from(format!("key={token}{fields}")))
         .unwrap();
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status();
@@ -295,4 +304,247 @@ async fn assisted_access_recovers_and_revokes_without_changing_membership() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(view["revision"], 1);
     assert_eq!(f.balance(resident).await, "0");
+}
+
+async fn work_confirmation(
+    app: &axum::Router,
+    token: &str,
+    id: &str,
+    request: &Value,
+) -> StatusCode {
+    let response = app
+        .clone()
+        .oneshot(
+            Request::post("/v1/work-accruals")
+                .header("authorization", format!("Bearer {token}"))
+                .header("idempotency-key", id)
+                .header("content-type", "application/json")
+                .body(Body::from(request.to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    response.status()
+}
+
+#[tokio::test]
+#[ignore = "requires isolated PostgreSQL; use scripts/check.py"]
+async fn personal_statement_is_scoped_dated_and_corrects_earnings_without_posting() {
+    let f = Fixture::new().await;
+    let operator = key("operator");
+    let app = api::router(f.ledger.clone(), operator.clone());
+    let desk = registrar(&f, "AA").await;
+    let other = Uuid::new_v4();
+    for resident in [f.resident, other] {
+        assert_eq!(
+            call(
+                &app,
+                &desk,
+                &resident.to_string(),
+                Some(json!({"action":"enroll","resident":resident,
+        "accepted_rules":"qazna-standing-v1","acceptance_ref":Uuid::new_v4()}))
+            )
+            .await
+            .0,
+            StatusCode::OK
+        );
+    }
+    let scope_key = |resident, scope: &'static str, date: Option<&'static str>| {
+        let app = &app;
+        let f = &f;
+        let desk = &desk;
+        async move {
+            let token = key("qp_");
+            let hash: String =
+                sqlx::query_scalar("SELECT encode(sha256(convert_to($1,'UTF8')),'hex')")
+                    .bind(&token)
+                    .fetch_one(&f.pool)
+                    .await
+                    .unwrap();
+            let status=call(app,desk,&Uuid::new_v4().to_string(),Some(json!({"action":"set_read_key",
+                "resident":resident,"scope":scope,"expected_generation":0,"fingerprint":hash,"expires_on":date,"authority_ref":Uuid::new_v4()}))).await.0;
+            (status, token)
+        }
+    };
+    let (code, personal) = scope_key(f.resident, "personal_statement", None).await;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(
+        scope_key(f.resident, "representative_statement", None)
+            .await
+            .0,
+        StatusCode::BAD_REQUEST
+    );
+    let (_, delegate) = scope_key(f.resident, "representative_statement", Some("2099-01-01")).await;
+    let (_, standing) = scope_key(f.resident, "representative", Some("2099-01-01")).await;
+    let (_, other_key) = scope_key(other, "personal_statement", None).await;
+    let view = |token| browser_form(&app, "/resident/statement", token, "&period=2026-12-03");
+    assert_eq!(view(&standing).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(
+        browser_record(&app, &delegate).await.0,
+        StatusCode::FORBIDDEN
+    );
+    let unit = Uuid::new_v4();
+    sqlx::query("INSERT INTO provisioning_units VALUES ($1,NULL,'Desk','Food provision','Study')")
+        .bind(unit)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO needs VALUES ($1,$2,$3,'2026-12-03','food','kg',4,'Assessed need')")
+        .bind(Uuid::new_v4())
+        .bind(f.resident)
+        .bind(unit)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    f.ledger
+        .allocate(
+            "base",
+            AllocationRequest {
+                treasury: f.treasury,
+                resident: f.resident,
+                period: "2026-12-03".into(),
+                category: Category::Food,
+                amount: Amount::parse("100").unwrap(),
+                basis: "Full assessed basket".into(),
+            },
+        )
+        .await
+        .unwrap();
+    let initial = json!({"work_ref":Uuid::new_v4(),"resident":f.resident,"period":"2026-12-03",
+        "units_per_hour":"25","hours":4,"expected_revision":0,"confirmation_ref":Uuid::new_v4()});
+    assert_eq!(
+        work_confirmation(&app, &delegate, "forbidden", &initial).await,
+        StatusCode::UNAUTHORIZED
+    );
+    for _ in 0..2 {
+        assert_eq!(
+            work_confirmation(&app, &operator, "work", &initial).await,
+            StatusCode::OK
+        );
+    }
+    let mut edit = initial.clone();
+    edit["expected_revision"] = json!(1);
+    edit["hours"] = json!(6);
+    edit["confirmation_ref"] = json!(Uuid::new_v4());
+    let (a, b) = tokio::join!(
+        work_confirmation(&app, &operator, "fix1", &edit),
+        work_confirmation(&app, &operator, "fix2", &edit)
+    );
+    assert!(matches!(
+        (a, b),
+        (StatusCode::OK, StatusCode::CONFLICT) | (StatusCode::CONFLICT, StatusCode::OK)
+    ));
+    assert_eq!(f.balance(f.resident).await, "100");
+    let mut changed_terms = edit.clone();
+    changed_terms["expected_revision"] = json!(2);
+    changed_terms["units_per_hour"] = json!("26");
+    changed_terms["confirmation_ref"] = json!(Uuid::new_v4());
+    assert_eq!(
+        work_confirmation(&app, &operator, "changed-rate", &changed_terms).await,
+        StatusCode::CONFLICT
+    );
+    let (status, expired) = scope_key(other, "representative_statement", Some("2000-01-01")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(view(&expired).await.0, StatusCode::FORBIDDEN);
+    let (code, page) = view(&personal).await;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(view(&delegate).await.1, page);
+    for expected in [
+        "food · 4 kg",
+        "food · 100 units of measure",
+        "150 units",
+        "Revision 2",
+        "No jointly confirmed deliveries",
+    ] {
+        assert!(page.contains(expected), "{expected}");
+    }
+    let (code, page) = view(&other_key).await;
+    assert_eq!(code, StatusCode::OK);
+    assert!(page.contains("No confirmed hours"));
+    assert!(!page.contains(&f.resident.to_string()));
+    assert!(
+        browser_form(&app, "/resident/statement", &personal, "&period=2026-12-04")
+            .await
+            .1
+            .contains("No allocations recorded")
+    );
+
+    // Two signatures can be on different UTC dates. Later disputes change evidence status.
+    let producer = Uuid::new_v4();
+    sqlx::query("INSERT INTO accounts(id,kind) VALUES ($1,'producer')")
+        .bind(producer)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    let resource = Uuid::new_v4();
+    f.ledger
+        .create_resource(
+            "stock",
+            qazna::provisioning::ResourceRequest {
+                id: resource,
+                producer,
+                category: Category::Food,
+                unit: "kg".into(),
+                quantity: Amount::parse("4").unwrap(),
+                unit_measure: Amount::parse("1").unwrap(),
+                basis: "Recorded stock".into(),
+            },
+        )
+        .await
+        .unwrap();
+    let reservation = f
+        .ledger
+        .reserve(
+            "hold",
+            qazna::provisioning::ReservationRequest {
+                resident: f.resident,
+                resource,
+                quantity: Amount::parse("2").unwrap(),
+                basis: "Delivery".into(),
+            },
+        )
+        .await
+        .unwrap();
+    for (role, account) in [("custodian", producer), ("recipient", f.resident)] {
+        sqlx::query("INSERT INTO evidence_principals VALUES ($1,$2,$3,'desk')")
+            .bind(Uuid::new_v4())
+            .bind(account)
+            .bind(role)
+            .execute(&f.pool)
+            .await
+            .unwrap();
+    }
+    let evidence = |account, decision: &'static str, stamp: &'static str| {
+        sqlx::query("INSERT INTO evidence_statements(id,principal_id,reservation_id,decision,quantity,evidence_sha256,basis,created_at)
+            SELECT $1,id,$2,$3,2,repeat('a',64),'confirmation',$4::text::timestamptz FROM evidence_principals WHERE account_id=$5")
+            .bind(Uuid::new_v4()).bind(reservation.id).bind(decision).bind(stamp).bind(account).execute(&f.pool)
+    };
+    evidence(producer, "confirm", "2026-12-02 23:59Z")
+        .await
+        .unwrap();
+    assert!(
+        view(&personal)
+            .await
+            .1
+            .contains("No jointly confirmed deliveries")
+    );
+    evidence(f.resident, "confirm", "2026-12-03 00:01Z")
+        .await
+        .unwrap();
+    assert!(view(&personal).await.1.contains("food · 2 kg · Confirmed"));
+    assert!(
+        view(&other_key)
+            .await
+            .1
+            .contains("No jointly confirmed deliveries")
+    );
+    evidence(f.resident, "dispute", "2026-12-04 09:00Z")
+        .await
+        .unwrap();
+    assert!(view(&personal).await.1.contains("food · 2 kg · Disputed"));
+    assert_eq!(call(&app,&desk,"revoke-detail",Some(json!({"action":"set_read_key","resident":f.resident,
+        "scope":"representative_statement","expected_generation":1,"fingerprint":null,"authority_ref":Uuid::new_v4()}))).await.0,StatusCode::OK);
+    assert_eq!(view(&delegate).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(view(&personal).await.0, StatusCode::OK);
+    assert_eq!(browser_record(&app, &standing).await.0, StatusCode::OK);
 }
