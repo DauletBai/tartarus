@@ -172,14 +172,21 @@ class SlotForm(HTMLParser):
         super().__init__()
         self.hidden = {}
         self.starts = []
+        self.in_start_select = False
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
         if tag == 'input' and fields.get('type') == 'hidden':
             self.hidden[fields['name']] = fields['value']
-        if tag == 'option':
+        if tag == 'select':
+            self.in_start_select = fields.get('name') == 'start'
+        if tag == 'option' and self.in_start_select:
             self.starts.append(int(fields['value']))
+
+    def handle_endtag(self, tag):
+        if tag == 'select':
+            self.in_start_select = False
 
 
 def planner_trial(client, offer, machine, statement, decision, interactive):
@@ -225,8 +232,8 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
         assert status == expected and credential not in html
         return html
 
-    def pending(credential=key, page=1, expected=200):
-        status, html = form(client,'/operator/calendar/pending',key=credential,page=page)
+    def pending(credential=key, page=1, expected=200, **filters):
+        status, html = form(client,'/operator/calendar/pending',key=credential,page=page,**filters)
         assert status == expected and credential not in html
         return html
 
@@ -267,7 +274,38 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
     assert call('/v1/accounts/' + TREASURY) == balance
     status, html = form(client,'/resident/statement',key=statement,period=target)
     assert status == 200 and target+' · 15:00–21:00 UTC' in html and proposal['reason'] in html
+    # The existing 08:00–15:00 outage touches the proposed start but does not overlap it.
+    assert 'Equipment outage' not in pending()
+    filtered = dict(outages_only='true')
+    assert 'Confirm withdrawal' not in pending(**filtered)
+    assert 'value="true" selected' in pending(**filtered)
+    original_report = '/v1/equipment-outages/' + uid()
+    call(original_report,dict(action='report',equipment_ref=machine,period=day,
+                              start_hour=9,end_hour=10,reason='Original bench inspection'))
+    assert offer['description'] in pending(**filtered)
+    unrelated_report = '/v1/equipment-outages/' + uid()
+    call(unrelated_report,dict(action='report',equipment_ref=alternate,period=target,
+                               start_hour=16,end_hour=17,reason='Other bench inspection'))
+    first_report = outage(15,17)
+    second_report = outage(16,18)
+    original_card, proposed_card = pending().split('<h3>Proposed shift</h3>')
+    assert '09:00–10:00 UTC · Original bench inspection' in original_card
+    assert 'Scheduled inspection' not in original_card and 'Original bench inspection' not in proposed_card
+    assert all(span in proposed_card for span in ('15:00–17:00 UTC · Scheduled inspection',
+                                                  '16:00–18:00 UTC · Scheduled inspection'))
+    assert 'Other bench inspection' not in proposed_card
+    call(first_report,dict(action='restore',reason='First inspection completed'))
+    remaining = pending()
+    assert '15:00–17:00 UTC · Scheduled inspection' not in remaining
+    assert '16:00–18:00 UTC · Scheduled inspection' in remaining
+    call(original_report,dict(action='restore',reason='Original inspection completed'))
+    assert offer['description'] in pending(**filtered)
+    for route in (second_report,unrelated_report):
+        call(route,dict(action='restore',reason='Inspection completed'))
+    assert 'No pending changes with equipment outages on this page' in pending(**filtered)
+    assert offer['description'] not in pending(credential=client.tokens['observer'],expected=403,**filtered)
     listed = pending()
+    assert 'Equipment outage' not in listed
     assert all(part in listed for part in (offer['description'],day+' · 08:00–14:00 UTC',
                                           target+' · 15:00–21:00 UTC',proposal['reason']))
     assert listed.count('Confirm withdrawal') == 1 and 'Confirm withdrawal' not in pending(page=2)
@@ -325,7 +363,27 @@ def planner_trial(client, offer, machine, statement, decision, interactive):
     assert form(client,'/resident/work-offers/decision',key=decision,work_ref=solo['work_ref'],
                 generation=1,decision='decline')[0] == 200
     assert solo_options('').starts == alone.starts
-    print('PASS: calendar slot selection, stale availability, consent and single funded payment.')
+    # Fill one page with unaffected proposals before the single affected proposal.
+    for index in range(25):
+        period = (date.fromisoformat(target) + timedelta(days=index + 1)).isoformat()
+        window = dict(period=period,start_hour=8,end_hour=11)
+        call('/v1/work-capacity-days',dict(window,kind='specialist',resource_ref=offer['resident'],label='Technician'))
+        schedule = dict(start_hour=8)
+        if index == 24:
+            call('/v1/work-capacity-days',dict(window,kind='equipment',resource_ref=machine,label='Inspection bench'))
+            schedule['equipment_ref'] = machine
+        work = uid()
+        call('/v1/work-offers',dict(offer,period=period,work_ref=work,max_hours=1,units_per_hour='1',schedule=schedule))
+        assert form(client,'/resident/work-offers/decision',work_ref=work,key=decision,decision='accept')[0] == 200
+        call(f'/v1/work-offers/{work}/shift-changes',dict(action='propose',expected_generation=0,
+             equipment_ref=schedule.get('equipment_ref'),start_hour=9,reason='Start an hour later'))
+    call('/v1/equipment-outages/' + uid(),dict(action='report',equipment_ref=machine,period=period,
+         start_hour=9,end_hour=10,reason='Final date inspection'))
+    assert work not in pending() and work in pending(page=2)
+    affected = pending(**filtered)
+    assert work in affected and affected.count('Confirm withdrawal') == 1
+    assert 'More proposals follow' not in affected and 'Confirm withdrawal' not in pending(page=2,**filtered)
+    print('PASS: calendar slot selection, outage filtering before pagination, consent and single funded payment.')
 
 
 def run(url, interactive, reschedule=False, next_day=False, plan_shift=False):

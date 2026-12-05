@@ -2,12 +2,19 @@
 {% block content %}
 <main class="home">
 <div class="instrument">
-<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+<svg class="trace" viewBox="0 -15 1000 130" preserveAspectRatio="none" aria-hidden="true">
   <defs>
-    <path id="heartbeat-line" vector-effect="non-scaling-stroke" d="M0 55H210l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h415l10 -7 10 7h20l11 -23 11 50 12 -38 10 11h207"/>
-    <clipPath id="pulse-window"><rect class="sweep" x="0" y="0" width="72" height="100"/></clipPath>
+    <path id="heartbeat-line" vector-effect="non-scaling-stroke" d="M0 55H208c3 0 8 -14 12 -14s7 14 12 14h16c5 0 9 -46 13 -46s7 100 11 100 8 -76 12 -76 7 22 12 22H707c3 0 8 -14 12 -14s7 14 12 14h16c5 0 9 -46 13 -46s7 100 11 100 8 -76 12 -76 7 22 12 22H1000"/>
+    <linearGradient id="pulse-fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".5" stop-color="white"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="pulse-window" maskUnits="userSpaceOnUse" x="0" y="-15" width="1000" height="130">
+      <rect class="sweep" x="-72" y="-15" width="144" height="130" fill="url(#pulse-fade)"/>
+    </mask>
   </defs>
-  <use class="trace-pulse" href="#heartbeat-line" clip-path="url(#pulse-window)"/>
+  <use class="trace-pulse" href="#heartbeat-line" mask="url(#pulse-window)"/>
 </svg>
 <a class="emblem" href="/sign-in" aria-label="Sign in to Qazna"><img class="flow" src="/brand/qazna.svg" alt=""><img class="still" src="/brand/favicon.svg" alt=""></a>
 </div>

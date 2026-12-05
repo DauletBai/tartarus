@@ -11,7 +11,12 @@ use crate::{
     work_offers::{ShiftChange, record_shift_change},
 };
 use askama::Template;
-use axum::{Extension, Form, extract::State, http::StatusCode, response::Response};
+use axum::{
+    Extension, Form,
+    extract::{Query, State},
+    http::StatusCode,
+    response::Response,
+};
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -32,6 +37,8 @@ struct Pending {
     proposed_end: i32,
     proposed_equipment: String,
     reason: String,
+    agreed_outages: Vec<String>,
+    proposed_outages: Vec<String>,
 }
 
 impl Pending {
@@ -48,6 +55,7 @@ impl Pending {
 struct Queue {
     demo: bool,
     number: u32,
+    outages_only: bool,
     rows: Option<Vec<Pending>>,
     more: bool,
 }
@@ -58,13 +66,20 @@ pub(super) async fn entry() -> Response {
         Queue {
             demo: false,
             number: 1,
+            outages_only: false,
             rows: None,
             more: false,
         },
     )
 }
 
-pub(super) async fn preview() -> Response {
+#[derive(Deserialize)]
+pub(super) struct PreviewFilter {
+    #[serde(default)]
+    outages_only: bool,
+}
+
+pub(super) async fn preview(Query(filter): Query<PreviewFilter>) -> Response {
     let sample = Pending {
         work_ref: Uuid::from_u128(3),
         generation: 1,
@@ -79,13 +94,20 @@ pub(super) async fn preview() -> Response {
         proposed_end: 14,
         proposed_equipment: "Mobile pump test bench".into(),
         reason: "Move inspection to the following day".into(),
+        agreed_outages: vec![],
+        proposed_outages: vec!["12:00–15:00 UTC · Pressure gauge inspection".into()],
     };
+    let mut rows = vec![sample];
+    if filter.outages_only {
+        rows.retain(|row| !row.agreed_outages.is_empty() || !row.proposed_outages.is_empty());
+    }
     page(
         StatusCode::OK,
         Queue {
             demo: true,
             number: 1,
-            rows: Some(vec![sample]),
+            outages_only: filter.outages_only,
+            rows: Some(rows),
             more: false,
         },
     )
@@ -95,6 +117,8 @@ pub(super) async fn preview() -> Response {
 pub(super) struct Request {
     key: String,
     page: u32,
+    #[serde(default)]
+    outages_only: bool,
 }
 
 pub(super) async fn read(
@@ -112,20 +136,12 @@ pub(super) async fn read(
             "Page numbers start at one.",
         );
     }
-    let rows = sqlx::query_as::<_, Pending>(
-        "SELECT p.work_ref,p.generation,o.description,r.label AS specialist,
-                s.period::text AS agreed_day,s.start_hour AS agreed_start,s.end_hour AS agreed_end,
-                coalesce(s.equipment_label,s.equipment_ref::text,'No equipment') AS agreed_equipment,
-                p.period::text AS proposed_day,p.start_hour AS proposed_start,p.end_hour AS proposed_end,
-                coalesce(p.equipment_label,p.equipment_ref::text,'No equipment') AS proposed_equipment,p.reason
-         FROM pending_shift_changes p JOIN scheduled_work s USING(work_ref) JOIN work_offers o USING(work_ref)
-         JOIN work_capacity_days r ON r.kind='specialist' AND r.resource_ref=p.resident AND r.period=p.period
-         ORDER BY p.period,p.start_hour,p.work_ref LIMIT $1 OFFSET $2",
-    )
+    let rows = sqlx::query_as::<_, Pending>(include_str!("pending_shifts.sql"))
         .bind(PAGE_SIZE as i64 + 1)
-    .bind(i64::from(f.page - 1) * PAGE_SIZE as i64)
-    .fetch_all(&ledger.pool)
-    .await;
+        .bind(i64::from(f.page - 1) * PAGE_SIZE as i64)
+        .bind(f.outages_only)
+        .fetch_all(&ledger.pool)
+        .await;
     match rows {
         Ok(mut rows) => {
             let more = rows.len() > PAGE_SIZE;
@@ -135,6 +151,7 @@ pub(super) async fn read(
                 Queue {
                     demo: false,
                     number: f.page,
+                    outages_only: f.outages_only,
                     rows: Some(rows),
                     more,
                 },
