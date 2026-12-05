@@ -1,5 +1,9 @@
 # Completion roadmap and feasibility boundaries
 
+### Continuous provision and accountable execution
+
+Implemented the [dated replay](development.md#lifetime-provision-and-public-office) for registration, birth, the last living day, selection of an executor and expiry after monthly or quarterly review. It calculates entitlements and role status. Next connect verified life events to a durable, correctable register and an idempotent daily provisioning run. Reconcile each day's eligible people and fulfilled needs against an independent register; recover missed days after restart and resolve physical shortfalls without cancelling outstanding entitlements. Verify backups through restoration. For live public mandates, establish eligibility and published qualification criteria, verifiable ballots, independent assessment, review of disputes, succession and enforceable service permissions. Keep identifiable pregnancy and family data private.
+
 ### Kazakhstan's strategic decision
 
 The first question for Kazakhstan is whether shifting part of its additional productive capacity towards food improves the lives of households while preserving water, soil and the activities displaced by that choice. Chapter 26 of the [book](https://dauletbai.github.io/tartarus/) sets out the author's case. The October 2026 [presidential address](https://akorda.kz/ru/poslanie-prezidenta-kasym-zhomarta-tokaeva-narodu-kazahstana-aktualnye-zadachi-kazahstana-v-novom-istoricheskom-cikle-2894356) already prioritises incomes and agriculture. The comparison concerns how those objectives are pursued and assessed.

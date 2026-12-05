@@ -1,0 +1,18 @@
+{
+  "residents": [
+    {"person":"Parent","start":"existing_resident","registered_on":"2026-01-01","needs":[{"from":"2026-01-01","daily_units":"120"}]},
+    {"person":"Child","start":"pregnancy_registration","registered_on":"2026-05-10","birth":"2027-01-01","needs":[{"from":"2026-05-10","daily_units":"30"},{"from":"2027-01-01","daily_units":"80"}]},
+    {"person":"Coordinator","start":"existing_resident","registered_on":"2026-01-01","needs":[{"from":"2026-01-01","daily_units":"100"}]},
+    {"person":"Retired resident","start":"existing_resident","registered_on":"2026-01-01","last_day":"2027-02-02","needs":[{"from":"2026-01-01","daily_units":"140"}]}
+  ],
+  "contest": {
+    "role":"Community services coordinator",
+    "starts_on":"2026-12-01",
+    "interval":"month",
+    "eligible_voters":["Parent","Coordinator","Retired resident"],
+    "qualified_candidates":["Parent","Coordinator"],
+    "ballots":[{"voter":"Parent","candidate":"Coordinator"},{"voter":"Coordinator","candidate":"Parent"},{"voter":"Retired resident","candidate":"Coordinator"}],
+    "target":10,
+    "reviews":[{"on":"2027-01-01","completed":10},{"on":"2027-02-01","completed":8}]
+  }
+}

@@ -31,6 +31,14 @@ Additional earned measure is *Wᵢₜ = Σⱼ hᵢⱼₜ rⱼ*, where *h* is con
 
 The [two-family trial](development.md#two-family-statement-trial) uses the lower median of example hourly offers for comparable work in the same region, period, occupation and grade. This is one reproducible choice for a prototype. The observations needed to price real work, treatment of thin markets and review of discriminatory differences remain research questions.
 
+### Lifetime provision and public office
+
+The guarantee starts when a pregnancy is registered. Prenatal needs are provided through the pregnant parent. At birth the child's existing record continues under the same identity, with the needs appropriate to that day. Each person's full entitlement runs through their last living day, inclusive. A resident entering later can start with an existing-resident record. A missed delivery remains an outstanding service obligation. No executive appointment, competition result, job or performance review is a condition for entitlement.
+
+Residents establish the duties of an executive role, select a qualified candidate in open competition and review performance at monthly or quarterly intervals. The coordinator executes the community's decisions. The same principle applies to a production team, school, health service or public administration. Removing a coordinator ends the mandate. The coordinator retains full provision and compensation already earned. A vacancy calls for a new competition and continuity of the service.
+
+The [Rust study](../src/community.rs) evaluates these two rules independently for a given day. The [published example](../fixtures/community-mandate.json) uses a majority of the eligible roster, two qualified candidates, one ballot per voter and a target of ten scheduled service checks per month. These rules illustrate one community decision. Ties and abstentions that leave no majority keep the role vacant. A missed target ends the appointment at the review boundary; absent evidence lets authority expire and records the missing review separately. No runner-up inherits the post automatically. Genuine performance assessment needs sector-specific criteria, evidence, provision for external failures and public review of disputed results.
+
 ### Equal standing and continuity (qazna-standing-v1)
 
 Qazna welcomes each person who accepts its common rules, irrespective of religion, skin colour, language, citizenship, or place of residence. Children and people who need assistance can participate through an authorized representative. Acceptance concerns the common rules of participation. Everyone has the same standing to receive full needs-based support for daily living, health, education, culture and creative development. Each person chooses their path and retains earned compensation for confirmed work.

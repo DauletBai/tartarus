@@ -10,6 +10,8 @@ The [world food calculation](world-food.md) reads frozen releases by statistical
 
 The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles the operator's cumulative reports in whole kilograms. Linked receipts stay on their dates while the remaining volume moves between the earliest and latest possible day. The model calculates daily order service when opening stock, dated orders and linked receipts cover its programme window. It runs offline.
 
+The read-only community study computes dated entitlements from a life record and its schedule of assessed needs. A separate function evaluates the mandate using a roster, ballots and dated review evidence. A disputed or invalid ballot cannot suppress an otherwise valid entitlement. The public portal uses a bundled fictional fixture. Neither the role holder nor the example has a credential to post to the ledger. The existing operator settlement API remains a technical prototype and still requires operator actions.
+
 ## Technology boundaries
 
 | Component | Technology | Status |
