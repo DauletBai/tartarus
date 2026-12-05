@@ -44,6 +44,7 @@ struct LifeRecord {
     person: String,
     start: Start,
     registered_on: String,
+    mother: Option<String>,
     birth: Option<String>,
     last_day: Option<String>,
     needs: Vec<NeedsFrom>,
@@ -52,6 +53,7 @@ struct LifeRecord {
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Entitlement<'a> {
     pub person: &'a str,
+    pub payee: Option<&'a str>,
     pub phase: &'static str,
     pub daily_units: Amount,
 }
@@ -90,6 +92,11 @@ impl LifeRecord {
             matches!(self.start, Start::PregnancyRegistration) && birth.is_none_or(|b| date < b);
         Ok(due.map(|daily_units| Entitlement {
             person: &self.person,
+            payee: if prenatal {
+                self.mother.as_deref()
+            } else {
+                Some(&self.person)
+            },
             daily_units,
             phase: if prenatal {
                 "Prenatal provision"
@@ -235,6 +242,7 @@ pub struct CommunityStudy {
 
 #[derive(Debug, Serialize, PartialEq)]
 pub struct DayReport<'a> {
+    pub by_payee: BTreeMap<&'a str, i64>,
     pub entitlements: Vec<Entitlement<'a>>,
     pub mandate: std::result::Result<Mandate<'a>, &'static str>,
 }
@@ -283,7 +291,25 @@ impl CommunityStudy {
                 entitlements.push(due);
             }
         }
+        let active: BTreeSet<_> = entitlements
+            .iter()
+            .filter(|r| r.phase == "Resident provision")
+            .map(|r| r.person)
+            .collect();
+        let mut by_payee = BTreeMap::<&str, i64>::new();
+        for row in &entitlements {
+            if let Some(payee) = row.payee {
+                if !active.contains(payee) {
+                    return Err("payee needs an active resident record");
+                }
+                let total = by_payee.entry(payee).or_default();
+                *total = total
+                    .checked_add(row.daily_units.units())
+                    .ok_or("payee total overflow")?;
+            }
+        }
         Ok(DayReport {
+            by_payee,
             entitlements,
             mandate: self.review(date),
         })
@@ -325,6 +351,32 @@ mod tests {
         assert_eq!(due(&s, "2027-02-02", "Retired resident"), Some(140));
         assert_eq!(due(&s, "2027-02-03", "Retired resident"), None);
         assert_eq!(study().on("2027-01-01").unwrap(), at_birth);
+    }
+    #[test]
+    fn prenatal_funding_adds_to_the_mothers_own_account_until_birth() {
+        let s = study();
+        for (date, total) in [
+            ("2026-05-09", 120),
+            ("2026-05-10", 150),
+            ("2026-12-31", 150),
+        ] {
+            let report = s.on(date).unwrap();
+            assert_eq!(report.by_payee["Mother"], total);
+            assert!(!report.by_payee.contains_key("Child"));
+        }
+        let report = s.on("2027-01-01").unwrap();
+        assert_eq!(report.by_payee["Mother"], 120);
+        assert_eq!(report.by_payee["Child"], 80);
+        let mut legacy = study();
+        legacy.residents[1].mother = None;
+        let pending = legacy.on("2026-05-10").unwrap();
+        assert_eq!(pending.by_payee["Mother"], 120);
+        assert!(
+            pending
+                .entitlements
+                .iter()
+                .any(|row| row.payee.is_none() && row.daily_units.units() == 30)
+        );
     }
     #[test]
     fn office_can_expire_without_affecting_anyones_provision() {

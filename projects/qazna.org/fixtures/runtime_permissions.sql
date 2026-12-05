@@ -21,3 +21,5 @@ REVOKE INSERT, UPDATE ON evidence_principal_revocations, evidence_enforcement FR
 -- No ownership, DELETE, TRUNCATE, trigger modification or schema creation granted.
 -- Only the installation administrator admits jurisdictions and provisions registrar keys.
 REVOKE INSERT, UPDATE ON membership_registrars FROM qazna_runtime;
+-- Only the private registrar/settlement installation handles pregnancy records.
+REVOKE ALL ON prenatal_registrations, prenatal_closures, prenatal_payments FROM qazna_runtime;

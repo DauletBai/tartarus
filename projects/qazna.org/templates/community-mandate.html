@@ -5,10 +5,12 @@
 <h1>Lifetime provision and public office</h1>
 <p>The community chose a coordinator for its services. Follow the same family through pregnancy, birth and a change of coordinator.</p>
 <form method="get"><label>Statement date <input type="date" name="date" required value="{{ date }}"></label> <button type="submit" class="secondary">View day</button></form>
-<p><a href="?date=2026-12-31">Before birth</a> · <a href="?date=2027-01-01">Birth and first review</a> · <a href="?date=2027-02-01">Mandate ends</a></p>
+<p><a href="?date=2026-05-10">Pregnancy registration</a> · <a href="?date=2026-12-31">Before birth</a> · <a href="?date=2027-01-01">Birth and first review</a> · <a href="?date=2027-02-01">Mandate ends</a></p>
 <h2>Full daily entitlement</h2>
-<table><thead><tr><th scope="col">Person</th><th scope="col">Provision</th><th scope="col">Measure due</th></tr></thead>
-<tbody>{% for row in report.entitlements %}<tr><th scope="row">{{ row.person }}</th><td>{{ row.phase }}</td><td>{{ row.daily_units.units() }}</td></tr>{% endfor %}</tbody></table>
+<table><thead><tr><th scope="col">Person</th><th scope="col">Provision</th><th scope="col">Measure due</th><th scope="col">Recipient</th></tr></thead>
+<tbody>{% for row in report.entitlements %}<tr><th scope="row">{{ row.person }}</th><td>{{ row.phase }}</td><td>{{ row.daily_units.units() }}</td><td>{% if let Some(payee) = row.payee %}{{ payee }}{% else %}Account link pending{% endif %}</td></tr>{% endfor %}</tbody></table>
+<h2>Daily total due by recipient</h2>
+<dl>{% for (name, units) in report.by_payee %}<dt>{{ name }}</dt><dd>{{ units }} units</dd>{% endfor %}</dl>
 <p>The prenatal row covers additional needs through the pregnant parent. At birth the same record continues with the child's daily needs. Amounts show entitlement for this day.</p>
 <h2>Community decision</h2>
 {% match report.mandate %}{% when Ok with (m) %}

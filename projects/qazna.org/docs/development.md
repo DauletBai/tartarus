@@ -37,6 +37,23 @@ cargo test --locked --lib community
 
 The command accepts an optional second argument with the path to a modified copy of `fixtures/community-mandate.json`. To test a different community decision, change the ballots or the review outcomes and compare all personal entitlements on the same date. Monthly and quarterly windows begin on the first calendar day of the chosen start month. Results use integer daily measures. Public examples contain fictional people only.
 
+## Maternal funding
+
+The public statement at `/community-mandate?date=2026-05-10` shows the mother’s own needs and the developing child's additional needs on separate rows and sums both for her account. On the birth date the study switches to the child's resident entitlement. Older scenario files without a maternal link show “Account link pending” and retain the entitlement for review.
+
+For the persistent workflow use the Rust CLI with a migrated local demonstration database and its existing funded treasury. The following identifiers assume the bundled `fixtures/demo.sql` opening accounts. Send verified events on standard input. Use a stable episode identifier for each registered pregnancy. The assessed daily supplement is additional to the mother's own provision and earned pay.
+
+```sh
+cargo run --locked -- migrate
+printf '%s\n' '{"action":"register","episode":"10000000-0000-4000-8000-000000000001","mother":"00000000-0000-0000-0000-000000000003","registered_on":"2024-02-28","daily_units":"30"}' | cargo run --locked -- prenatal
+printf '%s\n' '{"action":"close","episode":"10000000-0000-4000-8000-000000000001","first_day_outside":"2024-03-02"}' | cargo run --locked -- prenatal
+printf '%s\n' '{"action":"settle_all","through":"2024-03-02"}' | cargo run --locked -- prenatal
+```
+
+Registration posts the first day's supplement immediately if existing treasury funds cover it. In this example the catch-up command adds 60 for 29 February and 1 March. The mother's account receives 90 in three daily transfers. Run the same command again to verify zero new postings. A scheduler can invoke `{"action":"settle_all"}` daily using the database's current UTC day. Each CLI invocation opens a fresh process. Concurrent invocations and recovery after a missed run use the same durable receipt per episode and day. Unfunded dates stay due and are retried. The local deployment configures the scheduler and monitors its output.
+
+Report birth or another end of prenatal coverage using the first effective day outside the interval. A late closure reports the number of already posted days requiring reconciliation and preserves past payments. The register accepts one assessed amount per episode. Authenticated registration feeds, revised needs during pregnancy, adjudicated corrections and the child's postnatal settlement require further implementation. Production records belong in a restricted service; the public preview displays only its bundled fixture.
+
 ## Manual startup
 
 Create a separate `qazna_demo` database and configure its connection URL. Migrations are a separate command; the server does not automatically migrate on every start.
@@ -1268,7 +1285,7 @@ Two participating desks share a PostgreSQL transaction boundary here. The instal
 
 ## Private daily statement
 
-Apply migrations through 0025 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
+Apply migrations through 0026 with `cargo run --locked -- migrate`, then reapply `fixtures/runtime_permissions.sql` as the migration owner if the service uses the restricted runtime role. Start `serve` and choose **Sign in → View your daily statement**. Use the existing registrar workflow above to issue a fresh `qp_` key under `personal_statement` or `representative_statement`. Record the representative's verified mandate reference and UTC expiry. To revoke it, submit `set_read_key` for that exact scope with its current generation, a null fingerprint and a fresh decision reference. Standing keys retain their original scope.
 
 GET `/resident/statement` opens the form. POST to that path with form fields `period=YYYY-MM-DD` and `key` to read one resident and day. The service derives the resident from the key. The browser receives a no-store response. All sections and the authorization check share one read-only database snapshot.
 
