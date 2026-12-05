@@ -1,14 +1,10 @@
-WITH queue AS (
-    SELECT p.* FROM pending_shift_changes p
-    ORDER BY p.period,p.start_hour,p.work_ref LIMIT $1 OFFSET $2
-)
 SELECT p.work_ref,p.generation,o.description,r.label AS specialist,
        s.period::text AS agreed_day,s.start_hour AS agreed_start,s.end_hour AS agreed_end,
        coalesce(s.equipment_label,s.equipment_ref::text,'No equipment') AS agreed_equipment,
        p.period::text AS proposed_day,p.start_hour AS proposed_start,p.end_hour AS proposed_end,
        coalesce(p.equipment_label,p.equipment_ref::text,'No equipment') AS proposed_equipment,
        p.reason, outages.agreed_outages, outages.proposed_outages
-FROM queue p JOIN scheduled_work s USING(work_ref) JOIN work_offers o USING(work_ref)
+FROM pending_shift_changes p JOIN scheduled_work s USING(work_ref) JOIN work_offers o USING(work_ref)
 JOIN work_capacity_days r ON r.kind='specialist' AND r.resource_ref=p.resident AND r.period=p.period
 CROSS JOIN LATERAL (
     SELECT coalesce(array_agg(report ORDER BY start_hour,outage_ref) FILTER (WHERE agreed),'{}') AS agreed_outages,
@@ -22,4 +18,5 @@ CROSS JOIN LATERAL (
                                      AND x.start_hour<slot.ends AND slot.starts<x.end_hour
     ) reports
 ) outages
-ORDER BY p.period,p.start_hour,p.work_ref
+WHERE NOT $3::boolean OR cardinality(outages.agreed_outages)>0 OR cardinality(outages.proposed_outages)>0
+ORDER BY p.period,p.start_hour,p.work_ref LIMIT $1 OFFSET $2

@@ -4,12 +4,17 @@
 <main class="desk daily-desk">
 <h1>Pending shift changes</h1>
 <p>All dates · ordered by proposed start time (UTC)</p>
-{% if !demo %}<form class="calendar-filter" method="post" action="/operator/calendar/pending" autocomplete="off">
+<form class="calendar-filter" method="{% if demo %}get{% else %}post{% endif %}" action="{% if demo %}/demo/calendar/pending{% else %}/operator/calendar/pending{% endif %}" autocomplete="off">
+<label>Show <select name="outages_only">
+<option value="false"{% if !outages_only %} selected{% endif %}>All pending changes</option>
+<option value="true"{% if outages_only %} selected{% endif %}>Shifts with equipment outages</option>
+</select></label>
+{% if !demo %}
 <label>Page <input type="number" name="page" min="1" value="{{ number }}" required></label>
 <label>Operator key <input type="password" name="key" required autocomplete="off"></label>
-<button class="primary">Show pending changes</button></form>{% endif %}
+{% endif %}<button class="primary">Show pending changes</button></form>
 {% if let Some(items) = rows %}
-{% if items.is_empty() %}<p>No pending changes on this page.</p>{% endif %}
+{% if items.is_empty() %}<p>{% if outages_only %}No pending changes with equipment outages on this page.{% else %}No pending changes on this page.{% endif %}</p>{% endif %}
 {% for item in items %}<article class="panel">
 <h2>{{ item.description }}</h2><p>{{ item.specialist }} · Proposal {{ item.generation }}</p>
 <div class="desk-grid">
