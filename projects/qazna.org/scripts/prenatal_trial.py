@@ -1,0 +1,74 @@
+"""Verify durable maternal credits with independent CLI processes on a disposable ledger."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import subprocess
+from urllib.parse import urlencode
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_prenatal(pg, sock):
+    name = "qazna_prenatal_demo"
+    conn = ["-h", str(sock), "-U", "qazna"]
+    subprocess.run([pg("createdb"), *conn, name], check=True)
+    env = dict(os.environ, DATABASE_URL=f"postgresql://qazna@localhost/{name}?" + urlencode({"host": str(sock)}))
+    binary = str(ROOT / "target/debug/qazna")
+    subprocess.run([binary, "migrate"], env=env, check=True)
+    psql = [pg("psql"), *conn, "-d", name, "-XAtq", "-v", "ON_ERROR_STOP=1"]
+    subprocess.run([*psql, "-f", str(ROOT / "fixtures/demo.sql")], check=True)
+
+    def sql(query):
+        return subprocess.check_output(psql, input=query, text=True).strip()
+
+    def run(action, ok=True):
+        result = subprocess.run([binary, "prenatal"], env=env, input=json.dumps(action),
+                                text=True, capture_output=True, timeout=20)
+        if ok:
+            assert result.returncode == 0, result.stderr
+            return json.loads(result.stdout)
+        assert result.returncode != 0
+
+    mother = "00000000-0000-0000-0000-000000000003"
+    reg = dict(action="register", episode=str(uuid4()), mother=mother,
+               registered_on="2024-02-28", daily_units="30")
+    def balance():
+        return int(sql(f"SELECT balance FROM account_totals WHERE id='{mother}'"))
+
+    assert run(reg)["posted_days"] == 1 and balance() == 30
+    assert run(reg)["posted_days"] == 0
+    run(dict(reg, daily_units="31"), False)
+    run(dict(reg, episode=str(uuid4())), False)
+    assert run(dict(action="settle_all", through="2024-02-27"))["posted_days"] == 0
+    catch_up = dict(action="settle_all", through="2024-03-01")
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(run, [catch_up, catch_up]))
+    assert sum(r["posted_days"] for r in results) == 2 and balance() == 90
+    assert sql("SELECT string_agg(due_on::text,',' ORDER BY due_on) FROM prenatal_payments") == "2024-02-28,2024-02-29,2024-03-01"
+    close = dict(action="close", episode=reg["episode"], first_day_outside="2024-03-02")
+    assert run(close)["posted_days_requiring_reconciliation"] == 0
+    assert run(close)["closed"]
+    assert run(dict(catch_up, through="2024-04-01"))["posted_days"] == 0
+    assert balance() == 90
+    run(dict(close, first_day_outside="2024-03-01"), False)
+    reg2 = dict(reg, episode=str(uuid4()), registered_on="2025-01-01", daily_units="500")
+    assert run(reg2)["posted_days"] == 1
+    short = run(dict(action="settle", episode=reg2["episode"], through="2025-01-02"))
+    assert short["first_unfunded_day"] == "2025-01-02" and balance() == 590
+    # Existing units circulate back to the treasury. A fresh process resumes on the unpaid day.
+    transfer = uuid4()
+    sql(f"""BEGIN;
+        INSERT INTO journal_transactions(id,idempotency_key,kind,request) VALUES ('{transfer}','trial-circulation','transfer','{{}}');
+        INSERT INTO postings SELECT '{transfer}',id,120 FROM accounts WHERE kind='treasury'
+          UNION ALL SELECT '{transfer}'::uuid,'{mother}'::uuid,-120;
+        COMMIT;""")
+    assert run(dict(action="settle", episode=reg2["episode"], through="2025-01-02"))["posted_days"] == 1
+    assert balance() == 970
+    # A delayed closure flags an already settled day and preserves its postings.
+    assert run(dict(close, episode=reg2["episode"], first_day_outside="2025-01-02"))["posted_days_requiring_reconciliation"] == 1
+    assert run(dict(catch_up, through="2025-01-03"))["posted_days"] == 0
+    assert sql("SELECT sum(balance) FROM account_totals") == "0"
+    assert sql("SELECT balance FROM account_totals WHERE kind='issuer'") == "-1000"
+    print("Prenatal registration, leap-day catch-up, concurrent replay, closure and conservation verified.")

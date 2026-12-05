@@ -10,6 +10,10 @@ The [world food calculation](world-food.md) reads frozen releases by statistical
 
 The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles the operator's cumulative reports in whole kilograms. Linked receipts stay on their dates while the remaining volume moves between the earliest and latest possible day. The model calculates daily order service when opening stock, dated orders and linked receipts cover its programme window. It runs offline.
 
+The read-only community study computes dated entitlements from a life record and its schedule of assessed needs. A separate function evaluates the mandate using a roster, ballots and dated review evidence. A disputed or invalid ballot cannot suppress an otherwise valid entitlement. The public portal uses a bundled fictional fixture. Neither the role holder nor the example has a credential to post to the ledger. The existing operator settlement API remains a technical prototype and still requires operator actions.
+
+Migration 0026 connects the mother's resident account to a private pregnancy episode. A trusted local command records registration before attempting the first credit. An append-only closure sets the first day outside prenatal funding. Ordinary double-entry transfers and their dated receipts commit together under a per-episode lock. Recovery derives the next unpaid day from the contiguous committed prefix. The common journal holds the ordinary transfer payload. The public portal reads fictional examples only. See [maternal funding](development.md#maternal-funding).
+
 ## Technology boundaries
 
 | Component | Technology | Status |
