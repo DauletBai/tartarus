@@ -5,6 +5,9 @@
   </picture>
 </p>
 <h1 align="center">Qazna</h1>
+
+**[Start here: Declaration of Equal Measure (in Russian)](../../book/declaration/README.md)** — human rights, the common treasury and the principle that tenge measures the value of goods and services and cannot itself be traded.
+
 <p align="center"><strong>Human needs · Shared capabilities · Continuous circulation</strong></p>
 <p align="center">
   <a href="Cargo.toml"><img src="assets/brand/badges/version.svg" alt="Crate version 0.11.0"></a>

@@ -3,6 +3,9 @@
     <img src="https://media.githubusercontent.com/media/DauletBai/tartarus/main/assets/brand/tartarus-cover-web.jpg" width="100%" alt="ТАРТАР и Я — от древних слоёв и письменности к современной сети обеспечения. Художественная обложка архива Tartarus.">
   </a>
 </p>
+
+**[Начните с «Декларации равной меры»](book/declaration/README.md)** — о правах человека, общей казне и тенге как единице измерения стоимости товаров и услуг.
+
 <p align="center">
   <a href="https://dauletbai.github.io/tartarus/"><img src="assets/brand/badges/book.svg" alt="Книга: рабочая редакция"></a>
   <a href="research/sumerian_cuneiform/README.md"><img src="assets/brand/badges/research.svg" alt="Research: open archive"></a>
