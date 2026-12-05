@@ -4,7 +4,7 @@
   </a>
 </p>
 
-**[Начните с «Декларации равной меры»](book/declaration/README.md)** — о правах человека, общей казне и тенге как единице измерения стоимости товаров и услуг.
+**[Начните с «Декларации равной меры» (русский)](book/declaration/README.md) · [Declaration of Equal Measure (English)](book/declaration/declaration-en.md)** — о правах человека, общей казне и тенге как единице измерения стоимости товаров и услуг.
 
 <p align="center">
   <a href="https://dauletbai.github.io/tartarus/"><img src="assets/brand/badges/book.svg" alt="Книга: рабочая редакция"></a>
