@@ -19,6 +19,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "serve"
             | "preview"
             | "household-trial"
+            | "prenatal"
             | "migrate"
             | "coordinate"
             | "coordinate-once"
@@ -26,7 +27,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             | "revoke-principal"
     ) {
         return Err(
-            "usage: qazna [serve|preview|household-trial|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
+            "usage: qazna [serve|preview|household-trial|prenatal|migrate|coordinate|coordinate-once|enforce-evidence|revoke-principal]".into(),
         );
     }
     if command == "preview" {
@@ -79,6 +80,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let ledger = Ledger::new(pool.clone());
     ledger.ready().await?;
+    if command == "prenatal" {
+        let action = serde_json::from_reader(std::io::stdin().lock())?;
+        println!("{}", ledger.prenatal(action).await?);
+        pool.close().await;
+        return Ok(());
+    }
     if command == "revoke-principal" {
         let principal = std::env::var("QAZNA_REVOKE_PRINCIPAL")?.parse()?;
         let basis = std::env::var("QAZNA_REVOCATION_BASIS")?;

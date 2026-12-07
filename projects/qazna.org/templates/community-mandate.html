@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Lifetime provision and public office · Qazna{% endblock %}
+{% block content %}
+<main class="sheet statement">
+<h1>Lifetime provision and public office</h1>
+<p>The community chose a coordinator for its services. Follow the same family through pregnancy, birth and a change of coordinator.</p>
+<form method="get"><label>Statement date <input type="date" name="date" required value="{{ date }}"></label> <button type="submit" class="secondary">View day</button></form>
+<p><a href="?date=2026-05-10">Pregnancy registration</a> · <a href="?date=2026-12-31">Before birth</a> · <a href="?date=2027-01-01">Birth and first review</a> · <a href="?date=2027-02-01">Mandate ends</a> · <a href="?date=2045-01-01">Child reaches majority</a></p>
+<h2>Full daily entitlement</h2>
+<table><thead><tr><th scope="col">Person</th><th scope="col">Provision</th><th scope="col">Measure due</th><th scope="col">Recipient</th></tr></thead>
+<tbody>{% for row in report.entitlements %}<tr><th scope="row">{{ row.person }}</th><td>{{ row.phase }}</td><td>{{ row.daily_units.units() }}</td><td>{% if let Some(payee) = row.payee %}{{ payee }}{% else %}Account link pending{% endif %}</td></tr>{% endfor %}</tbody></table>
+<h2>Daily total due by recipient</h2>
+<dl>{% for (name, units) in report.by_payee %}<dt>{{ name }}</dt><dd>{{ units }} units</dd>{% endfor %}</dl>
+<p>The prenatal row covers additional needs through the pregnant parent. From birth the mother receives the child's own provision and is responsible for using it for that child. On the date of majority the person begins receiving it directly. Amounts show entitlement for this day.</p>
+<h2>Community decision</h2>
+{% match report.mandate %}{% when Ok with (m) %}
+<p>{{ m.role }} · {{ m.status }}. {% if let Some(holder) = m.holder %}Held by {{ holder }}.{% endif %}</p>
+{% when Err with (reason) %}<p>Mandate unavailable. {{ reason }}</p>{% endmatch %}
+<p>The published target in this example is ten scheduled service checks per month. Two of three voters selected the coordinator. The December review recorded ten checks and the January review recorded eight. The appointment ends on 1 February. Personal provision continues for the coordinator and every other resident.</p>
+<p><a href="/resident-example">Explore provision and earned pay</a></p>
+</main>
+{% endblock %}

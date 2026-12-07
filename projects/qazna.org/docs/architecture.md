@@ -10,6 +10,16 @@ The [world food calculation](world-food.md) reads frozen releases by statistical
 
 The [Kazaly flour study](world-food.md#what-reached-kazaly-district) reconciles the operator's cumulative reports in whole kilograms. Linked receipts stay on their dates while the remaining volume moves between the earliest and latest possible day. The model calculates daily order service when opening stock, dated orders and linked receipts cover its programme window. It runs offline.
 
+The read-only community study computes dated entitlements from a life record and its schedule of assessed needs. A separate function evaluates the mandate using a roster, ballots and dated review evidence. A disputed or invalid ballot cannot suppress an otherwise valid entitlement. The public portal uses a bundled fictional fixture. Neither the role holder nor the example has a credential to post to the ledger. The existing operator settlement API remains a technical prototype and still requires operator actions.
+
+Migration 0026 connects the mother's resident account to a private pregnancy episode. A trusted local command records registration before attempting the first credit. An append-only closure sets the first day outside prenatal funding. Ordinary double-entry transfers and their dated receipts commit together under a per-episode lock. Recovery derives the next unpaid day from the contiguous committed prefix. The common journal holds the ordinary transfer payload. The public portal reads fictional examples only. See [maternal funding](development.md#maternal-funding).
+
+Migration 0027 ties a dedicated child account to the birth event and the effective prenatal closure. A single transaction records both rights at the boundary. Settlement uses the existing treasury transfer with a separate dated receipt for each child. The birth command and daily batch use the same settlement code. The last living day remains payable. The private registry records assessed financial needs only. Physical delivery and a guardian’s authority to use the account require separate evidence.
+
+Migration 0028 records a verified majority date. For every payable day before that date, the payee is the mother already linked to the pregnancy. Starting on the majority date the payee is the person. The child remains the beneficiary throughout. The restricted statement joins each child's receipt to its actual credit. The database checks the applicable recipient before accepting a new receipt, including during catch-up. Existing 0027 records require a verified date before settlement resumes.
+
+Migration 0029 preserves birth amounts and adds immutable dated assessments with a basis reference. Assessment and settlement serialize on the same birth record. The database selects the assessment in force on each unpaid day. With no revision, prior records continue using their original rate. The private statement exposes the effective date and supporting reference. See [child provision](child-provision.md) for the scope of the physical reference catalogue and local valuation.
+
 ## Technology boundaries
 
 | Component | Technology | Status |

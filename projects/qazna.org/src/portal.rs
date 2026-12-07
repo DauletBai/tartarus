@@ -124,6 +124,7 @@ fn public_routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/", get(|| async { page(StatusCode::OK, Home) }))
         .route("/study", get(study))
         .route("/resident-example", get(resident_example))
+        .route("/community-mandate", get(community_mandate))
         .route(
             "/portal.css",
             get(|| async {
@@ -464,4 +465,29 @@ async fn resident_example(
             amounts: &selected.rows[profile],
         },
     )
+}
+
+#[derive(Deserialize)]
+struct CommunityQuery {
+    date: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "community-mandate.html")]
+struct CommunityPage<'a> {
+    date: &'a str,
+    report: crate::community::DayReport<'a>,
+}
+
+async fn community_mandate(Query(query): Query<CommunityQuery>) -> Response {
+    static STUDY: OnceLock<crate::community::CommunityStudy> = OnceLock::new();
+    let study = STUDY.get_or_init(|| {
+        serde_json::from_str(crate::community::EXAMPLE)
+            .expect("community fixture must match its schema")
+    });
+    let date = query.date.as_deref().unwrap_or("2027-02-01");
+    match study.on(date) {
+        Ok(report) => page(StatusCode::OK, CommunityPage { date, report }),
+        Err(reason) => (StatusCode::BAD_REQUEST, reason).into_response(),
+    }
 }

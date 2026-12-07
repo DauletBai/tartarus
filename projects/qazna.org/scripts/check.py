@@ -14,6 +14,7 @@ import tempfile
 from urllib.parse import urlencode
 from smoke import check_restart
 from household_trial import check_households
+from prenatal_trial import check_prenatal
 from exercise import run_exercise
 from evidence_exercise import run_evidence_exercise
 from meal_visuals import verify as verify_meal_visuals
@@ -43,6 +44,7 @@ def main():
     run(["cargo", "test", "--locked", "--test", "dated"])
     run(["cargo", "test", "--locked", "--test", "population"])
     run(["cargo", "test", "--locked", "--test", "need_profiles"])
+    run(["cargo", "test", "--locked", "--example", "child_reference"])
     run(["cargo", "test", "--locked", "--test", "services"])
     run(["cargo", "test", "--locked", "--example", "no_ai_study"])
     run(["cargo", "test", "--locked", "--example", "coupled_study"])
@@ -142,6 +144,7 @@ def main():
             run([pg("psql"), "-h", str(sock), "-U", "qazna", "-d", "qazna_demo", "-v", "ON_ERROR_STOP=1", "-f", "fixtures/demo.sql"], stdout=subprocess.DEVNULL)
             check_restart(ROOT, env["DATABASE_URL"])
             check_households(pg, sock)
+            check_prenatal(pg, sock)
             run([pg("createdb"), "-h", str(sock), "-U", "qazna", "evidence_demo"])
             evidence_url = "postgresql://qazna@localhost/evidence_demo?" + urlencode({"host": str(sock)})
             run([str(ROOT / "target/debug/qazna"), "migrate"], env=dict(env, DATABASE_URL=evidence_url))
