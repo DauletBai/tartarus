@@ -18,6 +18,16 @@ pub enum PrenatalAction {
         registered_on: String,
         daily_units: Amount,
     },
+    Birth {
+        episode: Uuid,
+        child: Uuid,
+        born_on: String,
+        daily_units: Amount,
+    },
+    ChildLastDay {
+        child: Uuid,
+        last_day: String,
+    },
     Close {
         episode: Uuid,
         first_day_outside: String,
@@ -93,7 +103,83 @@ impl Ledger {
                 }
                 // The right survives a funding interruption on the day of registration.
                 tx.commit().await?;
-                return Ok(json!(self.settle_prenatal(episode, &registered_on).await?));
+                return Ok(json!(
+                    self.settle_daily(Recipient::Pregnancy(episode), &registered_on)
+                        .await?
+                ));
+            }
+            PrenatalAction::Birth {
+                episode,
+                child,
+                born_on,
+                daily_units,
+            } => {
+                check(&born_on)?;
+                let start: String = sqlx::query_scalar("SELECT to_char(registered_on,'YYYY-MM-DD') FROM prenatal_registrations WHERE episode=$1 FOR UPDATE")
+                    .bind(episode).fetch_optional(&mut *tx).await?.ok_or(LedgerError::NotFound)?;
+                if born_on < start {
+                    return Err(LedgerError::Invalid(
+                        "birth precedes pregnancy registration",
+                    ));
+                }
+                // Closing the pregnancy and opening the child's right is one durable event.
+                sqlx::query("INSERT INTO prenatal_closures VALUES ($1,$2::text::date) ON CONFLICT(episode) DO NOTHING")
+                    .bind(episode).bind(&born_on).execute(&mut *tx).await?;
+                let same: bool = sqlx::query_scalar("SELECT first_day_outside=$2::text::date FROM prenatal_closures WHERE episode=$1")
+                    .bind(episode).bind(&born_on).fetch_one(&mut *tx).await?;
+                if !same {
+                    return Err(LedgerError::IdempotencyConflict);
+                }
+                let created = sqlx::query("INSERT INTO accounts(id, kind) VALUES ($1,'resident') ON CONFLICT(id) DO NOTHING")
+                    .bind(child).execute(&mut *tx).await?.rows_affected();
+                if created == 1 {
+                    sqlx::query("INSERT INTO birth_provisions(child,episode,born_on,daily_units) VALUES ($1,$2,$3::text::date,$4)")
+                        .bind(child).bind(episode).bind(&born_on).bind(daily_units.units()).execute(&mut *tx).await?;
+                } else {
+                    let matches: bool = sqlx::query_scalar("SELECT EXISTS(SELECT FROM birth_provisions WHERE child=$1 AND episode=$2 AND born_on=$3::text::date AND daily_units=$4)")
+                        .bind(child).bind(episode).bind(&born_on).bind(daily_units.units()).fetch_one(&mut *tx).await?;
+                    if !matches {
+                        return Err(LedgerError::IdempotencyConflict);
+                    }
+                }
+                let overlap: i64 = sqlx::query_scalar("SELECT count(*) FROM prenatal_payments WHERE episode=$1 AND due_on >= $2::text::date")
+                    .bind(episode).bind(&born_on).fetch_one(&mut *tx).await?;
+                tx.commit().await?;
+                let settlement = self.settle_daily(Recipient::Child(child), &born_on).await?;
+                return Ok(
+                    json!({"child":child,"settlement":settlement,"prenatal_days_requiring_reconciliation":overlap}),
+                );
+            }
+            PrenatalAction::ChildLastDay { child, last_day } => {
+                check(&last_day)?;
+                let start: String = sqlx::query_scalar("SELECT to_char(born_on,'YYYY-MM-DD') FROM birth_provisions WHERE child=$1 FOR UPDATE")
+                    .bind(child).fetch_optional(&mut *tx).await?.ok_or(LedgerError::NotFound)?;
+                if last_day < start {
+                    return Err(LedgerError::Invalid("last living day precedes birth"));
+                }
+                sqlx::query("INSERT INTO child_last_days VALUES ($1,$2::text::date) ON CONFLICT(child) DO NOTHING")
+                    .bind(child).bind(&last_day).execute(&mut *tx).await?;
+                let matches: bool = sqlx::query_scalar(
+                    "SELECT last_day=$2::text::date FROM child_last_days WHERE child=$1",
+                )
+                .bind(child)
+                .bind(&last_day)
+                .fetch_one(&mut *tx)
+                .await?;
+                if !matches {
+                    return Err(LedgerError::IdempotencyConflict);
+                }
+                let overlap: i64 = sqlx::query_scalar(
+                    "SELECT count(*) FROM child_payments WHERE child=$1 AND due_on>$2::text::date",
+                )
+                .bind(child)
+                .bind(&last_day)
+                .fetch_one(&mut *tx)
+                .await?;
+                tx.commit().await?;
+                return Ok(
+                    json!({"last_day":last_day,"posted_days_requiring_reconciliation":overlap}),
+                );
             }
             PrenatalAction::Close {
                 episode,
@@ -129,16 +215,26 @@ impl Ledger {
                         <= least($1::text::date, coalesce(c.first_day_outside-1,$1::text::date))
                      ORDER BY r.registered_on,r.episode")
                     .bind(&through).fetch_all(&mut *tx).await?;
+                let children: Vec<Uuid> = sqlx::query_scalar("SELECT child FROM child_provision_due WHERE next_day <= $1::text::date AND (last_day IS NULL OR next_day <= last_day) ORDER BY next_day,child")
+                    .bind(&through).fetch_all(&mut *tx).await?;
                 tx.commit().await?;
                 let mut posted = 0u64;
                 let mut pending = 0usize;
                 for episode in cases {
-                    let result = self.settle_prenatal(episode, &through).await?;
+                    let result = self
+                        .settle_daily(Recipient::Pregnancy(episode), &through)
+                        .await?;
                     posted += result.posted_days;
                     pending += usize::from(result.first_unfunded_day.is_some());
                 }
+                let mut pending_children = 0usize;
+                for child in children {
+                    let result = self.settle_daily(Recipient::Child(child), &through).await?;
+                    posted += result.posted_days;
+                    pending_children += usize::from(result.first_unfunded_day.is_some());
+                }
                 return Ok(
-                    json!({"posted_days":posted,"through":through,"unfunded_episodes":pending}),
+                    json!({"posted_days":posted,"through":through,"unfunded_episodes":pending,"unfunded_children":pending_children}),
                 );
             }
             PrenatalAction::Settle { episode, through } => {
@@ -147,26 +243,58 @@ impl Ledger {
             }
         };
         tx.commit().await?;
-        Ok(json!(self.settle_prenatal(episode, &through).await?))
+        Ok(json!(
+            self.settle_daily(Recipient::Pregnancy(episode), &through)
+                .await?
+        ))
     }
 
-    async fn settle_prenatal(
+    async fn settle_daily(
         &self,
-        episode: Uuid,
+        recipient: Recipient,
         through: &str,
     ) -> Result<Settlement, LedgerError> {
         let mut posted = 0u64;
         loop {
             let mut tx = self.pool.begin().await?;
-            let row = sqlx::query("SELECT mother, daily_units FROM prenatal_registrations WHERE episode=$1 FOR UPDATE")
+            let (payee, units, next, receipt_sql, subject) = match recipient {
+                Recipient::Pregnancy(episode) => {
+                    let row = sqlx::query("SELECT mother, daily_units FROM prenatal_registrations WHERE episode=$1 FOR UPDATE")
                 .bind(episode).fetch_optional(&mut *tx).await?.ok_or(LedgerError::NotFound)?;
-            // Each committed prefix is contiguous. A failed day has no receipt and is retried first.
-            let next: Option<String> = sqlx::query_scalar(
+                    // Each committed prefix is contiguous. A failed day has no receipt and is retried first.
+                    let next: Option<String> = sqlx::query_scalar(
                 "SELECT to_char(d,'YYYY-MM-DD') FROM prenatal_registrations r
                  LEFT JOIN prenatal_closures c USING(episode)
                  CROSS JOIN LATERAL (SELECT coalesce((SELECT max(due_on)+1 FROM prenatal_payments WHERE episode=r.episode),r.registered_on) AS d) n
                  WHERE r.episode=$1 AND d <= $2::text::date AND (c.first_day_outside IS NULL OR d < c.first_day_outside)")
                 .bind(episode).bind(through).fetch_optional(&mut *tx).await?;
+                    (
+                        row.get::<Uuid, _>("mother"),
+                        row.get::<i64, _>("daily_units"),
+                        next,
+                        "INSERT INTO prenatal_payments(episode,due_on,transaction_id) VALUES ($1,$2::text::date,$3)",
+                        episode,
+                    )
+                }
+                Recipient::Child(child) => {
+                    let units: i64 = sqlx::query_scalar(
+                        "SELECT daily_units FROM birth_provisions WHERE child=$1 FOR UPDATE",
+                    )
+                    .bind(child)
+                    .fetch_optional(&mut *tx)
+                    .await?
+                    .ok_or(LedgerError::NotFound)?;
+                    let next = sqlx::query_scalar("SELECT to_char(next_day,'YYYY-MM-DD') FROM child_provision_due WHERE child=$1 AND next_day <= $2::text::date AND (last_day IS NULL OR next_day<=last_day)")
+                        .bind(child).bind(through).fetch_optional(&mut *tx).await?;
+                    (
+                        child,
+                        units,
+                        next,
+                        "INSERT INTO child_payments(child,due_on,transaction_id) VALUES ($1,$2::text::date,$3)",
+                        child,
+                    )
+                }
+            };
             let Some(date) = next else {
                 tx.commit().await?;
                 return Ok(Settlement {
@@ -178,11 +306,10 @@ impl Ledger {
             let treasury = sqlx::query_scalar("SELECT id FROM accounts WHERE kind='treasury'")
                 .fetch_one(&mut *tx)
                 .await?;
-            let amount = Amount::parse(&row.get::<i64, _>("daily_units").to_string())
-                .map_err(LedgerError::Invalid)?;
+            let amount = Amount::parse(&units.to_string()).map_err(LedgerError::Invalid)?;
             let transfer = Transfer {
                 from: treasury,
-                to: row.get("mother"),
+                to: payee,
                 amount,
             };
             let id = Uuid::new_v4();
@@ -207,10 +334,20 @@ impl Ledger {
                 }
                 result => result?,
             }
-            sqlx::query("INSERT INTO prenatal_payments(episode,due_on,transaction_id) VALUES ($1,$2::text::date,$3)")
-                .bind(episode).bind(&date).bind(id).execute(&mut *tx).await?;
+            sqlx::query(receipt_sql)
+                .bind(subject)
+                .bind(&date)
+                .bind(id)
+                .execute(&mut *tx)
+                .await?;
             tx.commit().await?;
             posted += 1;
         }
     }
+}
+
+#[derive(Clone, Copy)]
+enum Recipient {
+    Pregnancy(Uuid),
+    Child(Uuid),
 }

@@ -14,6 +14,8 @@ The read-only community study computes dated entitlements from a life record and
 
 Migration 0026 connects the mother's resident account to a private pregnancy episode. A trusted local command records registration before attempting the first credit. An append-only closure sets the first day outside prenatal funding. Ordinary double-entry transfers and their dated receipts commit together under a per-episode lock. Recovery derives the next unpaid day from the contiguous committed prefix. The common journal holds the ordinary transfer payload. The public portal reads fictional examples only. See [maternal funding](development.md#maternal-funding).
 
+Migration 0027 ties a dedicated child account to the birth event and the effective prenatal closure. A single transaction records both rights at the boundary. Settlement uses the existing treasury transfer with a separate dated receipt for each child. The birth command and daily batch use the same settlement code. The last living day remains payable. The private registry records assessed financial needs only. Physical delivery and a guardian’s authority to use the account require separate evidence.
+
 ## Technology boundaries
 
 | Component | Technology | Status |
