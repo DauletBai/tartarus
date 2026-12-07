@@ -25,6 +25,12 @@ pub enum PrenatalAction {
         majority_on: String,
         daily_units: Amount,
     },
+    AssessChild {
+        child: Uuid,
+        effective_on: String,
+        daily_units: Amount,
+        basis_ref: String,
+    },
     ChildLastDay {
         child: Uuid,
         last_day: String,
@@ -171,6 +177,44 @@ impl Ledger {
                     json!({"child":child,"settlement":settlement,"prenatal_days_requiring_reconciliation":overlap,"child_days_requiring_recipient_review":previous_recipient_days}),
                 );
             }
+            PrenatalAction::AssessChild {
+                child,
+                effective_on,
+                daily_units,
+                basis_ref,
+            } => {
+                if !valid_period(&effective_on)
+                    || basis_ref.is_empty()
+                    || basis_ref.len() > 128
+                    || basis_ref.trim() != basis_ref
+                    || basis_ref.chars().any(char::is_control)
+                {
+                    return Err(LedgerError::Invalid(
+                        "valid effective date and versioned assessment reference required",
+                    ));
+                }
+                sqlx::query("SELECT child FROM birth_provisions WHERE child=$1 FOR UPDATE")
+                    .bind(child)
+                    .fetch_optional(&mut *tx)
+                    .await?
+                    .ok_or(LedgerError::NotFound)?;
+                let existing = sqlx::query("SELECT daily_units,basis_ref FROM child_assessments WHERE child=$1 AND effective_on=$2::text::date")
+                    .bind(child).bind(&effective_on).fetch_optional(&mut *tx).await?;
+                if let Some(row) = existing {
+                    if row.get::<i64, _>("daily_units") != daily_units.units()
+                        || row.get::<String, _>("basis_ref") != basis_ref
+                    {
+                        return Err(LedgerError::IdempotencyConflict);
+                    }
+                } else {
+                    sqlx::query("INSERT INTO child_assessments(child,effective_on,daily_units,basis_ref) VALUES ($1,$2::text::date,$3,$4)")
+                        .bind(child).bind(&effective_on).bind(daily_units.units()).bind(&basis_ref).execute(&mut *tx).await?;
+                }
+                tx.commit().await?;
+                return Ok(
+                    json!({"child":child,"effective_on":effective_on,"daily_units":daily_units,"basis_ref":basis_ref}),
+                );
+            }
             PrenatalAction::ChildLastDay { child, last_day } => {
                 check(&last_day)?;
                 let start: String = sqlx::query_scalar("SELECT to_char(born_on,'YYYY-MM-DD') FROM birth_provisions WHERE child=$1 FOR UPDATE")
@@ -300,21 +344,19 @@ impl Ledger {
                     )
                 }
                 Recipient::Child(child) => {
-                    let units: i64 = sqlx::query_scalar(
-                        "SELECT daily_units FROM birth_provisions WHERE child=$1 FOR UPDATE",
-                    )
-                    .bind(child)
-                    .fetch_optional(&mut *tx)
-                    .await?
-                    .ok_or(LedgerError::NotFound)?;
-                    let route = sqlx::query("SELECT payee,
+                    sqlx::query("SELECT child FROM birth_provisions WHERE child=$1 FOR UPDATE")
+                        .bind(child)
+                        .fetch_optional(&mut *tx)
+                        .await?
+                        .ok_or(LedgerError::NotFound)?;
+                    let route = sqlx::query("SELECT payee, daily_units,
                         CASE WHEN next_day <= $2::text::date AND (last_day IS NULL OR next_day<=last_day)
                              THEN to_char(next_day,'YYYY-MM-DD') END AS due
                         FROM child_next_recipient WHERE child=$1")
                         .bind(child).bind(through).fetch_one(&mut *tx).await?;
                     (
                         route.get("payee"),
-                        units,
+                        route.get("daily_units"),
                         route.get("due"),
                         "INSERT INTO child_payments(child,due_on,transaction_id) VALUES ($1,$2::text::date,$3)",
                         child,

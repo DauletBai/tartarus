@@ -70,7 +70,14 @@ ORDER BY due_on;
 
 After upgrading from migration 0027, replay existing birth events with verified majority dates. The batch counts outstanding cases without a date in `missing_majority_dates`. This preserves unpaid days. Historical receipts keep their actual recipient. The replay reports earlier payments to a different recipient in `child_days_requiring_recipient_review`. Operational reconciliation, alternative care arrangements and evidence of purchases are separate tasks.
 
-The prototype uses one assessed amount per birth record. The next steps are dated assessments, authenticated civil events (including births without a prenatal record and deliveries spanning different dates), guardian access, reconciliation of late events and an independent daily coverage check. A production deployment must configure and monitor the daily settlement job.
+The birth amount applies until a dated reassessment takes effect. Record the approved local daily amount and its versioned basis for an unpaid day after birth. Future revisions can be scheduled. Replaying the identical assessment is safe after payment. A conflicting revision for the same date, or a change covering a settled day, requires separate correction. Read `assessment_from`, `basis_ref` and `assessed_units` in `child_payment_statement`; an empty reference identifies the original birth record.
+
+```sh
+printf '%s\n' '{"action":"assess_child","child":"20000000-0000-4000-8000-000000000001","effective_on":"2030-03-02","daily_units":"90","basis_ref":"local-basket-example-v2"}' | cargo run --locked -- prenatal
+cargo run --locked --example child_reference -- 72
+```
+
+The second command prints physical planning references at six years of age. The example treasury amount of 90 is independent of those reference quantities. See [age bands, service schedules and local valuation](child-provision.md). Next integrate authenticated civil events (including births without a prenatal record and deliveries spanning different dates), guardian access, reconciliation of late events and an independent daily coverage check. A production deployment must configure and monitor the daily settlement job.
 
 ## Manual startup
 

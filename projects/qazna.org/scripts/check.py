@@ -44,6 +44,7 @@ def main():
     run(["cargo", "test", "--locked", "--test", "dated"])
     run(["cargo", "test", "--locked", "--test", "population"])
     run(["cargo", "test", "--locked", "--test", "need_profiles"])
+    run(["cargo", "test", "--locked", "--example", "child_reference"])
     run(["cargo", "test", "--locked", "--test", "services"])
     run(["cargo", "test", "--locked", "--example", "no_ai_study"])
     run(["cargo", "test", "--locked", "--example", "coupled_study"])

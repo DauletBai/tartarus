@@ -18,6 +18,8 @@ Migration 0027 ties a dedicated child account to the birth event and the effecti
 
 Migration 0028 records a verified majority date. For every payable day before that date, the payee is the mother already linked to the pregnancy. Starting on the majority date the payee is the person. The child remains the beneficiary throughout. The restricted statement joins each child's receipt to its actual credit. The database checks the applicable recipient before accepting a new receipt, including during catch-up. Existing 0027 records require a verified date before settlement resumes.
 
+Migration 0029 preserves birth amounts and adds immutable dated assessments with a basis reference. Assessment and settlement serialize on the same birth record. The database selects the assessment in force on each unpaid day. With no revision, prior records continue using their original rate. The private statement exposes the effective date and supporting reference. See [child provision](child-provision.md) for the scope of the physical reference catalogue and local valuation.
+
 ## Technology boundaries
 
 | Component | Technology | Status |

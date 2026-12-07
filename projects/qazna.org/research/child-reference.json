@@ -1,0 +1,66 @@
+{
+  "version": "2026-12-07",
+  "scope": "Selected under-18 population planning references. Ages are completed calendar months; upper bounds are exclusive. Missing rows are unspecified. Regional sources are alternatives subject to national adoption. Values do not determine clinical prescriptions or money.",
+  "sources": {
+    "who-feeding": {
+      "title": "WHO infant and young child feeding",
+      "scope": "global",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding"
+    },
+    "who-carb-2023": {
+      "title": "WHO carbohydrate guideline, 2023",
+      "scope": "global",
+      "url": "https://www.who.int/news/item/17-07-2023-who-updates-guidelines-on-fats-and-carbohydrates"
+    },
+    "efsa-drv": {
+      "title": "EFSA dietary reference values, summary tables",
+      "scope": "European Union",
+      "url": "https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf"
+    },
+    "dri-calcium": {
+      "title": "NIH ODS, calcium, table 1 (DRI)",
+      "scope": "United States and Canada",
+      "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+    },
+    "dri-iron": {
+      "title": "NIH ODS, iron, table 1 (DRI)",
+      "scope": "United States and Canada",
+      "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+    },
+    "dri-d": {
+      "title": "NIH ODS, vitamin D (DRI)",
+      "scope": "United States and Canada",
+      "url": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"
+    },
+    "who-activity": {
+      "title": "WHO physical activity and sedentary behaviour, 2020",
+      "scope": "global",
+      "url": "https://www.who.int/publications/i/item/9789240015128"
+    }
+  },
+  "rules": [
+    {"metric": "vegetables_and_fruit", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 24, "until_month": 72, "value": 250},
+    {"metric": "vegetables_and_fruit", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 72, "until_month": 120, "value": 350},
+    {"metric": "vegetables_and_fruit", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 120, "until_month": 216, "value": 400},
+    {"metric": "naturally_occurring_fibre", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 24, "until_month": 72, "value": 15},
+    {"metric": "naturally_occurring_fibre", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 72, "until_month": 120, "value": 21},
+    {"metric": "naturally_occurring_fibre", "unit": "g/day", "source": "who-carb-2023", "interpretation": "suggested minimum", "from_month": 120, "until_month": 216, "value": 25},
+    {"metric": "complementary_meals", "unit": "meals/day", "source": "who-feeding", "interpretation": "frequency alongside milk feeding", "from_month": 6, "until_month": 9, "value": [2, 3]},
+    {"metric": "complementary_meals", "unit": "meals/day", "source": "who-feeding", "interpretation": "frequency alongside milk feeding", "from_month": 9, "until_month": 24, "value": [3, 4]},
+    {"metric": "total_water_including_food", "unit": "mL/day", "source": "efsa-drv", "interpretation": "adequate intake", "from_month": 24, "until_month": 48, "value": 1300},
+    {"metric": "total_water_including_food", "unit": "mL/day", "source": "efsa-drv", "interpretation": "adequate intake", "from_month": 48, "until_month": 108, "value": 1600},
+    {"metric": "total_water_including_food", "unit": "mL/day", "source": "efsa-drv", "interpretation": "adequate intake", "from_month": 108, "until_month": 168, "value": {"boys": 2100, "girls": 1900}},
+    {"metric": "total_fat", "unit": "percent_of_energy", "source": "efsa-drv", "interpretation": "reference intake range", "from_month": 12, "until_month": 48, "value": [35, 40]},
+    {"metric": "total_fat", "unit": "percent_of_energy", "source": "efsa-drv", "interpretation": "reference intake range", "from_month": 48, "until_month": 216, "value": [20, 35]},
+    {"metric": "calcium", "unit": "mg/day", "source": "dri-calcium", "interpretation": "RDA", "from_month": 12, "until_month": 48, "value": 700},
+    {"metric": "calcium", "unit": "mg/day", "source": "dri-calcium", "interpretation": "RDA", "from_month": 48, "until_month": 108, "value": 1000},
+    {"metric": "calcium", "unit": "mg/day", "source": "dri-calcium", "interpretation": "RDA", "from_month": 108, "until_month": 216, "value": 1300},
+    {"metric": "iron", "unit": "mg/day", "source": "dri-iron", "interpretation": "RDA for the stated population", "from_month": 12, "until_month": 48, "value": 7},
+    {"metric": "iron", "unit": "mg/day", "source": "dri-iron", "interpretation": "RDA for the stated population", "from_month": 48, "until_month": 108, "value": 10},
+    {"metric": "iron", "unit": "mg/day", "source": "dri-iron", "interpretation": "RDA for the stated population", "from_month": 108, "until_month": 168, "value": 8},
+    {"metric": "iron", "unit": "mg/day", "source": "dri-iron", "interpretation": "RDA for the stated population", "from_month": 168, "until_month": 216, "value": {"boys": 11, "girls": 15}},
+    {"metric": "vitamin_D", "unit": "microgram/day", "source": "dri-d", "interpretation": "adequate intake", "from_month": 0, "until_month": 12, "value": 10},
+    {"metric": "vitamin_D", "unit": "microgram/day", "source": "dri-d", "interpretation": "RDA", "from_month": 12, "until_month": 216, "value": 15},
+    {"metric": "moderate_to_vigorous_activity", "unit": "minutes/day_averaged_over_week", "source": "who-activity", "interpretation": "minimum weekly average", "from_month": 60, "until_month": 216, "value": 60}
+  ]
+}

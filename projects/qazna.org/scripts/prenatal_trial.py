@@ -89,14 +89,25 @@ def check_prenatal(pg, sock):
     assert run(dict(birth, child=twin, daily_units="3"))["settlement"]["posted_days"] == 1
     assert run(dict(catch_up, through="2024-03-01"))["posted_days"] == 0
     assert run(dict(action="child_last_day", child=twin, last_day="2024-03-03"))["posted_days_requiring_reconciliation"] == 0
+    revision = dict(action="assess_child", child=child, effective_on="2024-03-03", daily_units="5", basis_ref="test-basket-v2")
+    with ThreadPoolExecutor(2) as pool:
+        assert len(list(pool.map(run, [revision, revision]))) == 2
+    at_majority = dict(revision, effective_on="2024-03-04", daily_units="3", basis_ref="test-basket-v3")
+    run(at_majority)
+    run(dict(revision, daily_units="6"), False)
+    run(dict(revision, effective_on=birth["born_on"]), False)
     with ThreadPoolExecutor(2) as pool:
         batches = list(pool.map(run, [dict(catch_up, through="2024-03-04")] * 2))
     assert sum(r["posted_days"] for r in batches) == 3
-    for account, expected in [(child, 4), (twin, 0), (mother, 984)]:
+    for account, expected in [(child, 3), (twin, 0), (mother, 985)]:
         assert int(sql(f"SELECT balance FROM account_totals WHERE id='{account}'")) == expected
     statement = sql(f"SELECT string_agg(recipient::text,',' ORDER BY due_on) FROM child_payment_statement WHERE child='{child}'")
     assert statement == ','.join([mother, mother, child])
     assert sql("SELECT count(*) FROM child_payment_statement WHERE recipient IS DISTINCT FROM expected_recipient") == "0"
+    assert sql(f"SELECT string_agg(units::text || '/' || coalesce(basis_ref,'birth'),',' ORDER BY due_on) FROM child_payment_statement WHERE child='{child}' AND units=assessed_units") == '4/birth,5/test-basket-v2,3/test-basket-v3'
+    run(revision)
+    run(dict(at_majority, basis_ref="test-basket-other"), False)
+    run(dict(revision, child=twin), False)
     last = dict(action="child_last_day", child=child, last_day="2024-03-04")
     run(last)
     run(dict(last, last_day="2024-03-03"), False)
