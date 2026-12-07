@@ -24,3 +24,4 @@ REVOKE INSERT, UPDATE ON membership_registrars FROM qazna_runtime;
 -- Only the private registrar/settlement installation handles pregnancy records.
 REVOKE ALL ON prenatal_registrations, prenatal_closures, prenatal_payments FROM qazna_runtime;
 REVOKE ALL ON birth_provisions, child_last_days, child_payments, child_provision_due FROM qazna_runtime;
+REVOKE ALL ON child_majorities, child_next_recipient, child_payment_statement FROM qazna_runtime;

@@ -75,12 +75,15 @@ def check_prenatal(pg, sock):
 
     # A delivery can have two children. Each stable birth record gets its own account.
     child = str(uuid4())
-    birth = dict(action="birth", episode=reg["episode"], born_on="2024-03-02", child=child, daily_units="4")
+    # A compressed effective-date fixture exercises both sides of majority in a four-day ledger.
+    birth = dict(majority_on="2024-03-04", action="birth", episode=reg["episode"], born_on="2024-03-02", child=child, daily_units="4")
     with ThreadPoolExecutor(2) as pool:
         receipts = list(pool.map(run, [birth, birth]))
     assert sum(r["settlement"]["posted_days"] for r in receipts) == 1
     assert all(r["prenatal_days_requiring_reconciliation"] == 0 for r in receipts)
     run(dict(birth, daily_units="5"), False)
+    run(dict(birth, majority_on="2024-03-05"), False)
+    run(dict(birth, majority_on=birth["born_on"]), False)
     run(dict(birth, child=mother), False)
     twin = str(uuid4())
     assert run(dict(birth, child=twin, daily_units="3"))["settlement"]["posted_days"] == 1
@@ -89,14 +92,17 @@ def check_prenatal(pg, sock):
     with ThreadPoolExecutor(2) as pool:
         batches = list(pool.map(run, [dict(catch_up, through="2024-03-04")] * 2))
     assert sum(r["posted_days"] for r in batches) == 3
-    for account, expected in [(child, 12), (twin, 6), (mother, 970)]:
+    for account, expected in [(child, 4), (twin, 0), (mother, 984)]:
         assert int(sql(f"SELECT balance FROM account_totals WHERE id='{account}'")) == expected
+    statement = sql(f"SELECT string_agg(recipient::text,',' ORDER BY due_on) FROM child_payment_statement WHERE child='{child}'")
+    assert statement == ','.join([mother, mother, child])
+    assert sql("SELECT count(*) FROM child_payment_statement WHERE recipient IS DISTINCT FROM expected_recipient") == "0"
     last = dict(action="child_last_day", child=child, last_day="2024-03-04")
     run(last)
     run(dict(last, last_day="2024-03-03"), False)
 
     # A late birth records the overlap; an empty treasury leaves the newborn's right durable.
-    late = dict(birth, child=str(uuid4()), episode=reg2["episode"], born_on="2025-01-02", daily_units="15")
+    late = dict(birth, child=str(uuid4()), episode=reg2["episode"], born_on="2025-01-02", majority_on="2043-01-02", daily_units="15")
     receipt = run(late)
     assert receipt["prenatal_days_requiring_reconciliation"] == 1
     assert receipt["settlement"]["first_unfunded_day"] == late["born_on"]
@@ -116,9 +122,20 @@ def check_prenatal(pg, sock):
     # On an open pregnancy a conflicting child must roll back the proposed closure.
     third = dict(reg, episode=str(uuid4()), registered_on="2025-02-01", daily_units="1")
     run(third)
-    third_birth = dict(birth, episode=third["episode"], born_on="2025-02-02", child=mother)
+    third_birth = dict(birth, episode=third["episode"], born_on="2025-02-02", majority_on="2043-02-02", child=mother)
     run(third_birth, False)
     assert sql(f"SELECT count(*) FROM prenatal_closures WHERE episode='{third['episode']}'") == "0"
     assert run(dict(third_birth, child=str(uuid4())))["settlement"]["posted_days"] == 1
     assert run(dict(action="settle", episode=third["episode"], through="2025-02-02"))["posted_days"] == 0
     print("Birth-day transfer, twins, rollback, concurrent catch-up, last living day and late registration verified.")
+    legacy = str(uuid4())
+    sql(f"""BEGIN;
+        INSERT INTO accounts(id,kind) VALUES ('{legacy}','resident');
+        INSERT INTO birth_provisions VALUES ('{legacy}','{third["episode"]}','2025-02-02',1);
+        COMMIT;""")
+    assert run(dict(catch_up, through="2025-02-02"))["missing_majority_dates"] == 1
+    restore = dict(third_birth, child=legacy, daily_units="1")
+    run(restore)
+    assert run(dict(catch_up, through="2025-02-02"))["missing_majority_dates"] == 0
+    assert sql(f"SELECT recipient FROM child_payment_statement WHERE child='{legacy}'") == mother
+    print("Minority, majority, sibling statements and legacy recipient registration verified.")

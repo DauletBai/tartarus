@@ -46,6 +46,7 @@ struct LifeRecord {
     registered_on: String,
     mother: Option<String>,
     birth: Option<String>,
+    majority_on: Option<String>,
     last_day: Option<String>,
     needs: Vec<NeedsFrom>,
 }
@@ -65,6 +66,10 @@ impl LifeRecord {
             return Err("coverage must start on the registration day");
         }
         let birth = self.birth.as_deref().map(day).transpose()?;
+        let majority = self.majority_on.as_deref().map(day).transpose()?;
+        if majority.is_some_and(|m| birth.is_none_or(|b| b >= m)) {
+            return Err("majority must follow birth");
+        }
         let end = self.last_day.as_deref().map(day).transpose()?;
         if end.is_some_and(|end| end < first || birth.is_some_and(|b| b > end))
             || matches!(self.start, Start::PregnancyRegistration)
@@ -92,8 +97,10 @@ impl LifeRecord {
             matches!(self.start, Start::PregnancyRegistration) && birth.is_none_or(|b| date < b);
         Ok(due.map(|daily_units| Entitlement {
             person: &self.person,
-            payee: if prenatal {
+            payee: if prenatal || majority.is_some_and(|m| date < m) {
                 self.mother.as_deref()
+            } else if matches!(self.start, Start::PregnancyRegistration) && majority.is_none() {
+                None
             } else {
                 Some(&self.person)
             },
@@ -353,18 +360,20 @@ mod tests {
         assert_eq!(study().on("2027-01-01").unwrap(), at_birth);
     }
     #[test]
-    fn prenatal_funding_adds_to_the_mothers_own_account_until_birth() {
+    fn the_mother_receives_each_child_entitlement_until_majority() {
         let s = study();
         for (date, total) in [
             ("2026-05-09", 120),
             ("2026-05-10", 150),
             ("2026-12-31", 150),
+            ("2027-01-01", 200),
+            ("2044-12-31", 200),
         ] {
             let report = s.on(date).unwrap();
             assert_eq!(report.by_payee["Mother"], total);
             assert!(!report.by_payee.contains_key("Child"));
         }
-        let report = s.on("2027-01-01").unwrap();
+        let report = s.on("2045-01-01").unwrap();
         assert_eq!(report.by_payee["Mother"], 120);
         assert_eq!(report.by_payee["Child"], 80);
         let mut legacy = study();

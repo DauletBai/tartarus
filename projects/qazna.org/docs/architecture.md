@@ -16,6 +16,8 @@ Migration 0026 connects the mother's resident account to a private pregnancy epi
 
 Migration 0027 ties a dedicated child account to the birth event and the effective prenatal closure. A single transaction records both rights at the boundary. Settlement uses the existing treasury transfer with a separate dated receipt for each child. The birth command and daily batch use the same settlement code. The last living day remains payable. The private registry records assessed financial needs only. Physical delivery and a guardian’s authority to use the account require separate evidence.
 
+Migration 0028 records a verified majority date. For every payable day before that date, the payee is the mother already linked to the pregnancy. Starting on the majority date the payee is the person. The child remains the beneficiary throughout. The restricted statement joins each child's receipt to its actual credit. The database checks the applicable recipient before accepting a new receipt, including during catch-up. Existing 0027 records require a verified date before settlement resumes.
+
 ## Technology boundaries
 
 | Component | Technology | Status |

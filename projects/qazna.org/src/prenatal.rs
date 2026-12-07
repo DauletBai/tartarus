@@ -22,6 +22,7 @@ pub enum PrenatalAction {
         episode: Uuid,
         child: Uuid,
         born_on: String,
+        majority_on: String,
         daily_units: Amount,
     },
     ChildLastDay {
@@ -112,9 +113,15 @@ impl Ledger {
                 episode,
                 child,
                 born_on,
+                majority_on,
                 daily_units,
             } => {
                 check(&born_on)?;
+                if !valid_period(&majority_on) || majority_on <= born_on {
+                    return Err(LedgerError::Invalid(
+                        "effective majority date must follow birth",
+                    ));
+                }
                 let start: String = sqlx::query_scalar("SELECT to_char(registered_on,'YYYY-MM-DD') FROM prenatal_registrations WHERE episode=$1 FOR UPDATE")
                     .bind(episode).fetch_optional(&mut *tx).await?.ok_or(LedgerError::NotFound)?;
                 if born_on < start {
@@ -142,12 +149,26 @@ impl Ledger {
                         return Err(LedgerError::IdempotencyConflict);
                     }
                 }
+                sqlx::query("INSERT INTO child_majorities VALUES ($1,$2::text::date) ON CONFLICT(child) DO NOTHING")
+                    .bind(child).bind(&majority_on).execute(&mut *tx).await?;
+                let matches: bool = sqlx::query_scalar(
+                    "SELECT majority_on=$2::text::date FROM child_majorities WHERE child=$1",
+                )
+                .bind(child)
+                .bind(&majority_on)
+                .fetch_one(&mut *tx)
+                .await?;
+                if !matches {
+                    return Err(LedgerError::IdempotencyConflict);
+                }
+                let previous_recipient_days:i64=sqlx::query_scalar("SELECT count(*) FROM child_payment_statement WHERE child=$1 AND recipient IS DISTINCT FROM expected_recipient")
+                    .bind(child).fetch_one(&mut *tx).await?;
                 let overlap: i64 = sqlx::query_scalar("SELECT count(*) FROM prenatal_payments WHERE episode=$1 AND due_on >= $2::text::date")
                     .bind(episode).bind(&born_on).fetch_one(&mut *tx).await?;
                 tx.commit().await?;
                 let settlement = self.settle_daily(Recipient::Child(child), &born_on).await?;
                 return Ok(
-                    json!({"child":child,"settlement":settlement,"prenatal_days_requiring_reconciliation":overlap}),
+                    json!({"child":child,"settlement":settlement,"prenatal_days_requiring_reconciliation":overlap,"child_days_requiring_recipient_review":previous_recipient_days}),
                 );
             }
             PrenatalAction::ChildLastDay { child, last_day } => {
@@ -215,8 +236,10 @@ impl Ledger {
                         <= least($1::text::date, coalesce(c.first_day_outside-1,$1::text::date))
                      ORDER BY r.registered_on,r.episode")
                     .bind(&through).fetch_all(&mut *tx).await?;
-                let children: Vec<Uuid> = sqlx::query_scalar("SELECT child FROM child_provision_due WHERE next_day <= $1::text::date AND (last_day IS NULL OR next_day <= last_day) ORDER BY next_day,child")
+                let children: Vec<Uuid> = sqlx::query_scalar("SELECT child FROM child_next_recipient WHERE next_day <= $1::text::date AND (last_day IS NULL OR next_day <= last_day) ORDER BY next_day,child")
                     .bind(&through).fetch_all(&mut *tx).await?;
+                let missing_majority_dates:i64=sqlx::query_scalar("SELECT count(*) FROM child_provision_due d LEFT JOIN child_majorities m USING(child) WHERE m.child IS NULL AND next_day <= $1::text::date AND (last_day IS NULL OR next_day <= last_day)")
+                    .bind(&through).fetch_one(&mut *tx).await?;
                 tx.commit().await?;
                 let mut posted = 0u64;
                 let mut pending = 0usize;
@@ -234,7 +257,7 @@ impl Ledger {
                     pending_children += usize::from(result.first_unfunded_day.is_some());
                 }
                 return Ok(
-                    json!({"posted_days":posted,"through":through,"unfunded_episodes":pending,"unfunded_children":pending_children}),
+                    json!({"posted_days":posted,"through":through,"unfunded_episodes":pending,"unfunded_children":pending_children,"missing_majority_dates":missing_majority_dates}),
                 );
             }
             PrenatalAction::Settle { episode, through } => {
@@ -284,12 +307,15 @@ impl Ledger {
                     .fetch_optional(&mut *tx)
                     .await?
                     .ok_or(LedgerError::NotFound)?;
-                    let next = sqlx::query_scalar("SELECT to_char(next_day,'YYYY-MM-DD') FROM child_provision_due WHERE child=$1 AND next_day <= $2::text::date AND (last_day IS NULL OR next_day<=last_day)")
-                        .bind(child).bind(through).fetch_optional(&mut *tx).await?;
+                    let route = sqlx::query("SELECT payee,
+                        CASE WHEN next_day <= $2::text::date AND (last_day IS NULL OR next_day<=last_day)
+                             THEN to_char(next_day,'YYYY-MM-DD') END AS due
+                        FROM child_next_recipient WHERE child=$1")
+                        .bind(child).bind(through).fetch_one(&mut *tx).await?;
                     (
-                        child,
+                        route.get("payee"),
                         units,
-                        next,
+                        route.get("due"),
                         "INSERT INTO child_payments(child,due_on,transaction_id) VALUES ($1,$2::text::date,$3)",
                         child,
                     )

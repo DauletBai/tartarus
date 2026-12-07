@@ -30,10 +30,10 @@ def check_resident_examples(read):
         assert f'<th scope="row">Child</th><td>{phase}</td>' in body
         assert '<th scope="row">Coordinator</th><td>Resident provision</td><td>100</td>' in body
     assert read("/community-mandate?date=2027-02-29")[0] == 400
-    for date, total in [("2026-05-09", 120), ("2026-05-10", 150), ("2026-12-31", 150), ("2027-01-01", 120)]:
+    for date, total in [("2026-05-09", 120), ("2026-05-10", 150), ("2026-12-31", 150), ("2027-01-01", 200), ("2044-12-31", 200), ("2045-01-01", 120)]:
         code, body = read("/community-mandate?date=" + date)
         assert code == 200 and f"<dt>Mother</dt><dd>{total} units</dd>" in body
-        assert ("<dt>Child</dt><dd>80 units</dd>" in body) == (date == "2027-01-01")
+        assert ("<dt>Child</dt><dd>80 units</dd>" in body) == (date == "2045-01-01")
     for case in cases:
         assert len(case["rows"]) == 4
         for profile, row in case["rows"].items():

@@ -52,14 +52,23 @@ printf '%s\n' '{"action":"settle_all","through":"2024-03-02"}' | cargo run --loc
 
 Registration posts the first day's supplement immediately if existing treasury funds cover it. In this example the catch-up command adds 60 for 29 February and 1 March. The mother's account receives 90 in three daily transfers. Run the same command again to verify zero new postings. A scheduler can invoke `{"action":"settle_all"}` daily using the database's current UTC day. Each CLI invocation opens a fresh process. Concurrent invocations and recovery after a missed run use the same durable receipt per episode and day. Unfunded dates stay due and are retried. The local deployment configures the scheduler and monitors its output.
 
-Use `close` when prenatal coverage ends without a registered live birth. For a live birth send `birth` with a stable, previously unassigned child UUID. The same event creates a dedicated resident account, closes the pregnancy effective on the birth date and records the child's own daily amount in one transaction. The registrar then attempts the birth-day credit. For the example above, closure on the matching date can already be present.
+Use `close` when prenatal coverage ends without a registered live birth. For a live birth send `birth` with a stable, previously unassigned child UUID and a verified effective date of majority. The same event creates a dedicated resident account, closes the pregnancy effective on the birth date and records the child's own daily amount in one transaction. The registrar then attempts the birth-day credit. For the example above, closure on the matching date can already be present.
 
 ```sh
-printf '%s\n' '{"action":"birth","episode":"10000000-0000-4000-8000-000000000001","child":"20000000-0000-4000-8000-000000000001","born_on":"2024-03-02","daily_units":"80"}' | cargo run --locked -- prenatal
+printf '%s\n' '{"action":"birth","episode":"10000000-0000-4000-8000-000000000001","child":"20000000-0000-4000-8000-000000000001","born_on":"2024-03-02","majority_on":"2042-03-02","daily_units":"80"}' | cargo run --locked -- prenatal
 printf '%s\n' '{"action":"settle_all","through":"2024-03-03"}' | cargo run --locked -- prenatal
 ```
 
-By 3 March the mother's prenatal transfers total 90 and the child's transfers total 160. Replay either command to check that balances stay the same. The ordinary maternal provision is separate. For twins born on the same date send one verified event per child with distinct identifiers. A late birth reports already posted prenatal days for reconciliation. The child remains entitled to the full amount from birth. Historical postings stay visible until a correction is reviewed. For a verified death, `child_last_day` takes `child` and the inclusive `last_day`. Future batch runs also catch up unpaid days through that date. Both event commands are private. Account creation alone gives nobody permission to spend on a child's behalf.
+By 3 March the mother has received 90 for pregnancy and 160 for the child after birth, 250 altogether. Each postnatal transfer has a receipt in the child's name. From 2 March 2042 the recipient is the child. The due date determines the recipient even when processing arrears. Replay either command to check that balances stay the same. The ordinary maternal provision is separate. For twins born on the same date send one verified event per child with distinct identifiers. A late birth reports already posted prenatal days for reconciliation. The child remains entitled to the full amount from birth. Historical postings stay visible until a correction is reviewed. For a verified death, `child_last_day` takes `child` and the inclusive `last_day`. Future batch runs also catch up unpaid days through that date. Both event commands are private. The mother receives each minor child's funds in her resident account and is accountable for them separately from her own provision. The private registrar can inspect the beneficiary, recipient, units and due date for each receipt:
+
+```sql
+SELECT child, due_on, recipient, units, expected_recipient
+FROM child_payment_statement
+WHERE child = '20000000-0000-4000-8000-000000000001'
+ORDER BY due_on;
+```
+
+After upgrading from migration 0027, replay existing birth events with verified majority dates. The batch counts outstanding cases without a date in `missing_majority_dates`. This preserves unpaid days. Historical receipts keep their actual recipient. The replay reports earlier payments to a different recipient in `child_days_requiring_recipient_review`. Operational reconciliation, alternative care arrangements and evidence of purchases are separate tasks.
 
 The prototype uses one assessed amount per birth record. The next steps are dated assessments, authenticated civil events (including births without a prenatal record and deliveries spanning different dates), guardian access, reconciliation of late events and an independent daily coverage check. A production deployment must configure and monitor the daily settlement job.
 
